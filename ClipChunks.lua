@@ -739,6 +739,7 @@ local C = {
 ["item_magister_duskwithers_journal_page6"]="1183",
 ["item_magister_duskwithers_journal_page8"]="639",
 ["item_magnar_icebreaker_page1"]="1338",
+["item_magrils_journal_page1"]="1416",
 ["item_manual_of_engineering_disciplines_page1"]="1162",
 ["item_manual_of_engineering_disciplines_page2"]="702,2065",
 ["item_manual_of_engineering_disciplines_page3"]="1471",

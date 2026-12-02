@@ -364,6 +364,7 @@ SpeakStoneSoundLengths_Pack_Chatter_Part1 = {
     ["item_arthorns_research_page2.ogg"] = 15.70,
     ["item_arthorns_research_page3.ogg"] = 13.50,
     ["item_arthorns_research_page4.ogg"] = 18.30,
+    ["item_artificer_maatuns_journal_page1.ogg"] = 40.42,
     ["item_assassination_note_page1.ogg"] = 7.91,
     ["item_attention_geists_page1.ogg"] = 12.50,
     ["item_attention_immediate_evacuation_page1.ogg"] = 38.49,

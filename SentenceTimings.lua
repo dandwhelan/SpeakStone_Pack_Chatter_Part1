@@ -300,6 +300,7 @@ local T = {
 ["item_arthorns_research_page2"]="92",
 ["item_arthorns_research_page3"]="73,127",
 ["item_arthorns_research_page4"]="58,117",
+["item_artificer_maatuns_journal_page1"]="62,116,194,247,312",
 ["item_attention_geists_page1"]="67,117",
 ["item_attention_immediate_evacuation_page1"]="65,126,224,265,286,306,327,368",
 ["item_avarice_page1"]="15,56,119",

@@ -251,6 +251,7 @@ local C = {
 ["item_arthorns_research_page1"]="1365,2661",
 ["item_arthorns_research_page2"]="894",
 ["item_arthorns_research_page4"]="1154",
+["item_artificer_maatuns_journal_page1"]="1133,2450,3104",
 ["item_attention_immediate_evacuation_page1"]="1233,2625",
 ["item_avarice_page1"]="1173",
 ["item_baelogs_journal_page1"]="1291",

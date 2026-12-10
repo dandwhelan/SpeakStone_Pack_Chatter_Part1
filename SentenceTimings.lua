@@ -2,6 +2,7 @@
 -- sentence 2, 3, ... in 1/10 seconds (sentence 1 starts at 0). Parsed on demand by Subtitles.lua.
 local addonName = ...
 local T = {
+["a_steamy_romance_novel_devouring_love_ouch_stop_cried_jadzod_the_air_page1"]="13,35,102,125",
 ["a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page1"]="93,192",
 ["aftermath_of_the_second_war_the_devastating_second_war_against_the_page1"]="74,205",
 ["aftermath_of_the_second_war_the_devastating_second_war_against_the_page2"]="226",
@@ -158,6 +159,8 @@ local T = {
 ["item_a_skull_on_a_sign_page1"]="20,51,63,94,112,151,166,178,188,197,234,262",
 ["item_a_smudged_document_page1"]="65,103,120,168,185,270,306",
 ["item_a_steamy_romance_novel_blue_moon_page1"]="119,174,207,356,385",
+["item_a_steamy_romance_novel_blue_moon_page2"]="58,70,88,158,174,187,206,230,266,318,376",
+["item_a_steamy_romance_novel_blue_moon_page3"]="36,99,180,285,310,347",
 ["item_a_steamy_romance_novel_devouring_love_page1"]="69,79,118,162,218,260,316,360,367",
 ["item_a_steamy_romance_novel_forbidden_love_page1"]="79,128,164,216,259",
 ["item_a_steamy_romance_novel_forbidden_love_page2"]="57,72,101,163,200,216",

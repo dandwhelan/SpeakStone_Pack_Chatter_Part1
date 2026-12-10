@@ -1,4 +1,5 @@
 SpeakStoneSoundLengths_Pack_Chatter_Part1 = {
+    ["a_steamy_romance_novel_devouring_love_ouch_stop_cried_jadzod_the_air_page1.ogg"] = 19.10,
     ["a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page1.ogg"] = 20.35,
     ["a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page2.ogg"] = 7.52,
     ["a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page3.ogg"] = 7.28,
@@ -198,6 +199,8 @@ SpeakStoneSoundLengths_Pack_Chatter_Part1 = {
     ["item_a_skull_on_a_sign_page1.ogg"] = 27.48,
     ["item_a_smudged_document_page1.ogg"] = 31.07,
     ["item_a_steamy_romance_novel_blue_moon_page1.ogg"] = 40.96,
+    ["item_a_steamy_romance_novel_blue_moon_page2.ogg"] = 40.39,
+    ["item_a_steamy_romance_novel_blue_moon_page3.ogg"] = 37.77,
     ["item_a_steamy_romance_novel_devouring_love_page1.ogg"] = 42.73,
     ["item_a_steamy_romance_novel_forbidden_love_page1.ogg"] = 30.21,
     ["item_a_steamy_romance_novel_forbidden_love_page2.ogg"] = 27.31,

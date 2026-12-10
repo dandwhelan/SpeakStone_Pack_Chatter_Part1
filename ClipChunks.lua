@@ -3,6 +3,7 @@
 -- add-on (6.1.1+) plays them back to back, and Resume starts the part it was paused in.
 local addonName = ...
 local C = {
+["a_steamy_romance_novel_devouring_love_ouch_stop_cried_jadzod_the_air_page1"]="1223",
 ["a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page1"]="897",
 ["aftermath_of_the_second_war_the_devastating_second_war_against_the_page1"]="732,2016",
 ["aftermath_of_the_second_war_the_devastating_second_war_against_the_page2"]="2221",
@@ -131,6 +132,8 @@ local C = {
 ["item_a_skull_on_a_sign_page1"]="1481",
 ["item_a_smudged_document_page1"]="1174,1821",
 ["item_a_steamy_romance_novel_blue_moon_page1"]="1162,2038,3519",
+["item_a_steamy_romance_novel_blue_moon_page2"]="844,2266,3733",
+["item_a_steamy_romance_novel_blue_moon_page3"]="953,1763,3070",
 ["item_a_steamy_romance_novel_devouring_love_page1"]="1143,2588,3639",
 ["item_a_steamy_romance_novel_forbidden_love_page1"]="1252,2559",
 ["item_a_steamy_romance_novel_forbidden_love_page2"]="977,2128",

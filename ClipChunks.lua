@@ -763,7 +763,6 @@ local C = {
 ["item_featherbeards_map_page1"]="766",
 ["item_fel_tracker_owners_manual_page1"]="1258,1753",
 ["item_fel_tracker_owners_manual_page2"]="1237,2271",
-["item_field_journal_page6"]="1458,2569",
 ["item_finding_security_and_comfort_in_a_doomed_world_page1"]="1353",
 ["item_firim_in_exile_epilogue_page1"]="1443",
 ["item_firim_in_exile_epilogue_page2"]="755",

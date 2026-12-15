@@ -883,7 +883,6 @@ local T = {
 ["item_fel_tracker_owners_manual_page1"]="66,127,179,282",
 ["item_fel_tracker_owners_manual_page2"]="57,104,126,231",
 ["item_fel_tracker_owners_manual_page3"]="50,99",
-["item_field_journal_page6"]="47,85,127,149,175,188,230,243,260,313",
 ["item_final_clue_to_sanders_treasure_page1"]="40,72,95",
 ["item_finding_security_and_comfort_in_a_doomed_world_page1"]="23,98,139,161",
 ["item_fine_boots_page1"]="35",

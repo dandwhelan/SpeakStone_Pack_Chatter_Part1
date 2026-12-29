@@ -1,3270 +1,3683 @@
--- Sentence start times for the subtitles (tools/build_sentence_timings.py). T[clip] = comma list of the start of
--- sentence 2, 3, ... in 1/10 seconds (sentence 1 starts at 0). Parsed on demand by Subtitles.lua.
+-- When each sentence and word of a clip is spoken (tools/build_sentence_timings.py, tools/word_timings.py). A line is
+-- clip:marks words -- marks: the start of sentence 2, 3, ... in 1/10 s, with an n before them when the stage
+-- directions are read aloud; words: one character a word, unpacked by the base add-on's Subtitles.lua.
 local addonName = ...
-local T = {
-["a_steamy_romance_novel_devouring_love_ouch_stop_cried_jadzod_the_air_page1"]="13,35,102,125",
-["a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page1"]="93,192",
-["aftermath_of_the_second_war_the_devastating_second_war_against_the_page1"]="74,205",
-["aftermath_of_the_second_war_the_devastating_second_war_against_the_page2"]="226",
-["aftermath_of_the_second_war_the_devastating_second_war_against_the_page3"]="109,182",
-["aftermath_of_the_second_war_the_devastating_second_war_against_the_page4"]="85",
-["aftermath_of_the_second_war_the_devastating_second_war_against_the_page5"]="176",
-["aftermath_of_the_second_war_the_devastating_second_war_against_the_page6"]="75",
-["ancient_highborne_tome_the_defiance_of_farondis_queen_azsharas_page1"]="74,110,212",
-["ancient_highborne_tome_the_fate_of_azsuna_azshara_wasted_page1"]="66,179,234",
-["ancient_highborne_tome_the_wrath_of_the_queen_farondis_page1"]="76,143,228,278",
-["ancient_tidesage_scroll_the_depths_guidance_became_clear_they_page1"]="42",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page1"]="110",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page10"]="81",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page11"]="74,143,236,276",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page2"]="67",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page3"]="61,150",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page4"]="121,176",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page5"]="58,181,236",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page6"]="87",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page7"]="53",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page8"]="82,174",
-["arathor_and_the_troll_wars_as_the_high_elves_fought_for_page9"]="76,163",
-["archavons_log_it_appears_archavon_has_been_keeping_page1"]="79",
-["archavons_log_it_appears_archavon_has_been_keeping_page2"]="31,36,117,146,176,230,263,318,350,389,433",
-["archavons_log_it_appears_archavon_has_been_keeping_page3"]="57,102,136,169,200,260,279,316,398,447,472",
-["archavons_log_it_appears_archavon_has_been_keeping_page4"]="100,204,248,275,326,342",
-["archavons_log_it_appears_archavon_has_been_keeping_page5"]="30,85,183,254,304,336,351",
-["archmage_antonidas_archmage_antonidas_grand_magus_of_the_page1"]="105,141",
-["archmage_khadgar_of_the_kirin_tor_archmage_khadgar_of_the_kirin_tor_page1"]="40,86,104,150,174,186",
-["archmage_khadgar_of_the_kirin_tor_archmage_khadgar_of_the_kirin_torbbformer_page1"]="39,90,148,170",
-["bloodstained_fortune_dont_despair_your_special_ogre_is_page1"]="16",
-["bloodstained_fortune_put_up_your_sword_your_maul_page1"]="35",
-["bloodstained_fortune_seek_a_higher_path_in_life_page1"]="23",
-["bloodstained_fortune_sorry_you_werent_a_winner_this_page1"]="26",
-["bloodstained_fortune_the_meaning_of_life_is_the_page1"]="20",
-["bloodstained_fortune_think_positive_a_large_gut_to_page1"]="15",
-["bloodstained_fortune_this_message_was_brought_to_you_page1"]="42",
-["bloodstained_fortune_two_heads_are_better_than_one_page1"]="21",
-["bloodstained_fortune_you_have_been_chosen_by_the_page1"]="35",
-["crystallized_note_to_whom_it_may_concernbbif_you_page1"]="112",
-["crystallized_note_to_whom_it_may_concernbbif_you_page2"]="37,92",
-["crystallized_note_what_was_i_thinking_perhaps_a_page1"]="17,83,114,143,186,206,216",
-["crystallized_note_what_was_i_thinking_perhaps_a_page2"]="100",
-["danath_trollbane_danath_trollbane_militia_commander_of_stromgardetactical_page1"]="105,121,153,211",
-["danath_trollbane_danath_trollbanebbmilitia_commander_of_stromgardetactical_advisor_page1"]="107,156",
-["dark_keeper_nameplate_bethek_stormbrowbbbetheks_wanderings_take_him_deep_page1"]="43",
-["dark_keeper_nameplate_ofgut_stonefist_those_fallen_before_dark_page1"]="64,114",
-["dark_keeper_nameplate_pelver_deepstompbbdark_keeper_pelver_is_our_page1"]="48,90",
-["dark_keeper_nameplate_zimrel_darktoothbbwhen_the_madness_of_the_page1"]="121",
-["decoded_twilight_text_for_immediate_dissemination_to_all_twilights_page1"]="87",
-["decoded_twilight_text_for_immediate_dissemination_to_all_twilights_page2"]="81",
-["decoded_twilight_text_for_immediate_dissemination_to_all_twilights_page3"]="79",
-["decoded_twilight_text_for_immediate_dissemination_to_all_twilights_page4"]="175",
-["decoded_twilight_text_how_do_we_know_they_love_page1"]="55,72,101,163",
-["decoded_twilight_text_how_do_we_know_they_love_page2"]="12,53,88",
-["decoded_twilight_text_state_of_the_cult_volume_127bbit_page1"]="44,154",
-["decoded_twilight_text_state_of_the_cult_volume_127bbit_page2"]="43,108,128",
-["decoded_twilight_text_state_of_the_cult_volume_233bbopportunity_page1"]="63,121,160,213,250,276",
-["decoded_twilight_text_the_state_of_the_cult_volume_page1"]="86,146,260",
-["diabolical_plans_diathorus_i_trust_that_this_letter_page1"]="48,69,117,156,194,227",
-["diabolical_plans_diathorus_i_trust_that_this_letter_page2"]="39,92,148,191,209,244",
-["dusty_journal_leafing_through_the_books_crumbling_pages_page1"]="62,169",
-["dusty_journal_the_first_half_of_the_journal_page1"]="51,200",
-["empires_fall_aside_from_their_shadowy_origins_it_page1"]="83,184",
-["empires_fall_aside_from_their_shadowy_origins_it_page2"]="50,109,199",
-["empires_fall_aside_from_their_shadowy_origins_it_page3"]="54,105,144",
-["empires_fall_aside_from_their_shadowy_origins_it_page4"]="62,107",
-["empires_fall_aside_from_their_shadowy_origins_it_page5"]="87,168,232",
-["etched_note_mighty_warriors_defend_our_home_our_page1"]="26,65,147,214,244",
-["faded_epitaph_htmlbody_br_br_br_h1_aligncenterlady_page1"]="40,79",
-["faded_epitaph_htmlbody_br_br_br_h1_aligncentermesil_page1"]="42,100",
-["faded_epitaph_htmlbody_br_br_br_h1_aligncenterrakel_page1"]="46,104",
-["funerary_inscription_to_my_captain_who_fought_to_page1"]="58",
-["funerary_inscription_to_my_sister_always_swift_of_page1"]="66",
-["funerary_inscription_to_those_i_failed_i_will_page1"]="24",
-["general_turalyon_general_turalyon_former_lieutenant_to_lord_page1"]="40,60,111,126,167,200,229",
-["general_turalyon_general_turalyonbbformer_lieutenant_to_lord_anduin_page1"]="46,66,127,228",
-["general_turalyon_htmlbody_brbr_h1_aligncentergeneral_turalyonh1_img_page1"]="42,93",
-["glittering_ancient_tablet_a_relief_depicts_a_bearded_metallic_page1"]="43,92,144,178",
-["glittering_ancient_tablet_a_relief_depicts_a_bearded_metallic_page2"]="55,108,163,208,247",
-["glittering_ancient_tablet_a_relief_depicts_an_imposing_metalskinned_page1"]="87,148,169,200,239,295",
-["glittering_ancient_tablet_a_single_slab_of_stone_embedded_page1"]="44,76,128,178,220,245,285,314,364,389",
-["glittering_ancient_tablet_the_monolith_depicts_a_vast_stone_page1"]="46,90,138,180,229,321",
-["glittering_ancient_tablet_the_relief_depicts_a_large_chamber_page1"]="86,118,172,207,251,283,366",
-["glittering_ancient_tablet_this_tablet_depicts_a_great_battle_page1"]="57,82,116,168,208",
-["glittering_ancient_tablet_this_tablet_depicts_a_great_battle_page2"]="52,103,227,265,318,366,431,491,508",
-["grave_plaque_marshal_m_valentine_brave_hero_of_page1"]="39",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page10"]="30,79,121,163",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page11"]="35,64,85,150",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page12"]="78,124",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page13"]="71",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page14"]="52,93",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page15"]="46,85,139",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page16"]="38,85,132,148,183,206,246,286",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page17"]="76,102,156",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page18"]="47,83,119,151,190",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page19"]="30,67,98,154,193,219",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page2"]="41,94,131,183",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page20"]="45,161",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page21"]="44,87,149,188",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page22"]="67,162,225",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page23"]="33,138,189,233",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page24"]="32,123,195",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page25"]="37,72,136",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page26"]="54,104,121,138",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page27"]="30,55,70,118,135",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page28"]="64,98,121,142",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page29"]="24,76,119,175,196",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page3"]="83,131,154,185",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page30"]="37,104,131,155,201",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page4"]="38,80",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page5"]="81,148,195",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page6"]="20,45,75,112,146",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page7"]="99,126",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page8"]="50,100,128,161,195,239",
-["green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page9"]="49,118,169",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page10"]="30,85,130,180",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page11"]="40,76,100,172",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page12"]="87,139",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page14"]="57,100",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page15"]="46,92,161",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page16"]="42,90,146,165,207,233,283,331",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page17"]="79,111,178",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page18"]="49,90,124,158,204",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page19"]="28,70,102,157,205,236",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page2"]="48,102,147,205",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page20"]="53,186",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page21"]="45,96,162,201",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page22"]="77,182,259",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page23"]="33,142,198,242",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page24"]="34,109,185",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page25"]="39,77",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page26"]="61,114,131,149",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page27"]="26,55,75,129,147",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page28"]="70,108,132,158",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page29"]="26,84,132,170,191",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page3"]="83,137,164,201",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page30"]="41,116,149,176,225",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page4"]="43,87",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page5"]="86,158,208",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page6"]="17,47,78,123,161",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page7"]="105,140",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page8"]="50,109,137,172,206,255",
-["green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page9"]="53,134,188",
-["here_lies_king_terenas_menethil_ii_here_lies_king_terenas_menethil_ii_page1"]="52,102,133",
-["horatio_montgomery_md_html_body_br_br_p_in_page1"]="48,72,108,196",
-["item_a_bloodstained_envelope_page1"]="82,174,281,323,361,388,435",
-["item_a_bloodstained_journal_page_page1"]="4,8,22,55,112,165,197,201",
-["item_a_careworn_note_page1"]="48,80,153,204,222,270,300,337,403,444,491,519",
-["item_a_clue_the_golden_chalice_page1"]="27",
-["item_a_clue_to_sanders_treasure_page1"]="16,38,68,102",
-["item_a_crumpled_missive_page1"]="49,91,145,192,228,340",
-["item_a_decrypted_letter_from_ashvane_page1"]="61,104,149,193,207",
-["item_a_dusty_unsent_letter_page1"]="84,159,225",
-["item_a_dusty_unsent_letter_page2"]="64,142,208",
-["item_a_faded_journal_page_page1"]="6,10,31,57,113,184,191,197",
-["item_a_history_of_the_veiled_stair_page1"]="157,270",
-["item_a_letter_to_grelin_whitebeard_page1"]="80,182",
-["item_a_letter_to_kasim_sharim_page1"]="22",
-["item_a_message_from_kulamara_page1"]="34,96,114,177,221,253,282,300,348",
-["item_a_missive_from_lorewalker_cho_page1"]="95,133,191,240,271,296",
-["item_a_most_famous_bill_of_sale_page1"]="77,342,395,471",
-["item_a_mysterious_message_page1"]="27,48,89,108,145,168,200,213",
-["item_a_mysterious_note_page1"]="34,97,124",
-["item_a_proclamation_from_sire_denathrius_page1"]="24,73,171,213,259",
-["item_a_proclamation_from_sire_denathrius_page2"]="52,106,168,206,226",
-["item_a_proclamation_from_sire_denathrius_page3"]="78,160",
-["item_a_proclamation_from_sire_denathrius_page4"]="53,89,158",
-["item_a_ragged_page_page1"]="54,114,178,214,314,414",
-["item_a_short_note_page1"]="41,76,100",
-["item_a_skull_on_a_sign_page1"]="20,51,63,94,112,151,166,178,188,197,234,262",
-["item_a_smudged_document_page1"]="65,103,120,168,185,270,306",
-["item_a_steamy_romance_novel_big_brass_bombs_page2"]="81,100,176,205,214,245,281",
-["item_a_steamy_romance_novel_big_brass_bombs_page3"]="37,50,66,80,103,123,162,200,268,333,364,400",
-["item_a_steamy_romance_novel_big_brass_bombs_page4"]="16,50,130,144,174,198,232,276,372,389,452,462,478,538,561,610",
-["item_a_steamy_romance_novel_big_brass_bombs_page5"]="21,46,59,96,136,153,210,248,255,287,345",
-["item_a_steamy_romance_novel_big_brass_bombs_page6"]="16,46,103,124,149",
-["item_a_steamy_romance_novel_blue_moon_page1"]="119,174,207,356,385",
-["item_a_steamy_romance_novel_blue_moon_page2"]="58,70,88,158,174,187,206,230,266,318,376",
-["item_a_steamy_romance_novel_blue_moon_page3"]="36,99,180,285,310,347",
-["item_a_steamy_romance_novel_devouring_love_page1"]="69,79,118,162,218,260,316,360,367",
-["item_a_steamy_romance_novel_devouring_love_page2"]="39,147,247,368",
-["item_a_steamy_romance_novel_devouring_love_page3"]="16,55,92,137,207,236,280",
-["item_a_steamy_romance_novel_devouring_love_page4"]="19,71,142,234,277,329,335,344",
-["item_a_steamy_romance_novel_devouring_love_page5"]="12,36,99,123",
-["item_a_steamy_romance_novel_forbidden_love_page1"]="79,128,164,216,259",
-["item_a_steamy_romance_novel_forbidden_love_page2"]="57,72,101,163,200,216",
-["item_a_steamy_romance_novel_got_milk_page2"]="81,111,126,155,177,205,223,233,248,264,311,326,335,366,407,444,477,493,521",
-["item_a_steamy_romance_novel_got_milk_page3"]="31,52,75,114,154,249,303,312,340,390,407",
-["item_a_steamy_romance_novel_got_milk_page4"]="41,99,157,221,273,300,415,477,503",
-["item_a_steamy_romance_novel_got_milk_page5"]="42,88,136",
-["item_a_steamy_romance_novel_hot_and_misty_page2"]="80,147,177,216,262,286",
-["item_a_steamy_romance_novel_hot_and_misty_page3"]="76,123,165,193,272",
-["item_a_steamy_romance_novel_hot_and_misty_page4"]="39,68,124,166,194,208,305,345,378,443,462",
-["item_a_steamy_romance_novel_hot_and_misty_page5"]="55,118,191,238,295,375,399,419,464",
-["item_a_steamy_romance_novel_hot_and_misty_page6"]="11,20,62,129,198,244,308,332,353,368,380,432,474",
-["item_a_steamy_romance_novel_nightborne_of_the_living_dead_page2"]="38,66,90,127,147,186,198,219,271,294",
-["item_a_steamy_romance_novel_nightborne_of_the_living_dead_page3"]="82,114,146,196,264,324,363,392",
-["item_a_steamy_romance_novel_nightborne_of_the_living_dead_page4"]="55,93,126,153,172,214,269,302",
-["item_a_steamy_romance_novel_nightborne_of_the_living_dead_page5"]="21,36,82",
-["item_a_steamy_romance_novel_northern_exposure_page1"]="70,174,254",
-["item_a_steamy_romance_novel_northern_exposure_page2"]="140,146,194,265,314",
-["item_a_steamy_romance_novel_northern_exposure_page3"]="50",
-["item_a_steamy_romance_novel_northern_exposure_page4"]="102,145",
-["item_a_steamy_romance_novel_of_elven_bondage_page2"]="52,139,220,302,351,372",
-["item_a_steamy_romance_novel_of_elven_bondage_page3"]="57,101,151,193,255,306",
-["item_a_steamy_romance_novel_of_elven_bondage_page4"]="64,87,153,207,240,261,298,345,380,407,438",
-["item_a_steamy_romance_novel_of_elven_bondage_page5"]="46,80,128",
-["item_a_steamy_romance_novel_page1"]="52,134,163,220",
-["item_a_steamy_romance_novel_page2"]="44,70,130",
-["item_a_steamy_romance_novel_page3"]="52,75,140,200",
-["item_a_steamy_romance_novel_savage_passions_page2"]="80,128,153,227,285,348,386,411",
-["item_a_steamy_romance_novel_savage_passions_page3"]="17,24,75,156,235,262,283",
-["item_a_steamy_romance_novel_savage_passions_page4"]="22,67,133,198,251,276,291",
-["item_a_steamy_romance_novel_savage_passions_page5"]="20,38,73,105,142,156",
-["item_a_steamy_romance_novel_stormy_seas_page1"]="49,108,132,154,174,221,255,291,345,377",
-["item_a_steamy_romance_novel_stormy_seas_page2"]="76,121,151,176,222,233,242",
-["item_a_steamy_romance_novel_stormy_seas_page3"]="82,140,199",
-["item_a_steamy_romance_novel_stormy_seas_page4"]="31,56,132,157,185,207,298,353,378",
-["item_a_steamy_romance_novel_stormy_seas_page6"]="72",
-["item_a_steamy_romance_novel_the_lusty_draconian_mage_page1"]="100,154,191,246,265,321",
-["item_a_steamy_romance_novel_the_lusty_draconian_mage_page2"]="53,110,220,275,402",
-["item_a_steamy_romance_novel_the_lusty_draconian_mage_page3"]="88,147,192,312,372,394",
-["item_a_steamy_romance_novel_the_lusty_draconian_mage_page4"]="86,172,216,262,298,324,399,452",
-["item_a_steamy_romance_novel_the_lusty_draconian_mage_page6"]="58",
-["item_a_steamy_romance_novel_waves_of_desire_page2"]="86,132,188,218,312,362,399",
-["item_a_steamy_romance_novel_waves_of_desire_page3"]="33,71,145,189,239,279,293",
-["item_a_steamy_romance_novel_waves_of_desire_page4"]="50",
-["item_a_torn_journal_page_page1"]="4,8,44,86,125,153,194,211,297",
-["item_a_torn_letter_page1"]="92,187,273,320,341,381,412,492,542,561,593",
-["item_a_treatise_on_military_ranks_page1"]="95,187",
-["item_a_weathered_tome_page1"]="85,157,209,246,323,440,462",
-["item_a_worn_down_book_page1"]="72,120,156,184,193,226,248,315,371,393",
-["item_a_zombies_guide_to_proper_nutrition_page1"]="14,44",
-["item_abandoned_telescope_page1"]="54,121,190,218",
-["item_absolons_letter_page1"]="42,82,95,136,173,198,234,289,327,338",
-["item_account_of_the_raising_of_a_frost_wyrm_page1"]="112,169,218",
-["item_account_of_the_raising_of_a_frost_wyrm_page2"]="103",
-["item_account_of_the_raising_of_a_frost_wyrm_page3"]="65,128,166",
-["item_account_of_the_raising_of_a_frost_wyrm_page4"]="29,67",
-["item_account_of_the_raising_of_a_frost_wyrm_page5"]="44,63",
-["item_admiral_proudmoores_orders_page1"]="73,108,145",
-["item_admiral_proudmoores_orders_page2"]="62,114,161,188,247,284",
-["item_admiral_taylor_page1"]="57,113,218",
-["item_adventuring_journal_page1"]="80,189,246",
-["item_adventuring_journal_page2"]="64",
-["item_aegwynn_and_the_dragon_hunt_page1"]="93,164",
-["item_aegwynn_and_the_dragon_hunt_page2"]="60",
-["item_aegwynn_and_the_dragon_hunt_page3"]="114",
-["item_aegwynn_and_the_dragon_hunt_page4"]="102,152",
-["item_aegwynn_and_the_dragon_hunt_page5"]="92,150",
-["item_aegwynn_and_the_dragon_hunt_page6"]="38,113",
-["item_aegwynn_and_the_dragon_hunt_page7"]="79,156",
-["item_aegwynn_and_the_dragon_hunt_page8"]="46,145",
-["item_aftermath_of_the_second_war_page1"]="74,192",
-["item_aftermath_of_the_second_war_page2"]="124,198",
-["item_aftermath_of_the_second_war_page3"]="96,159",
-["item_aftermath_of_the_second_war_page4"]="89",
-["item_aftermath_of_the_second_war_page5"]="82,165",
-["item_aftermath_of_the_second_war_page6"]="67",
-["item_age_of_a_hundred_kings_page1"]="76,113,139,162,227,281,305",
-["item_albrecks_findings_page1"]="66,172,200,293",
-["item_albrecks_findings_page2"]="95,148,203,246",
-["item_alexstraszas_welcome_page1"]="27,76,128,188,223,232,253",
-["item_alicias_poem_page1"]="54,120,171,227,291,346,390,434",
-["item_allerias_diary_page1"]="40,85,102,127,178,242,275,292",
-["item_alliance_orders_page1"]="75,157",
-["item_altar_of_zanza_page1"]="27,55,88,108,118,147",
-["item_always_remember_page1"]="50,94,202,249,298",
-["item_always_remember_page2"]="88",
-["item_alyxs_lost_found_notes_page1"]="42,57,107,127,153,181,203,236,263,298,340,368,409,461,498,530",
-["item_amani_exiles_words_page1"]="29,72,110,166",
-["item_amani_exiles_words_page2"]="30,46,76,103,148,180,219",
-["item_amani_exiles_words_page3"]="25,49,75",
-["item_amani_missive_page1"]="26,51,74,85",
-["item_amber_page1"]="37,85,159,199,314,420",
-["item_an_annotated_recipe_page1"]="82,107,167,200,222,328,360,384,406,438",
-["item_an_exotic_cookbook_page1"]="11,30,50,65,82",
-["item_an_undelivered_letter_page1"]="103,188,233",
-["item_an_undelivered_letter_page2"]="74",
-["item_ancient_dragonforged_blades_page1"]="57,110,172,241",
-["item_ancient_highborne_tome_page1"]="55,167,223",
-["item_ancient_korune_tablet_page1"]="80,148,206,253,302,379",
-["item_ancient_runestone_page1"]="55,107,153",
-["item_ancient_tablet_page1"]="104,162",
-["item_ancient_troll_skeleton_page1"]="41",
-["item_annals_of_darrowshire_page1"]="90,167,194",
-["item_annals_of_darrowshire_page2"]="89",
-["item_annals_of_darrowshire_page3"]="40,101,194",
-["item_annals_of_darrowshire_page4"]="58,93,172,208",
-["item_annals_of_darrowshire_page5"]="48,113",
-["item_annals_of_darrowshire_page6"]="77,132",
-["item_another_clue_to_sanders_treasure_page1"]="35,107",
-["item_apothecary_furrows_notes_page1"]="47,77,114,195",
-["item_aquatic_wonders_page1"]="76,134,226",
-["item_arathor_and_the_troll_wars_page1"]="108",
-["item_arathor_and_the_troll_wars_page10"]="77",
-["item_arathor_and_the_troll_wars_page11"]="81,160,272",
-["item_arathor_and_the_troll_wars_page2"]="62",
-["item_arathor_and_the_troll_wars_page3"]="67,153",
-["item_arathor_and_the_troll_wars_page4"]="121,176",
-["item_arathor_and_the_troll_wars_page5"]="58,178,234",
-["item_arathor_and_the_troll_wars_page6"]="103",
-["item_arathor_and_the_troll_wars_page7"]="52",
-["item_arathor_and_the_troll_wars_page8"]="84,174",
-["item_arathor_and_the_troll_wars_page9"]="72,158",
-["item_archbishop_alonsus_faol_page1"]="41,112,210",
-["item_archimondes_return_and_the_flight_to_kalimdor_page1"]="58,133,190",
-["item_archimondes_return_and_the_flight_to_kalimdor_page10"]="80,114",
-["item_archimondes_return_and_the_flight_to_kalimdor_page11"]="50,136",
-["item_archimondes_return_and_the_flight_to_kalimdor_page2"]="74,108",
-["item_archimondes_return_and_the_flight_to_kalimdor_page3"]="63,159",
-["item_archimondes_return_and_the_flight_to_kalimdor_page4"]="52,136",
-["item_archimondes_return_and_the_flight_to_kalimdor_page5"]="60,153",
-["item_archimondes_return_and_the_flight_to_kalimdor_page6"]="87,176",
-["item_archimondes_return_and_the_flight_to_kalimdor_page7"]="97",
-["item_archimondes_return_and_the_flight_to_kalimdor_page8"]="87,195",
-["item_archimondes_return_and_the_flight_to_kalimdor_page9"]="90",
-["item_archive_of_the_tirisgarde_page10"]="93,140,214,315,364",
-["item_archive_of_the_tirisgarde_page11"]="105,160,220,252,332,386,424",
-["item_archive_of_the_tirisgarde_page12"]="78,162,210,267,298,359",
-["item_archive_of_the_tirisgarde_page13"]="140,197,256",
-["item_archive_of_the_tirisgarde_page14"]="70,83,126,193,253",
-["item_archive_of_the_tirisgarde_page15"]="58,122,146,239,303,374,451,497",
-["item_archive_of_the_tirisgarde_page16"]="58,118,176,232,272,322",
-["item_archive_of_the_tirisgarde_page17"]="101,173,216",
-["item_archive_of_the_tirisgarde_page18"]="43,109,184,247",
-["item_archive_of_the_tirisgarde_page19"]="17,28,44,64,93,145,192",
-["item_archive_of_the_tirisgarde_page2"]="64,136,168,224,283,321",
-["item_archive_of_the_tirisgarde_page20"]="138,220",
-["item_archive_of_the_tirisgarde_page21"]="128,188,278,323",
-["item_archive_of_the_tirisgarde_page22"]="106,255",
-["item_archive_of_the_tirisgarde_page23"]="147,173,250,296",
-["item_archive_of_the_tirisgarde_page24"]="47,98,176,259,319,353",
-["item_archive_of_the_tirisgarde_page25"]="198,247,335",
-["item_archive_of_the_tirisgarde_page26"]="110,269",
-["item_archive_of_the_tirisgarde_page27"]="82,145,262",
-["item_archive_of_the_tirisgarde_page28"]="130,182,206,222,253,294,331,372,437",
-["item_archive_of_the_tirisgarde_page29"]="57,83,157",
-["item_archive_of_the_tirisgarde_page3"]="74,163,227",
-["item_archive_of_the_tirisgarde_page30"]="121,221,282,326",
-["item_archive_of_the_tirisgarde_page31"]="106,213,231,243,272,318,353,381,422,434,447,467",
-["item_archive_of_the_tirisgarde_page32"]="122",
-["item_archive_of_the_tirisgarde_page33"]="93,104,170,264,308",
-["item_archive_of_the_tirisgarde_page34"]="67,145,187,261,324",
-["item_archive_of_the_tirisgarde_page35"]="62,115,149,208,274,327,375,405,424",
-["item_archive_of_the_tirisgarde_page36"]="66,118,154,192,242,305,358,408,435,473",
-["item_archive_of_the_tirisgarde_page37"]="80,128,214,288,320,396",
-["item_archive_of_the_tirisgarde_page38"]="96,213,279,330",
-["item_archive_of_the_tirisgarde_page39"]="48,73,115,185",
-["item_archive_of_the_tirisgarde_page4"]="50,122,186",
-["item_archive_of_the_tirisgarde_page40"]="68,97,159,216,254,336,389",
-["item_archive_of_the_tirisgarde_page41"]="31,74,111",
-["item_archive_of_the_tirisgarde_page42"]="92,142,212,268,325,403",
-["item_archive_of_the_tirisgarde_page43"]="91,118,155,248",
-["item_archive_of_the_tirisgarde_page44"]="58,134,197,253",
-["item_archive_of_the_tirisgarde_page45"]="79,143,214,241,310,376",
-["item_archive_of_the_tirisgarde_page46"]="117",
-["item_archive_of_the_tirisgarde_page47"]="73,120,173,231,274,363,448",
-["item_archive_of_the_tirisgarde_page48"]="118,160,212,302,365,458,513,538",
-["item_archive_of_the_tirisgarde_page49"]="64,100,188,236,309",
-["item_archive_of_the_tirisgarde_page5"]="130,160,247",
-["item_archive_of_the_tirisgarde_page50"]="85,140,223,256",
-["item_archive_of_the_tirisgarde_page51"]="32,69,98,154",
-["item_archive_of_the_tirisgarde_page6"]="71,123,244,306",
-["item_archive_of_the_tirisgarde_page7"]="175,195,238",
-["item_archive_of_the_tirisgarde_page8"]="72,112,189,267",
-["item_archive_of_the_tirisgarde_page9"]="145,230,252,288,340,373",
-["item_archmage_antonidas_page1"]="113,150",
-["item_archmage_khadgar_of_the_kirin_tor_page1"]="46,107,126,176,201,215",
-["item_arthorns_research_page1"]="91,160,206,280,312",
-["item_arthorns_research_page2"]="99",
-["item_arthorns_research_page3"]="82,131",
-["item_arthorns_research_page4"]="63,121",
-["item_artificer_maatuns_journal_page1"]="67,123,215,278,361",
-["item_assorted_scrolls_page1"]="158,220,263,292",
-["item_attention_geists_page1"]="71,123",
-["item_attention_immediate_evacuation_page1"]="74,142,256,306,336,360,390,442",
-["item_avarice_page1"]="15,60,131",
-["item_bad_poetry_page1"]="26,68,84,116,128,145,171,193",
-["item_baelogs_journal_page1"]="34,63,114,152,193,224",
-["item_baneshadows_ledger_page1"]="96,146,193,221,258",
-["item_baneshadows_ledger_page2"]="53,106,131,210,241,322,358",
-["item_baneshadows_ledger_page3"]="85,148,192,249,334,387",
-["item_baneshadows_ledger_page4"]="51,81,148,204,247",
-["item_baneshadows_ledger_page5"]="47,110",
-["item_barely_readable_diary_page1"]="30,61,122",
-["item_bathrahs_parchment_page1"]="51,69",
-["item_bathrahs_parchment_page2"]="63",
-["item_bathrahs_parchment_page3"]="70",
-["item_bathrahs_parchment_page4"]="82,124",
-["item_bear_witness_the_watchers_code_page1"]="69,104,172",
-["item_beginnings_of_the_undead_threat_page1"]="84",
-["item_beginnings_of_the_undead_threat_page10"]="20,132,208,277",
-["item_beginnings_of_the_undead_threat_page11"]="63,141,214",
-["item_beginnings_of_the_undead_threat_page12"]="26,86,158",
-["item_beginnings_of_the_undead_threat_page13"]="67,121",
-["item_beginnings_of_the_undead_threat_page14"]="59,138",
-["item_beginnings_of_the_undead_threat_page2"]="61,102,141",
-["item_beginnings_of_the_undead_threat_page3"]="52,140",
-["item_beginnings_of_the_undead_threat_page4"]="85",
-["item_beginnings_of_the_undead_threat_page5"]="55,105,156,201",
-["item_beginnings_of_the_undead_threat_page6"]="93,156,224,256",
-["item_beginnings_of_the_undead_threat_page7"]="52,97",
-["item_beginnings_of_the_undead_threat_page8"]="94,147",
-["item_beginnings_of_the_undead_threat_page9"]="93",
-["item_belamoores_research_journal_page1"]="91,198",
-["item_belamoores_research_journal_page10"]="99",
-["item_belamoores_research_journal_page11"]="139,183,243,268,282",
-["item_belamoores_research_journal_page13"]="47,99,163",
-["item_belamoores_research_journal_page14"]="49,182",
-["item_belamoores_research_journal_page15"]="120",
-["item_belamoores_research_journal_page16"]="48,125",
-["item_belamoores_research_journal_page17"]="71,125",
-["item_belamoores_research_journal_page18"]="87,146",
-["item_belamoores_research_journal_page19"]="87",
-["item_belamoores_research_journal_page2"]="20,186",
-["item_belamoores_research_journal_page3"]="86,144,247,270,294",
-["item_belamoores_research_journal_page5"]="155",
-["item_belamoores_research_journal_page6"]="63,184",
-["item_belamoores_research_journal_page7"]="49,95,121,199",
-["item_belamoores_research_journal_page8"]="54,107,143,220",
-["item_belamoores_research_journal_page9"]="38,98",
-["item_beldugurs_note_page1"]="111",
-["item_beldugurs_note_page2"]="71,122,173,192",
-["item_beldugurs_note_page3"]="62,132",
-["item_beldugurs_note_page4"]="57",
-["item_beledar_the_emperors_vision_page1"]="67,91,149,211,279",
-["item_beledar_the_emperors_vision_page2"]="55,115,208,259,281,341,403",
-["item_beledar_the_emperors_vision_page3"]="35,75,128",
-["item_beledar_the_emperors_vision_page4"]="32,67,86,135,178,211,255",
-["item_beledar_the_emperors_vision_page5"]="25",
-["item_berards_journal_page1"]="77,96,115",
-["item_berards_journal_page2"]="75,138,198",
-["item_berards_journal_page3"]="52,107,153,216,282",
-["item_beyond_the_dark_portal_page1"]="81,148",
-["item_beyond_the_dark_portal_page2"]="100,166",
-["item_beyond_the_dark_portal_page3"]="64,154",
-["item_bingo_card_page1"]="91,121,249",
-["item_blackened_pamphlet_page1"]="32,54,74,105,172,210,289",
-["item_blood_oath_of_the_horde_page1"]="17,60,136,165",
-["item_bloodsail_orders_page1"]="72,115,164,224",
-["item_bloodsail_orders_page2"]="43,72,106,138,167",
-["item_bloodsail_orders_page3"]="31,79,153,239",
-["item_bloodscalp_lore_tablet_page10"]="75,123,208",
-["item_bloodscalp_lore_tablet_page11"]="29,60,111,134,160,206",
-["item_bloodscalp_lore_tablet_page12"]="38,90,149,202,239",
-["item_bloodscalp_lore_tablet_page13"]="41,90,143,170,209,262",
-["item_bloodscalp_lore_tablet_page14"]="45,89,150,183,238",
-["item_bloodscalp_lore_tablet_page15"]="82,123",
-["item_bloodscalp_lore_tablet_page17"]="49",
-["item_bloodscalp_lore_tablet_page2"]="90",
-["item_bloodscalp_lore_tablet_page3"]="65,139",
-["item_bloodscalp_lore_tablet_page5"]="57,76,98,145,188,241",
-["item_bloodscalp_lore_tablet_page6"]="23,45,75,148,163",
-["item_bloodscalp_lore_tablet_page8"]="62,136,199",
-["item_bloodscalp_lore_tablet_page9"]="53,91,156,237",
-["item_bloodstained_journal_page1"]="34,73,122,161,188,210,261,300",
-["item_bloodstained_journal_page2"]="138,191",
-["item_bloodstained_journal_page3"]="87,138,158,179,210,272",
-["item_bloodstained_journal_page4"]="24,82",
-["item_bloodstained_journal_page5"]="47,102,159,199,230",
-["item_bloodstained_message_page1"]="35,74,115,156,166,206,234,267,292",
-["item_bloodvalors_notes_page1"]="104,153",
-["item_bloodvalors_notes_page2"]="75,155,227,302,354,399",
-["item_bloodvalors_notes_page3"]="74,141,225,309,380,465",
-["item_bloodvalors_notes_page4"]="113,192,304",
-["item_bloodvalors_notes_page5"]="75,123,188,244,286",
-["item_bloody_trail_page1"]="42",
-["item_bobby_carlisles_thinking_cap_notes_page1"]="106,188,261,306",
-["item_bolvars_decree_page1"]="63,114,212",
-["item_bonegrips_note_page1"]="39,123",
-["item_bonegrips_note_page2"]="115,138,221,255,284",
-["item_bonegrips_note_page3"]="51,113,142",
-["item_bonegrips_note_page4"]="64",
-["item_book_from_svens_farm_page1"]="86",
-["item_book_from_svens_farm_page2"]="41,85",
-["item_book_from_svens_farm_page3"]="88,121,148",
-["item_book_from_svens_farm_page4"]="28,81,101,137,167,210,270",
-["item_book_from_svens_farm_page5"]="60,128,177,233,259",
-["item_boulderfist_plans_page1"]="23,37,56,76,102,104,126",
-["item_brazier_of_invocation_users_manual_page1"]="141,253,294",
-["item_brazier_of_invocation_users_manual_page10"]="16,80,205,265,358",
-["item_brazier_of_invocation_users_manual_page11"]="102,201,285,340,422",
-["item_brazier_of_invocation_users_manual_page12"]="24,132,174,245,328",
-["item_brazier_of_invocation_users_manual_page13"]="27,112,172,212,266,334",
-["item_brazier_of_invocation_users_manual_page2"]="24,68,136,238,302",
-["item_brazier_of_invocation_users_manual_page3"]="143,231,292",
-["item_brazier_of_invocation_users_manual_page4"]="18,114,146,255",
-["item_brazier_of_invocation_users_manual_page5"]="85,134,202,250,312",
-["item_brazier_of_invocation_users_manual_page6"]="25,66,131,216",
-["item_brazier_of_invocation_users_manual_page7"]="85,176,236",
-["item_brazier_of_invocation_users_manual_page8"]="24,83,160,206,279,345",
-["item_brazier_of_invocation_users_manual_page9"]="54,111,171,270,314,400",
-["item_brazies_dictionary_of_devilish_draenei_damsels_page1"]="20,46,79",
-["item_brazies_dictionary_of_devilish_draenei_damsels_page2"]="75,102,179,270,324,361",
-["item_brazies_dictionary_of_devilish_draenei_damsels_page3"]="81,141,218,250,326,344,400",
-["item_brazies_document_on_dwarven_dates_in_dun_morogh_page1"]="31",
-["item_brazies_guide_to_getting_good_with_gnomish_girls_page1"]="32,65,194,228,250,284,312,351",
-["item_brazies_guide_to_getting_good_with_gnomish_girls_page2"]="48,75,132,151,240,286,323",
-["item_brazies_handbook_to_handling_human_hunnies_page1"]="32,112,236,271,312",
-["item_brazies_handbook_to_handling_human_hunnies_page2"]="49,58,72,96,117,153,209,263",
-["item_brazies_handbook_to_handling_human_hunnies_page3"]="118,173,263,334,346,373,432,473,501",
-["item_brazies_handbook_to_handling_human_hunnies_page4"]="123,181,205,243",
-["item_brazies_handbook_to_handling_human_hunnies_page5"]="61,101,204,261",
-["item_brazies_notes_on_naughty_night_elves_page1"]="15,58,99,149,223,299,345,395,431,456",
-["item_broken_telemancy_beacon_page1"]="33,74,126",
-["item_brubakers_report_page1"]="38,69,110,131,154,193,231",
-["item_bundle_of_writings_page1"]="88,127,165,268",
-["item_call_to_arms_announcement_page1"]="68,114,163,182",
-["item_calors_note_page1"]="143,248",
-["item_cantrips_of_the_void_page1"]="62,143",
-["item_captains_documents_page1"]="33,65,110,146,179,212",
-["item_captains_documents_page2"]="37,74,142,179,205,254,288",
-["item_care_and_feeding_of_the_imperial_lynx_page1"]="80,130,169,218,257",
-["item_carelessly_dropped_note_page1"]="18,46,74,102,162,224,270,292",
-["item_caution_page1"]="40",
-["item_charge_of_the_dragonflights_page1"]="68,164",
-["item_charge_of_the_dragonflights_page2"]="35,81,135",
-["item_charge_of_the_dragonflights_page3"]="82,152",
-["item_charge_of_the_dragonflights_page4"]="68,138",
-["item_charge_of_the_dragonflights_page5"]="78,126",
-["item_charge_of_the_dragonflights_page6"]="77",
-["item_charge_of_the_dragonflights_page7"]="78,152",
-["item_charge_of_the_dragonflights_page8"]="52,110",
-["item_chipped_sinstone_page1"]="136,185,254",
-["item_civil_war_in_the_plaguelands_page1"]="34,97,168",
-["item_civil_war_in_the_plaguelands_page2"]="67,143",
-["item_civil_war_in_the_plaguelands_page3"]="74",
-["item_civil_war_in_the_plaguelands_page4"]="76",
-["item_cliffwatcher_longhorn_report_page1"]="35,101,144,192,261",
-["item_cloth_request_page1"]="23,52,78,123,152",
-["item_commendation_elwynn_forest_page1"]="69,150,197",
-["item_compass_page1"]="27",
-["item_compendium_of_fallen_heroes_page1"]="19,58,114,170,263",
-["item_compendium_of_fallen_heroes_page2"]="24,92,256",
-["item_compendium_of_fallen_heroes_page3"]="19,84,158",
-["item_compendium_of_fallen_heroes_page4"]="19,60,150,209",
-["item_compendium_of_the_fallen_page1"]="80",
-["item_compendium_of_the_fallen_page2"]="113,141,187",
-["item_compendium_of_the_fallen_page3"]="64,101,152",
-["item_consecrated_letter_page1"]="121,212,252,284",
-["item_consecrated_rune_page1"]="30,64,89,111,152,204,240,285,316",
-["item_conspicuous_note_page1"]="23,84,114,142",
-["item_control_console_operating_manual_page1"]="76,132,170,213,268",
-["item_control_console_operating_manual_page2"]="74,165,198,258",
-["item_control_console_operating_manual_page4"]="7,42,88",
-["item_copy_of_a_damaged_apprentice_journal_page1"]="44",
-["item_copy_of_a_damaged_apprentice_journal_page10"]="55,100",
-["item_copy_of_a_damaged_apprentice_journal_page11"]="41,76,133,204,271",
-["item_copy_of_a_damaged_apprentice_journal_page12"]="20,75,136,172,250",
-["item_copy_of_a_damaged_apprentice_journal_page13"]="74,86",
-["item_copy_of_a_damaged_apprentice_journal_page14"]="43,80,145,188",
-["item_copy_of_a_damaged_apprentice_journal_page15"]="46",
-["item_copy_of_a_damaged_apprentice_journal_page16"]="66",
-["item_copy_of_a_damaged_apprentice_journal_page17"]="35,77,121,152",
-["item_copy_of_a_damaged_apprentice_journal_page2"]="6,53,120",
-["item_copy_of_a_damaged_apprentice_journal_page3"]="88,157",
-["item_copy_of_a_damaged_apprentice_journal_page4"]="23,87",
-["item_copy_of_a_damaged_apprentice_journal_page5"]="57,102,150,222",
-["item_copy_of_a_damaged_apprentice_journal_page6"]="43,97,126,199",
-["item_copy_of_a_damaged_apprentice_journal_page7"]="45,122",
-["item_copy_of_a_damaged_apprentice_journal_page8"]="53,107,181",
-["item_copy_of_a_damaged_apprentice_journal_page9"]="28,68,106,147,178,219,251",
-["item_copy_of_blinking_rules_regulations_page1"]="83",
-["item_copy_of_blinking_rules_regulations_page2"]="40,122",
-["item_copy_of_blinking_rules_regulations_page3"]="49,288,350",
-["item_copy_of_blinking_rules_regulations_page4"]="28,137,192",
-["item_copy_of_blinking_rules_regulations_page5"]="42,136,200,292",
-["item_copy_of_blinking_rules_regulations_page6"]="52,131,210",
-["item_copy_of_blinking_rules_regulations_page7"]="57,78,148,180,218,279,326",
-["item_copy_of_blinking_rules_regulations_page8"]="82,105,225,283,308",
-["item_copy_of_bundle_of_romantic_correspondences_page1"]="36,80",
-["item_copy_of_bundle_of_romantic_correspondences_page2"]="120",
-["item_copy_of_bundle_of_romantic_correspondences_page3"]="49,141",
-["item_copy_of_bundle_of_romantic_correspondences_page4"]="53,78,160",
-["item_copy_of_bundle_of_romantic_correspondences_page5"]="83,115",
-["item_copy_of_common_orcish_dictionary_page1"]="37,56,71,127,141,165,179",
-["item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page1"]="31,86,204",
-["item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page2"]="57,146,221",
-["item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page3"]="47,116,201",
-["item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page4"]="51,132",
-["item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page5"]="24,49,127",
-["item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page6"]="76,120,163",
-["item_copy_of_kirin_tor_monthly_march_issue_page2"]="38,54,82,142",
-["item_copy_of_kirin_tor_monthly_march_issue_page3"]="25,64,74,105,131,166",
-["item_copy_of_kirin_tor_monthly_march_issue_page4"]="63,80,114,140,177,224",
-["item_copy_of_kirin_tor_monthly_march_issue_page5"]="44,76,98,155,209",
-["item_copy_of_kirin_tor_monthly_may_issue_page1"]="16,91,104",
-["item_copy_of_kirin_tor_monthly_may_issue_page2"]="22,88,160,240",
-["item_copy_of_kirin_tor_monthly_may_issue_page3"]="49,103,124,135,177,244",
-["item_copy_of_kirin_tor_monthly_may_issue_page4"]="60,110,135",
-["item_copy_of_kirin_tor_monthly_november_issue_page1"]="116,193",
-["item_copy_of_kirin_tor_monthly_november_issue_page2"]="58,132",
-["item_copy_of_kirin_tor_monthly_november_issue_page3"]="56,125,214",
-["item_copy_of_losses_of_the_third_war_page1"]="125",
-["item_copy_of_losses_of_the_third_war_page2"]="63,97",
-["item_copy_of_losses_of_the_third_war_page3"]="46",
-["item_copy_of_on_the_virtues_of_magic_page1"]="38,77,143,165",
-["item_copy_of_on_the_virtues_of_magic_page2"]="30,64,83,96,123,186,208,242,285",
-["item_copy_of_on_the_virtues_of_magic_page3"]="31,59,104,127",
-["item_copy_of_on_the_virtues_of_magic_page4"]="53,134,190",
-["item_copy_of_polymorphic_rules_regulations_page1"]="87,177",
-["item_copy_of_polymorphic_rules_regulations_page2"]="64,129,204",
-["item_copy_of_polymorphic_rules_regulations_page3"]="41,163,282,362",
-["item_copy_of_polymorphic_rules_regulations_page4"]="64,120,163",
-["item_copy_of_polymorphic_rules_regulations_page5"]="59",
-["item_copy_of_polymorphic_rules_regulations_page6"]="52,86",
-["item_copy_of_polymorphic_rules_regulations_page7"]="35",
-["item_copy_of_remedial_magic_101_tips_from_the_pros_page1"]="25,84,100,118,141,220,242,260,316,350",
-["item_copy_of_remedial_magic_101_tips_from_the_pros_page2"]="15,48,99,110,159,200,260,275,370",
-["item_copy_of_the_archmage_antonidas_part_i_page1"]="60,116",
-["item_copy_of_the_archmage_antonidas_part_i_page2"]="150",
-["item_copy_of_the_archmage_antonidas_part_i_page3"]="48,156,231",
-["item_copy_of_the_archmage_antonidas_part_i_page4"]="75,157,252",
-["item_copy_of_the_archmage_antonidas_part_i_page5"]="50,132,202",
-["item_copy_of_the_archmage_antonidas_part_i_page6"]="46,120",
-["item_copy_of_the_archmage_antonidas_part_ii_page1"]="94",
-["item_copy_of_the_archmage_antonidas_part_ii_page2"]="43,169",
-["item_copy_of_the_archmage_antonidas_part_ii_page3"]="58,102,149",
-["item_copy_of_the_archmage_antonidas_part_ii_page4"]="30,70",
-["item_copy_of_the_archmage_antonidas_part_ii_page5"]="74,119,152",
-["item_copy_of_the_archmage_antonidas_part_iii_page1"]="98",
-["item_copy_of_the_archmage_antonidas_part_iii_page2"]="86,140",
-["item_copy_of_the_archmage_antonidas_part_iii_page3"]="53,96,158,240",
-["item_copy_of_the_archmage_antonidas_part_iii_page4"]="79,144",
-["item_copy_of_the_dangers_of_magic_abuse_page1"]="24,42",
-["item_copy_of_the_dangers_of_magic_abuse_page2"]="50,78,118,184,225,272,302",
-["item_copy_of_the_dangers_of_magic_abuse_page3"]="90,130,169",
-["item_copy_of_the_dangers_of_magic_abuse_page4"]="55,138,191",
-["item_copy_of_the_dangers_of_magic_abuse_page5"]="71,102,152",
-["item_copy_of_the_fluffy_bunny_page2"]="27",
-["item_copy_of_the_fluffy_bunny_page3"]="27,44",
-["item_copy_of_the_fluffy_bunny_page4"]="20",
-["item_copy_of_the_fluffy_bunny_page7"]="18",
-["item_copy_of_the_journal_of_archmage_antonidas_page1"]="14,140",
-["item_copy_of_the_journal_of_archmage_antonidas_page10"]="14,83,158,218",
-["item_copy_of_the_journal_of_archmage_antonidas_page11"]="72,116,147,187,240",
-["item_copy_of_the_journal_of_archmage_antonidas_page2"]="96",
-["item_copy_of_the_journal_of_archmage_antonidas_page3"]="99,216",
-["item_copy_of_the_journal_of_archmage_antonidas_page4"]="12,62,110,152,223,292",
-["item_copy_of_the_journal_of_archmage_antonidas_page5"]="14,82,136,206",
-["item_copy_of_the_journal_of_archmage_antonidas_page6"]="69,202,238",
-["item_copy_of_the_journal_of_archmage_antonidas_page7"]="8,166,226,286,324",
-["item_copy_of_the_journal_of_archmage_antonidas_page8"]="61,115,195",
-["item_copy_of_the_journal_of_archmage_antonidas_page9"]="51,149,236",
-["item_copy_of_the_old_wizards_almanac_page1"]="124,183",
-["item_copy_of_the_old_wizards_almanac_page10"]="94,168,230",
-["item_copy_of_the_old_wizards_almanac_page11"]="104,170,241,288",
-["item_copy_of_the_old_wizards_almanac_page12"]="60,138,223",
-["item_copy_of_the_old_wizards_almanac_page13"]="105,171",
-["item_copy_of_the_old_wizards_almanac_page14"]="82,129,162,251,315",
-["item_copy_of_the_old_wizards_almanac_page15"]="60,110,164",
-["item_copy_of_the_old_wizards_almanac_page16"]="73,137,187,232",
-["item_copy_of_the_old_wizards_almanac_page17"]="61,143,226",
-["item_copy_of_the_old_wizards_almanac_page18"]="74,118,166",
-["item_copy_of_the_old_wizards_almanac_page19"]="78,143,201",
-["item_copy_of_the_old_wizards_almanac_page2"]="71,122,160,239",
-["item_copy_of_the_old_wizards_almanac_page20"]="66,99,170",
-["item_copy_of_the_old_wizards_almanac_page21"]="47,126,188,260",
-["item_copy_of_the_old_wizards_almanac_page22"]="70,135,208",
-["item_copy_of_the_old_wizards_almanac_page23"]="49,122,220,298",
-["item_copy_of_the_old_wizards_almanac_page3"]="36,123",
-["item_copy_of_the_old_wizards_almanac_page4"]="75,136,180,240",
-["item_copy_of_the_old_wizards_almanac_page5"]="110,209",
-["item_copy_of_the_old_wizards_almanac_page6"]="57,169,234,288",
-["item_copy_of_the_old_wizards_almanac_page7"]="66,234,298",
-["item_copy_of_the_old_wizards_almanac_page8"]="72,131,215",
-["item_copy_of_the_old_wizards_almanac_page9"]="80,132",
-["item_copy_of_the_schools_of_arcane_magic_abjuration_page2"]="76,175,277",
-["item_copy_of_the_schools_of_arcane_magic_abjuration_page3"]="79,182,257",
-["item_copy_of_the_schools_of_arcane_magic_abjuration_page4"]="99,138,261",
-["item_copy_of_the_schools_of_arcane_magic_abjuration_page5"]="63,174,298",
-["item_copy_of_the_schools_of_arcane_magic_conjuration_page2"]="42,92,122,179",
-["item_copy_of_the_schools_of_arcane_magic_conjuration_page3"]="74,173,204,235",
-["item_copy_of_the_schools_of_arcane_magic_conjuration_page4"]="53,120,182,271,319",
-["item_copy_of_the_schools_of_arcane_magic_divination_page2"]="44,119",
-["item_copy_of_the_schools_of_arcane_magic_divination_page3"]="53,120",
-["item_copy_of_the_schools_of_arcane_magic_divination_page4"]="61,132",
-["item_copy_of_the_schools_of_arcane_magic_enchantment_page2"]="46,90,149",
-["item_copy_of_the_schools_of_arcane_magic_enchantment_page3"]="37,121,159,229",
-["item_copy_of_the_schools_of_arcane_magic_enchantment_page4"]="102,193,264",
-["item_copy_of_the_schools_of_arcane_magic_illusion_page2"]="34,117,193",
-["item_copy_of_the_schools_of_arcane_magic_illusion_page3"]="55,156,227",
-["item_copy_of_the_schools_of_arcane_magic_illusion_page4"]="74,144,208,228",
-["item_copy_of_the_schools_of_arcane_magic_introduction_page2"]="38,132,228,290",
-["item_copy_of_the_schools_of_arcane_magic_introduction_page3"]="72,186,221,259",
-["item_copy_of_the_schools_of_arcane_magic_necromancy_page2"]="38,77,203,246",
-["item_copy_of_the_schools_of_arcane_magic_necromancy_page3"]="46,158",
-["item_copy_of_the_schools_of_arcane_magic_necromancy_page4"]="60,116,167",
-["item_copy_of_the_schools_of_arcane_magic_transmutation_page2"]="36,111,198,240",
-["item_copy_of_the_schools_of_arcane_magic_transmutation_page3"]="50,106,175,235",
-["item_copy_of_the_schools_of_arcane_magic_transmutation_page4"]="53,189",
-["item_copy_of_the_schools_of_arcane_magic_transmutation_page5"]="48,144,218",
-["item_copy_of_the_schools_of_arcane_magic_transmutation_page6"]="48,150",
-["item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page1"]="58,92,137",
-["item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page2"]="31,90",
-["item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page3"]="49,105,165",
-["item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page4"]="57,117,161,212,259",
-["item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page5"]="48,83,102,146,167",
-["item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page6"]="68",
-["item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page7"]="30,78,194",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page1"]="70,114,158,225",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page10"]="51,115,175,202",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page11"]="119,224",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page2"]="17,48,118,200",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page3"]="113,196",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page4"]="138",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page5"]="78,126,230,292",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page6"]="61,94,135,160,184",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page7"]="34,84",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page8"]="46",
-["item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page9"]="48,81",
-["item_copy_of_weathered_diary_dates_from_the_third_war_page1"]="50,119,182,219,260,292,306,329",
-["item_copy_of_weathered_diary_dates_from_the_third_war_page2"]="30,71,138,194",
-["item_copy_of_weathered_diary_dates_from_the_third_war_page3"]="36,76,129",
-["item_copy_of_weathered_diary_dates_from_the_third_war_page4"]="38,54,75,104",
-["item_copy_of_weathered_diary_dates_from_the_third_war_page5"]="44,89,105,140,204",
-["item_corpulous_mess_hall_rules_page1"]="39,72,145,188,217,250",
-["item_corpulous_mess_hall_rules_page2"]="14,84,131,177",
-["item_cosmic_infuser_page1"]="109,217",
-["item_council_notice_page1"]="19,35,97,142,186,229,263,310,335",
-["item_covert_ops_plans_alpha_beta_page1"]="40,60,84,108,216,238",
-["item_covert_ops_plans_alpha_beta_page2"]="18,60,112,153,208",
-["item_covert_ops_plans_alpha_beta_page3"]="66,159,195,225",
-["item_covert_ops_plans_alpha_beta_page4"]="25,104,126,159,198",
-["item_covert_ops_plans_alpha_beta_page5"]="76,132,185",
-["item_covert_ops_plans_alpha_beta_page6"]="10,25,53,75,143,197",
-["item_cracked_sinstone_page1"]="61,148,185",
-["item_craftys_shopping_list_page1"]="70,124,174,202",
-["item_craftys_shopping_list_page2"]="23,40,68,136,165",
-["item_craftys_shopping_list_page3"]="81,128,154,171",
-["item_craftys_shopping_list_page4"]="89,119,137,183",
-["item_crate_of_horseshoes_page1"]="22,64,78,113,185,197,216",
-["item_creatures_that_owe_salsalabim_golds_page1"]="26,45,55,65,74,84",
-["item_creatures_that_owe_salsalabim_golds_page2"]="85,126,163,182",
-["item_creatures_that_owe_salsalabim_golds_page3"]="27,52,82",
-["item_crulgoroshs_orders_page1"]="39,80,99,126,192",
-["item_crumbling_tablet_page1"]="48,79,134,192,240",
-["item_crumpled_bill_of_sale_page2"]="59",
-["item_crumpled_letter_page1"]="32,49,71,86",
-["item_crumpled_note_page1"]="74,119",
-["item_crumpled_pamphlet_page1"]="53,103,132,186,204",
-["item_crystal_pylon_users_manual_page2"]="77",
-["item_crystal_pylon_users_manual_page3"]="81,127,156,194",
-["item_crystal_pylon_users_manual_page5"]="69",
-["item_crystal_pylon_users_manual_page6"]="88,128,164,202",
-["item_crystal_pylon_users_manual_page8"]="86",
-["item_crystal_pylon_users_manual_page9"]="103,142,178,206",
-["item_cyrce_and_the_galeorn_page1"]="67,133,190,306,356",
-["item_daelin_proudmoore_page1"]="37,57,72",
-["item_damp_diary_page_day_4_page1"]="68,114,180,237",
-["item_damp_diary_page_day_512_page1"]="67,121,163,206,272",
-["item_damp_diary_page_day_87_page1"]="56,69,79,83,92,156,175,196,239,272,323",
-["item_danath_trollbane_page1"]="109,127,159,229",
-["item_dark_iron_memo_page1"]="41,78,119,158,220",
-["item_dark_iron_memo_page2"]="35,104",
-["item_dark_iron_script_page1"]="25,86,177,239,287",
-["item_dastardly_denizens_of_the_deep_page1"]="49,131,199,225",
-["item_dastardly_denizens_of_the_deep_page2"]="53,114,259,304",
-["item_deathstalker_report_page2"]="42,81,132,202,251",
-["item_deathstalker_report_page3"]="42,99",
-["item_deathstalker_report_page4"]="105,177",
-["item_decoded_message_001003_page1"]="67",
-["item_decoded_message_001107_page1"]="38",
-["item_decoded_message_001119_page1"]="56,145,196,210",
-["item_decoded_message_001159_page1"]="32,59",
-["item_decoded_message_001168_page1"]="38",
-["item_decoded_tablet_transcription_page1"]="27,62,118,148,203",
-["item_decoded_tablet_transcription_page2"]="52,126,174,250",
-["item_decoded_tablet_transcription_page3"]="33,77,129,182,244",
-["item_decorated_gravestone_page1"]="35",
-["item_decrypted_letter_page1"]="39,124,165",
-["item_decrypted_letter_page2"]="64,118,142",
-["item_decrypted_letter_page3"]="86,133,197",
-["item_decrypted_letter_page4"]="34,95",
-["item_decrypted_letter_page5"]="74,108",
-["item_deepfurys_orders_page1"]="18,58,88,141,156,195,246,281",
-["item_defias_docket_page1"]="26,143,167",
-["item_defias_docket_page2"]="48,106",
-["item_defias_docket_page3"]="37,70,134,154",
-["item_defias_orders_page1"]="67,168",
-["item_defias_script_page1"]="22,147,226,253",
-["item_demoniac_scryer_reading_page1"]="68,115,191,266,342,378,460",
-["item_demoniac_scryer_reading_page2"]="72,180,269,295,339,511,570",
-["item_demonic_pamphlet_page1"]="31,82,111,144,188,227",
-["item_derelict_mural_page1"]="61,111,138,172,225,270",
-["item_desire_page1"]="9,65,112,182,252",
-["item_devastation_page1"]="87,187,266,311",
-["item_diary_of_weavil_page1"]="80,97,112,176,187,207",
-["item_diary_of_weavil_page2"]="52,71,122,150",
-["item_diary_of_weavil_page3"]="27,65,75,96,103,126,142,165",
-["item_diary_of_weavil_page4"]="39,56,80,90,105,113,129,204,228,267,283",
-["item_diary_of_weavil_page5"]="28,68,149,212,224,242",
-["item_diary_of_weavil_page6"]="24,76,171,186,204,250,277,304",
-["item_diary_of_weavil_page7"]="13,94,103,189",
-["item_diary_of_weavil_page8"]="32,67,94,154,184,217,229",
-["item_diary_of_weavil_page9"]="79,165,175",
-["item_dim_lunarlight_pod_page1"]="48,110,155,179",
-["item_discarded_advertisement_page1"]="81,177",
-["item_discarded_advertisement_page2"]="50,158,223",
-["item_discarded_advertisement_page3"]="93,169",
-["item_discarded_journal_page1"]="27,58,77,103,125,147,178,228,266",
-["item_disturbed_trap_page1"]="54,89",
-["item_diving_log_page1"]="67,192,254,293,342,385",
-["item_diving_log_page2"]="23,70,151",
-["item_diving_log_page3"]="84,160,189,226,257,262",
-["item_doctor_kohlers_orders_page1"]="48,102,147,186,252,297",
-["item_dogeared_note_page1"]="44,82,104,150,172,189,204,228,241,252,285,310,335,361,388",
-["item_dojani_orders_page1"]="62,108,184,235,278",
-["item_dominance_page1"]="59,241,288",
-["item_dominion_page1"]="13,101,155",
-["item_dorens_logs_page1"]="80,115,254,260,286",
-["item_dorens_logs_page2"]="48,95,139,227,327",
-["item_dorens_logs_page3"]="69,111,223,239,258",
-["item_dorens_logs_page4"]="50,102,135,169,184,212,261,347,378",
-["item_dorens_logs_page5"]="84,122,137,168,208,231,254,273,292",
-["item_dorens_logs_page6"]="42,61,101,193,231,242,312,334,373,384",
-["item_dorens_logs_page7"]="45,76,122,145,167,207,224,296",
-["item_dread_page1"]="11,66",
-["item_dreadcaptains_saber_page1"]="31",
-["item_durrins_archaeological_findings_page1"]="61,136",
-["item_durrins_archaeological_findings_page2"]="37,97,154",
-["item_durrins_archaeological_findings_page3"]="54,166,218",
-["item_ebonlockes_response_to_solomon_page1"]="65,115,183,208,226",
-["item_edict_dark_talons_page1"]="84,115,160",
-["item_edict_obsidian_warders_page1"]="73,164",
-["item_edict_the_earthwarder_page1"]="49,100,207,308,395,421,436",
-["item_elemental_fire_for_the_soul_page1"]="33,100,153,197",
-["item_embracing_the_passions_page1"]="92,141,208",
-["item_empires_fall_page1"]="80,185",
-["item_empires_fall_page2"]="52,110,198",
-["item_empires_fall_page3"]="56,106,145",
-["item_empires_fall_page4"]="68,111",
-["item_empires_fall_page5"]="94,185,247",
-["item_encrypted_letter_page1"]="46,89,190,229,270",
-["item_encrypted_memorandum_page1"]="47,96,128,170,191,218",
-["item_encrypted_parchment_page1"]="61,116,208,270",
-["item_encrypted_rune_page1"]="33,88,171,189",
-["item_encrypted_scroll_page1"]="88,146,220,245,257",
-["item_encrypted_sigil_page1"]="15,36,60,136,200,241,260",
-["item_encrypted_tablet_page1"]="15,77,130,202,237,258",
-["item_envy_page1"]="13,48,101,150,176",
-["item_etched_letter_page1"]="58,130",
-["item_etched_parchment_page1"]="21,84,109,154",
-["item_etched_rune_page1"]="69,116,149,193,208,243,255",
-["item_etched_sigil_page1"]="94,126,161,212,255,274",
-["item_etched_tablet_page1"]="51,68,117,160,187,201,241",
-["item_evidence_against_samuelson_page1"]="70,167,192,206,219,242",
-["item_exile_of_the_high_elves_page1"]="90,178",
-["item_exile_of_the_high_elves_page2"]="42,109,172",
-["item_exile_of_the_high_elves_page3"]="79",
-["item_exile_of_the_high_elves_page4"]="84,185",
-["item_exile_of_the_high_elves_page5"]="93,170",
-["item_experiment_instructions_page1"]="42,131,207,276",
-["item_extended_annals_of_darrowshire_page1"]="84,162,185",
-["item_extended_annals_of_darrowshire_page10"]="61,122,190",
-["item_extended_annals_of_darrowshire_page11"]="69,102,178,222",
-["item_extended_annals_of_darrowshire_page2"]="86",
-["item_extended_annals_of_darrowshire_page3"]="37,108,200",
-["item_extended_annals_of_darrowshire_page4"]="57,97,181,220",
-["item_extended_annals_of_darrowshire_page5"]="43,100",
-["item_extended_annals_of_darrowshire_page6"]="84,134",
-["item_extended_annals_of_darrowshire_page7"]="61,91,182,242",
-["item_extended_annals_of_darrowshire_page8"]="80,133,217",
-["item_extended_annals_of_darrowshire_page9"]="84,129",
-["item_faded_journal_page1"]="60,131,208,274,302,333,382,455,473,486",
-["item_faded_journal_page10"]="51,150,227,309,340,424,492,535",
-["item_faded_journal_page2"]="118,135,211",
-["item_faded_journal_page3"]="64,148,212,272,347,408",
-["item_faded_journal_page4"]="34,130,229,293",
-["item_faded_journal_page5"]="38,84,150,186,234",
-["item_faded_journal_page6"]="72,145,189",
-["item_faded_journal_page7"]="39,76,112,125,138,165,190",
-["item_faded_journal_page8"]="55,74,119,177,191,211,226,253,277",
-["item_faded_journal_page9"]="79,163,230,276,328,358,452,496,539",
-["item_fading_treasure_map_page1"]="35,57,96,115",
-["item_father_gustavs_report_page1"]="82,185,234,300,321,334",
-["item_featherbeards_map_page1"]="80",
-["item_fel_tracker_owners_manual_page1"]="66,127,179,282",
-["item_fel_tracker_owners_manual_page2"]="57,104,126,231",
-["item_fel_tracker_owners_manual_page3"]="50,99",
-["item_final_clue_to_sanders_treasure_page1"]="40,72,95",
-["item_finding_security_and_comfort_in_a_doomed_world_page1"]="23,98,139,161",
-["item_fine_boots_page1"]="35",
-["item_firim_in_exile_epilogue_page1"]="77,107,147",
-["item_firim_in_exile_epilogue_page2"]="77",
-["item_firim_in_exile_epilogue_page3"]="81,165",
-["item_firim_in_exile_epilogue_page4"]="32,72",
-["item_firim_in_exile_epilogue_page5"]="40,82,90,120",
-["item_firim_in_exile_part_1_page1"]="59,72,86,103,165,187,208",
-["item_firim_in_exile_part_1_page2"]="39,101,131,193,241",
-["item_firim_in_exile_part_1_page3"]="20,42",
-["item_firim_in_exile_part_2_page1"]="61",
-["item_firim_in_exile_part_2_page2"]="74,104,150,170,217",
-["item_firim_in_exile_part_2_page3"]="33,61,119",
-["item_firim_in_exile_part_3_page1"]="38,131",
-["item_firim_in_exile_part_3_page2"]="24,51,83,102,136,200,241",
-["item_firim_in_exile_part_3_page3"]="44,78",
-["item_firim_in_exile_part_4_page1"]="57,89,156,198",
-["item_firim_in_exile_part_4_page2"]="41,63,88,162,202",
-["item_firim_in_exile_part_4_page3"]="13,32,73,100,148,160,169",
-["item_firim_in_exile_part_5_page1"]="44,124,203",
-["item_firim_in_exile_part_5_page2"]="40,138,184,241",
-["item_firim_in_exile_part_5_page3"]="31,64,68,88,128,144,169",
-["item_firim_in_exile_part_6_page1"]="33,48,103,113,170,228",
-["item_firim_in_exile_part_6_page2"]="26,95,110,134",
-["item_firim_in_exile_part_6_page3"]="20,36,48,61,144,158,194,230",
-["item_firim_in_exile_part_6_page4"]="60,118,162,215,254",
-["item_firim_in_exile_part_7_page1"]="55,133,159,171,203,216",
-["item_firim_in_exile_part_7_page2"]="41,90,114,160",
-["item_firim_in_exile_part_7_page3"]="22,48,66,90,119,135,161,187",
-["item_firim_in_exile_part_7_page4"]="22,42,61,78,94",
-["item_fishing_tournament_page1"]="24,53,128,194,257",
-["item_fizzle_brassbolts_letter_page1"]="33,74,96,125,159,186,200",
-["item_folded_letter_page1"]="57",
-["item_fools_stout_report_page1"]="46,104,133,154,223",
-["item_for_the_light_page1"]="33,63",
-["item_for_the_light_page2"]="59",
-["item_for_the_light_page3"]="47,78",
-["item_forbidden_marks_and_inscriptions_page1"]="60",
-["item_foreboding_plans_page1"]="53",
-["item_forestlord_and_the_first_druids_page1"]="50,135",
-["item_forestlord_and_the_first_druids_page2"]="59",
-["item_forestlord_and_the_first_druids_page3"]="44,100",
-["item_forgotten_letter_page1"]="26,116,136,177,243,297,370,386,441",
-["item_forgotten_missive_page1"]="76,118,167,203,232,264,307,326",
-["item_forors_compendium_of_dragon_slaying_page1"]="44",
-["item_fossilized_egg_page1"]="73,112,168",
-["item_fragment_of_ulantus_log_page1"]="39,71,87,127,146,189,235,276,302,337,349,362,377",
-["item_from_the_desk_of_lord_victor_nefarius_page1"]="38,117",
-["item_from_the_desk_of_lord_victor_nefarius_page2"]="75,186",
-["item_from_the_desk_of_lord_victor_nefarius_page3"]="53,115",
-["item_furens_instructions_page1"]="58,68",
-["item_furens_instructions_page2"]="98",
-["item_furens_instructions_page3"]="127",
-["item_furens_instructions_page4"]="89",
-["item_furens_instructions_page5"]="60,103,175",
-["item_furlbrows_deed_page1"]="44,141",
-["item_furlbrows_deed_page2"]="70,117,143",
-["item_fury_of_thrayir_page1"]="50,98,170,227,256,309,355,396,436",
-["item_galaens_journal_page1"]="29,77,150,166,185,226,254",
-["item_galaens_journal_page2"]="43,68,151",
-["item_galaens_journal_page3"]="38,66,108,128",
-["item_gatruls_logs_page1"]="74,128,205",
-["item_gatruls_logs_page2"]="44,62,205",
-["item_gatruls_logs_page3"]="70,92,135,207,319,344",
-["item_gatruls_logs_page4"]="68,92,182,227,296,354,382",
-["item_gatruls_logs_page5"]="30,43,88,116,167,194,225,243",
-["item_gatruls_logs_page6"]="52,105,154,179,234",
-["item_gatruls_logs_page7"]="40,62,120,150",
-["item_general_turalyon_page1"]="39,63,123,137,179,222,254",
-["item_geologist_field_journal_page1"]="48,110,132,190,219",
-["item_geologist_field_journal_page2"]="335",
-["item_geologist_field_journal_page3"]="59,100,175,187,209,275,348",
-["item_geologist_field_journal_page4"]="289,322",
-["item_give_to_the_church_and_the_light_will_provide_page1"]="110,190",
-["item_give_to_the_church_and_the_light_will_provide_page2"]="18,106,177,222,294",
-["item_glyphic_letter_page1"]="34,50,66,113,137,185,241,260",
-["item_glyphic_memorandum_page1"]="126,240",
-["item_glyphic_scroll_page1"]="75,125,213,268",
-["item_glyphic_tablet_page1"]="24,78,105,161,199,232",
-["item_gnoll_attack_orders_page1"]="22,52,79",
-["item_gnoll_battle_plans_page1"]="29",
-["item_gnoll_orders_page1"]="20,39,58",
-["item_goblin_rumors_page1"]="63,96,153,219",
-["item_goodsteel_ledger_page1"]="27,104,230",
-["item_goodsteel_ledger_page2"]="73,149,175",
-["item_goodsteel_ledger_page3"]="67,85,159,183,240,283",
-["item_goodsteel_ledger_page4"]="60,125,166,183,236",
-["item_goricks_stash_list_page1"]="73,201,273,339,414",
-["item_goricks_stash_list_page2"]="102,149,228",
-["item_goricks_stash_list_page3"]="39,98,139,185",
-["item_goricks_stash_list_page4"]="88,145,192,245",
-["item_goricks_stash_list_page5"]="102,224",
-["item_goricks_stash_list_page6"]="98,126,159",
-["item_goricks_stash_list_page7"]="95,143",
-["item_gramma_stonefields_note_page1"]="92,115,172",
-["item_gramma_stonefields_note_page2"]="134,238,259,309,336",
-["item_grape_manifest_page1"]="22,120,183,222",
-["item_greatmothers_list_of_herbs_page1"]="44,98,125,181,216,263,304,321,357,387,438,470",
-["item_green_hills_of_stranglethorn_chapter_i_page1"]="48,113,153,220",
-["item_green_hills_of_stranglethorn_chapter_i_page2"]="81,133,161,192",
-["item_green_hills_of_stranglethorn_chapter_i_page3"]="44,92",
-["item_green_hills_of_stranglethorn_chapter_i_page4"]="87,152,166,221",
-["item_green_hills_of_stranglethorn_chapter_i_page5"]="20,48,88,134,171",
-["item_green_hills_of_stranglethorn_chapter_i_page6"]="114,146",
-["item_green_hills_of_stranglethorn_chapter_i_page7"]="45,102,134,173,249",
-["item_green_hills_of_stranglethorn_chapter_i_page8"]="51,132,188",
-["item_green_hills_of_stranglethorn_chapter_ii_page1"]="31,81,121,165",
-["item_green_hills_of_stranglethorn_chapter_ii_page2"]="36,63,87,152",
-["item_green_hills_of_stranglethorn_chapter_ii_page3"]="75,124,167",
-["item_green_hills_of_stranglethorn_chapter_ii_page4"]="72",
-["item_green_hills_of_stranglethorn_chapter_ii_page5"]="55,91",
-["item_green_hills_of_stranglethorn_chapter_ii_page6"]="43,82,140",
-["item_green_hills_of_stranglethorn_chapter_ii_page7"]="39,82,130,147,184,206,242,282",
-["item_green_hills_of_stranglethorn_chapter_ii_page8"]="76,103,159",
-["item_green_hills_of_stranglethorn_chapter_iii_page1"]="49,87,128,160,201",
-["item_green_hills_of_stranglethorn_chapter_iii_page2"]="33,74,110,171,218,248",
-["item_green_hills_of_stranglethorn_chapter_iii_page3"]="48,102,174",
-["item_green_hills_of_stranglethorn_chapter_iii_page4"]="44,92,159,197",
-["item_green_hills_of_stranglethorn_chapter_iii_page5"]="74,135,184,261",
-["item_green_hills_of_stranglethorn_chapter_iii_page6"]="32,83,149,206,252",
-["item_green_hills_of_stranglethorn_chapter_iii_page7"]="34,111,133,222",
-["item_green_hills_of_stranglethorn_chapter_iii_page8"]="39,77,141",
-["item_green_hills_of_stranglethorn_chapter_iv_page1"]="52,101,113,132",
-["item_green_hills_of_stranglethorn_chapter_iv_page2"]="29,55,74,123,140",
-["item_green_hills_of_stranglethorn_chapter_iv_page3"]="59,92,115,136",
-["item_green_hills_of_stranglethorn_chapter_iv_page4"]="25,73,117,173,194",
-["item_green_hills_of_stranglethorn_chapter_iv_page5"]="36,106,131,153,196",
-["item_green_hills_of_stranglethorn_page_10_page1"]="36,63,86,149",
-["item_green_hills_of_stranglethorn_page_11_page1"]="75,126,169",
-["item_green_hills_of_stranglethorn_page_14_page1"]="51,93,157",
-["item_green_hills_of_stranglethorn_page_16_page1"]="70,95,152",
-["item_green_hills_of_stranglethorn_page_18_page1"]="30,66,100,156,198,223",
-["item_green_hills_of_stranglethorn_page_1_page1"]="58,115,159,218",
-["item_green_hills_of_stranglethorn_page_20_page1"]="45,98,165,200",
-["item_green_hills_of_stranglethorn_page_21_page1"]="68,120,166,233",
-["item_green_hills_of_stranglethorn_page_24_page1"]="40,81,148",
-["item_green_hills_of_stranglethorn_page_25_page1"]="62,110,127,144",
-["item_green_hills_of_stranglethorn_page_26_page1"]="32,58,76,125,143",
-["item_green_hills_of_stranglethorn_page_27_page1"]="59,92,115,137",
-["item_green_hills_of_stranglethorn_page_4_page1"]="89,157,173,224",
-["item_green_hills_of_stranglethorn_page_6_page1"]="108,142",
-["item_green_hills_of_stranglethorn_page_8_page1"]="50,118,167",
-["item_grelin_whitebeards_journal_page1"]="43,74,136,162,194",
-["item_grelin_whitebeards_journal_page2"]="59,86,99,117,179",
-["item_grelin_whitebeards_journal_page3"]="58,85,145,177,247",
-["item_grelin_whitebeards_journal_page4"]="32,54,65,74,83,162,213",
-["item_grelin_whitebeards_journal_page5"]="31",
-["item_grelins_report_page1"]="176,230",
-["item_grelins_report_page2"]="95",
-["item_griftahs_note_page1"]="16,57,68",
-["item_grimtotem_battle_plan_page1"]="57,104,163,217,278,315",
-["item_gromkar_dispatch_page1"]="79,96,123,154,214,242",
-["item_grooming_for_ghouls_page2"]="43,86,150,202",
-["item_grooming_for_ghouls_page3"]="69,93",
-["item_grooming_for_ghouls_page4"]="32,88",
-["item_grooming_for_ghouls_page5"]="58,83,133",
-["item_grooming_for_ghouls_page6"]="92",
-["item_gryshkas_letter_page1"]="31,66,84,133,177,182,217,228,257,279",
-["item_guide_to_the_side_effects_of_reanimation_page1"]="18,90,192",
-["item_guide_to_the_side_effects_of_reanimation_page2"]="68,132,152,179",
-["item_guide_to_the_side_effects_of_reanimation_page3"]="23,88,117,140,152,206,217,243",
-["item_hallowed_letter_page1"]="59,100,159,213,268",
-["item_hallowed_rune_page1"]="78,146,213,234,266",
-["item_hallowed_scroll_page1"]="96,136,175,202,254",
-["item_hallowed_sigil_page1"]="70,146,208,254",
-["item_hallowed_tablet_page1"]="37,102,147,177,226,252,278",
-["item_handwritten_note_page1"]="29,63,100,121,165,201",
-["item_hastilyscrawled_page_page1"]="52,74,82,112,134,154,236,277,311,350,396,432,468,492,539,565,588,628",
-["item_hastilyscrawled_page_page2"]="60,90,154,190",
-["item_hatred_of_the_centaur_page1"]="93,154,213",
-["item_hatred_of_the_centaur_page2"]="64,122,174",
-["item_hatred_of_the_centaur_page3"]="81",
-["item_hawkstrider_husbandry_unabridged_edition_page1"]="82,145,184,236",
-["item_head_masons_tablet_page1"]="174,312,489,509",
-["item_here_lies_king_terenas_menethil_ii_page1"]="56,106,138",
-["item_hex_mask_page1"]="57",
-["item_high_priestess_siralen_page1"]="104",
-["item_highborne_astrolabe_page1"]="94,162",
-["item_highlord_alexandros_mograine_page1"]="69",
-["item_highlord_tirion_fordring_page1"]="42,100",
-["item_hildelves_journal_page1"]="64,98,126,170",
-["item_hildelves_journal_page2"]="32,83,134,182,197",
-["item_hildelves_journal_page3"]="78,100,121",
-["item_hildelves_journal_page4"]="30,116,187,226",
-["item_hildelves_journal_page5"]="34,80,132,179,213,257",
-["item_hildelves_journal_page6"]="55,81,107,140,158,192,211,224",
-["item_hillsbrad_town_registry_page1"]="136",
-["item_hillsbrad_town_registry_page2"]="40,82,117,143,170,195,221,261,286",
-["item_hillsbrad_town_registry_page3"]="28,72,98,121,151,187,214,254,284",
-["item_hillsbrad_town_registry_page4"]="33,74,102,140,170,192,217",
-["item_horatio_montgomery_md_page1"]="46,71,112,190",
-["item_horns_of_the_hills_page1"]="42",
-["item_horns_of_the_hills_page2"]="48",
-["item_horns_of_the_hills_page3"]="49",
-["item_horns_of_the_hills_page4"]="34,64,79",
-["item_hozen_maturity_page1"]="27,60",
-["item_hozen_speech_page1"]="32,130,204,269,286",
-["item_icecrown_and_the_frozen_throne_page1"]="45,155",
-["item_icecrown_and_the_frozen_throne_page2"]="95,207",
-["item_icecrown_and_the_frozen_throne_page3"]="106",
-["item_icecrown_and_the_frozen_throne_page4"]="88,142,230",
-["item_icecrown_and_the_frozen_throne_page5"]="87",
-["item_icecrown_and_the_frozen_throne_page6"]="83",
-["item_illidans_command_page1"]="74,116,156",
-["item_illidari_lord_balthas_instructions_page1"]="24,43,88,156,195,268,294,326,363,393",
-["item_illidari_service_papers_page1"]="27,53,89,151,167,202,219,238,248,262",
-["item_important_blackrock_documents_page1"]="108,140,178,193",
-["item_in_time_the_arcane_corrupts_all_page2"]="7,33,74,100,134",
-["item_incriminating_documents_page1"]="51,153,214,250",
-["item_infinity_blades_page1"]="117,172,230,278,326",
-["item_informational_pamphlet_page1"]="44,82,120",
-["item_inksplattered_page_page1"]="31,64,100,157,218,274,296,343,372,398,431,492,533",
-["item_inksplattered_page_page2"]="20,46,60,111,182,234",
-["item_invasion_plans_page1"]="54,98,158,182,227,242",
-["item_invocations_of_the_scourge_page1"]="47,91",
-["item_ironbands_progress_report_page1"]="82,135",
-["item_ironbands_progress_report_page2"]="27,121,169",
-["item_ironbands_progress_report_page3"]="34,80,137,163",
-["item_ironbound_zandalari_journal_page1"]="18,44,98,123,155,191,252,318",
-["item_ironbound_zandalari_journal_page2"]="18,45,71,115,142,176,196",
-["item_ironforge_the_awakening_of_the_dwarves_page1"]="107",
-["item_ironforge_the_awakening_of_the_dwarves_page2"]="59,152,239",
-["item_ironforge_the_awakening_of_the_dwarves_page3"]="74,124,190",
-["item_ironforge_the_awakening_of_the_dwarves_page4"]="73",
-["item_ironforge_the_awakening_of_the_dwarves_page5"]="65,137",
-["item_ironforge_the_awakening_of_the_dwarves_page6"]="84",
-["item_issue_of_the_moonbrook_times_page1"]="120,194,209,231,304,331",
-["item_items_for_magister_astalor_bloodsworn_page1"]="58,114,172,294",
-["item_jar_of_ashes_page1"]="19,60,90,147,247,282,322,378",
-["item_jitters_completed_journal_page1"]="99,176,226,245",
-["item_jitters_completed_journal_page10"]="74,133,152,186",
-["item_jitters_completed_journal_page11"]="99,166",
-["item_jitters_completed_journal_page12"]="73,121,199,248,272",
-["item_jitters_completed_journal_page13"]="76,92,177,246,266",
-["item_jitters_completed_journal_page14"]="34,50,65,124,149,167,217,228",
-["item_jitters_completed_journal_page15"]="35,51,93,128,158,198,263,280",
-["item_jitters_completed_journal_page16"]="38,77,110,142,194,250,285",
-["item_jitters_completed_journal_page17"]="43,87,137,195,241",
-["item_jitters_completed_journal_page18"]="55,118",
-["item_jitters_completed_journal_page19"]="26,94,122,159,192,242",
-["item_jitters_completed_journal_page2"]="55,78,121,169",
-["item_jitters_completed_journal_page20"]="58,100,170,227,261",
-["item_jitters_completed_journal_page3"]="60,76,110,194,221",
-["item_jitters_completed_journal_page4"]="43,99,192,236,273",
-["item_jitters_completed_journal_page5"]="66,96,128,203",
-["item_jitters_completed_journal_page6"]="26,77,106,139,166,207,263",
-["item_jitters_completed_journal_page7"]="40,108,141,202",
-["item_jitters_completed_journal_page8"]="59,130,179,229,256,273",
-["item_jitters_completed_journal_page9"]="52,110,124,158,178,230,256",
-["item_join_the_prince_page1"]="14,68,159,178,218,234",
-["item_jordans_weapon_notes_page1"]="60,118,130,179,235",
-["item_jordans_weapon_notes_page2"]="148,186,237",
-["item_jordans_weapon_notes_page3"]="83,128,198,222",
-["item_jordans_weapon_notes_page4"]="92,200",
-["item_jordans_weapon_notes_page5"]="38,134,184,229,268",
-["item_jordans_weapon_notes_page6"]="96,160,215",
-["item_journal_page_page1"]="53,134,170,298",
-["item_journal_page_page2"]="35,81,170",
-["item_journey_toward_ascension_the_aspirants_crucible_page1"]="17,53,108,166,229,297,355,440,474",
-["item_journey_toward_ascension_the_final_rite_page1"]="62,104,160,216",
-["item_journey_toward_ascension_the_five_rites_page1"]="52,110,168,190,223,258,292,324,363,383,408,480,492,516",
-["item_kearnens_journal_page1"]="37,88,139,176,222",
-["item_kearnens_journal_page2"]="52,121,182",
-["item_kearnens_journal_page3"]="82,163",
-["item_kelthuzad_and_the_forming_of_the_scourge_page1"]="75,165",
-["item_kelthuzad_and_the_forming_of_the_scourge_page10"]="91,192",
-["item_kelthuzad_and_the_forming_of_the_scourge_page11"]="86",
-["item_kelthuzad_and_the_forming_of_the_scourge_page13"]="25,72",
-["item_kelthuzad_and_the_forming_of_the_scourge_page14"]="59,102,154",
-["item_kelthuzad_and_the_forming_of_the_scourge_page2"]="103,186",
-["item_kelthuzad_and_the_forming_of_the_scourge_page3"]="89,161",
-["item_kelthuzad_and_the_forming_of_the_scourge_page4"]="98,145",
-["item_kelthuzad_and_the_forming_of_the_scourge_page5"]="79",
-["item_kelthuzad_and_the_forming_of_the_scourge_page6"]="58",
-["item_kelthuzad_and_the_forming_of_the_scourge_page7"]="36,94",
-["item_kelthuzad_and_the_forming_of_the_scourge_page8"]="59,187",
-["item_kelthuzad_and_the_forming_of_the_scourge_page9"]="108",
-["item_keys_of_thrayir_page1"]="41,89,104,156,218,241,295,370,424",
-["item_keys_of_thrayir_page2"]="83,121,163,231,268",
-["item_khazgorms_journal_page1"]="82,130,199,238",
-["item_khazgorms_journal_page2"]="25,151,223",
-["item_khazgorms_journal_page3"]="68,214,235,264",
-["item_kiljaeden_and_the_shadow_pact_page1"]="76",
-["item_kiljaeden_and_the_shadow_pact_page2"]="31,100",
-["item_kiljaeden_and_the_shadow_pact_page3"]="71",
-["item_kiljaeden_and_the_shadow_pact_page4"]="94",
-["item_kiljaeden_and_the_shadow_pact_page5"]="59,138",
-["item_kiljaeden_and_the_shadow_pact_page6"]="45,119",
-["item_kiljaeden_and_the_shadow_pact_page7"]="71,133",
-["item_kiljaeden_and_the_shadow_pact_page8"]="67,126",
-["item_kiljaeden_and_the_shadow_pact_page9"]="118,191,266",
-["item_king_varian_wrynn_page1"]="126,187",
-["item_klaven_mortwakes_journal_page2"]="39",
-["item_klaven_mortwakes_journal_page3"]="16,73",
-["item_klaven_mortwakes_journal_page4"]="31,50,70",
-["item_klaven_mortwakes_journal_page5"]="14,27,44,60",
-["item_kobold_warning_sign_page1"]="31,51,72,100,111,128,150,173,206,226,240,253,275,295,307,321,366,371",
-["item_kodo_skin_scroll_page1"]="42,83,146,199",
-["item_korgrans_request_page1"]="92,127,199,256,313,369,434,453,496",
-["item_kravels_scheme_page1"]="64,136",
-["item_kravels_scheme_page2"]="53,95,144,187",
-["item_kravels_scheme_page3"]="48,86,138,195",
-["item_kriegvals_rest_page1"]="67,105,178,207",
-["item_kurdran_wildhammer_page1"]="30,54,118,135,163,195,220,242",
-["item_kurzen_compound_prison_records_page3"]="23",
-["item_lady_mara_fordragon_page1"]="73,95",
-["item_lairds_response_page1"]="26,65,140,182,217,248",
-["item_lament_of_the_highborne_page2"]="25,83,140,171,203",
-["item_lament_of_the_highborne_page3"]="16,55,93,110,132",
-["item_lathoss_memorial_site_page1"]="54",
-["item_lava_blast_by_pyroco_page1"]="17,34,55,87,110,159,180,189",
-["item_lava_blast_by_pyroco_page2"]="14,31,95,138,175,194,255",
-["item_lava_blast_by_pyroco_page3"]="36",
-["item_lava_blast_by_pyroco_page5"]="73",
-["item_legacy_of_the_aspects_page1"]="68,138",
-["item_legacy_of_the_aspects_page10"]="81,163,225",
-["item_legacy_of_the_aspects_page11"]="60,94,177,225",
-["item_legacy_of_the_aspects_page2"]="42,77,116,192",
-["item_legacy_of_the_aspects_page3"]="47",
-["item_legacy_of_the_aspects_page4"]="77,123,168",
-["item_legacy_of_the_aspects_page6"]="40,64,162",
-["item_legacy_of_the_aspects_page7"]="48,99",
-["item_legacy_of_the_aspects_page8"]="55,104,204",
-["item_legacy_of_the_aspects_page9"]="65,137",
-["item_legacy_of_the_masters_part_1_page1"]="112,201",
-["item_legacy_of_the_masters_part_1_page2"]="69,198,310,355,406,456,504",
-["item_legacy_of_the_masters_part_1_page3"]="72,155,200,242,312,344,454,554",
-["item_legacy_of_the_masters_part_1_page4"]="73,120,174,215,253,280,343,404",
-["item_legacy_of_the_masters_part_1_page5"]="51,65,76,118,206,254,265,313,341,387",
-["item_legacy_of_the_masters_part_1_page6"]="33,137,197,250,387",
-["item_legacy_of_the_masters_part_1_page7"]="52,73,93,134,163,241,272",
-["item_legends_of_the_gurubashi_volume_3_page1"]="222",
-["item_legends_of_the_gurubashi_volume_3_page10"]="33,194",
-["item_legends_of_the_gurubashi_volume_3_page11"]="16,86",
-["item_legends_of_the_gurubashi_volume_3_page2"]="88,196,257",
-["item_legends_of_the_gurubashi_volume_3_page3"]="36,113,250",
-["item_legends_of_the_gurubashi_volume_3_page4"]="120,231",
-["item_legends_of_the_gurubashi_volume_3_page5"]="67,148,221",
-["item_legends_of_the_gurubashi_volume_3_page6"]="63,148",
-["item_legends_of_the_gurubashi_volume_3_page7"]="108,165,216,271",
-["item_legends_of_the_gurubashi_volume_3_page8"]="88,152,209",
-["item_legends_of_the_gurubashi_volume_3_page9"]="18,130,202,238,282",
-["item_legion_missive_page1"]="12,44,133",
-["item_legion_runes_and_how_to_handle_them_page1"]="85,161",
-["item_lestharia_vashj_page1"]="86,153",
-["item_lethargy_of_the_orcs_page1"]="57,125",
-["item_lethargy_of_the_orcs_page2"]="67",
-["item_lethargy_of_the_orcs_page3"]="72,137",
-["item_lethargy_of_the_orcs_page4"]="83",
-["item_lethargy_of_the_orcs_page5"]="63,101",
-["item_lethargy_of_the_orcs_page6"]="62",
-["item_lethargy_of_the_orcs_page8"]="59,142",
-["item_letter_from_guldan_page1"]="68,141,181,254,301,371,427,461,507,551,604,640",
-["item_letter_from_keg_leg_page1"]="15,64",
-["item_letter_from_kilrogg_page1"]="59,114,143",
-["item_letter_from_lorthemar_theron_page1"]="193",
-["item_letter_from_lorthemar_theron_page2"]="51",
-["item_letter_from_saurfang_page1"]="92,174,258,317",
-["item_letter_from_saurfang_page2"]="16,40,85,133,199,286,332,388",
-["item_letter_from_saurfang_page3"]="50,190,269,316,338,375",
-["item_letter_from_shattrath_page1"]="48,110,175,227,257,297",
-["item_letter_sealed_by_sylvanas_page1"]="203",
-["item_letter_sealed_by_sylvanas_page2"]="53",
-["item_letter_to_delgren_page1"]="30,66,125,155,200,288",
-["item_letter_to_delgren_page2"]="61,163",
-["item_letter_to_ello_page1"]="45",
-["item_letter_to_jinzil_page1"]="61,100,149,179,195",
-["item_letter_to_jorgen_page1"]="54,94,128,176,234,248,266",
-["item_levias_research_journal_page1"]="72,110,189,208",
-["item_lewis_note_page1"]="87,208",
-["item_libram_of_ancient_kings_page10"]="100,174,215,286,356",
-["item_libram_of_ancient_kings_page11"]="140,175,244,275,319,386",
-["item_libram_of_ancient_kings_page12"]="117,175,233,275,294,345,416,452,479,541,613",
-["item_libram_of_ancient_kings_page13"]="77,146,228,293,345,402",
-["item_libram_of_ancient_kings_page14"]="32,97,153,184,229,267",
-["item_libram_of_ancient_kings_page15"]="136,183,240,295,366,453",
-["item_libram_of_ancient_kings_page16"]="120,208,294,332,361,419,462,490,540,599,670",
-["item_libram_of_ancient_kings_page17"]="102,141,160,228,300,311,338,355,398,438,501,555",
-["item_libram_of_ancient_kings_page18"]="105,157,201,278,328,357,404",
-["item_libram_of_ancient_kings_page19"]="86,162,191,228,296,354,441,502,562,636",
-["item_libram_of_ancient_kings_page2"]="71,156,219,255",
-["item_libram_of_ancient_kings_page20"]="77,143,174,221,246,334,355,415,444,547,618,673,735",
-["item_libram_of_ancient_kings_page21"]="118,203,268,336,379,411,474,510,545,608",
-["item_libram_of_ancient_kings_page22"]="96,140,221,292,331,389",
-["item_libram_of_ancient_kings_page23"]="106,184,270,330,368",
-["item_libram_of_ancient_kings_page24"]="77,139,183,233,291,372",
-["item_libram_of_ancient_kings_page25"]="98,137,196,237,273,312,351,375,406",
-["item_libram_of_ancient_kings_page26"]="53,146,191",
-["item_libram_of_ancient_kings_page27"]="72,113,179,266",
-["item_libram_of_ancient_kings_page28"]="106,160",
-["item_libram_of_ancient_kings_page29"]="88,152,232",
-["item_libram_of_ancient_kings_page3"]="132,193,256,293,334,353,385",
-["item_libram_of_ancient_kings_page30"]="115,163",
-["item_libram_of_ancient_kings_page31"]="116,136,215",
-["item_libram_of_ancient_kings_page32"]="135,219,274,323",
-["item_libram_of_ancient_kings_page33"]="130,174,244",
-["item_libram_of_ancient_kings_page34"]="93,155,229,301",
-["item_libram_of_ancient_kings_page35"]="63,100,207,261,326,388",
-["item_libram_of_ancient_kings_page36"]="99,178,243",
-["item_libram_of_ancient_kings_page37"]="89,192,269,340",
-["item_libram_of_ancient_kings_page4"]="194,228,267,329,395,429,496,536,596",
-["item_libram_of_ancient_kings_page5"]="140,195,277,328,386,431,494,528,602,667,692,760",
-["item_libram_of_ancient_kings_page6"]="135,172,214,318,379,426,502",
-["item_libram_of_ancient_kings_page7"]="100,151,211,275,321,438,512,566",
-["item_libram_of_ancient_kings_page8"]="67,174,224,290,393",
-["item_libram_of_ancient_kings_page9"]="137,166,240,274,307,336,370,408,477,536,583,673,704",
-["item_libram_of_constitution_page1"]="80,111,159,186,212",
-["item_libram_of_focus_page1"]="85,119,169,194,219",
-["item_libram_of_protection_page1"]="95,129,185,216,242",
-["item_libram_of_protection_page2"]="31",
-["item_libram_of_rapidity_page1"]="85,118,165,192,217",
-["item_libram_of_resilience_page1"]="78,106,152,182,207",
-["item_libram_of_rumination_page1"]="81,110,157,188,214",
-["item_libram_of_tenacity_page1"]="76,107,155,182,207",
-["item_libram_of_voracity_page1"]="88,128,181,213,241",
-["item_lightspark_grade_book_page1"]="95,161",
-["item_lightspark_grade_book_page2"]="121,170",
-["item_lightspark_grade_book_page3"]="130,182",
-["item_liraths_lullaby_page1"]="23,74",
-["item_liu_lang_the_first_explorer_page1"]="54,124,248",
-["item_logbook_of_urdan_page1"]="100,121,178,204,214",
-["item_lokagos_experiment_notes_page1"]="28,35,111,146,207",
-["item_lokagos_experiment_notes_page2"]="58,93,112,135,151,167,189,203,238,266",
-["item_lokagos_experiment_notes_page3"]="21,56,81,103,135,166,176",
-["item_lokagos_experiment_notes_page4"]="15,33,126,152",
-["item_lokagos_ledger_page1"]="40,84,110,144,161,225",
-["item_lonebrows_journal_page1"]="51,89,155,198,276",
-["item_lonebrows_journal_page10"]="34,59,99,215,238",
-["item_lonebrows_journal_page11"]="28,57,103,167,209",
-["item_lonebrows_journal_page12"]="81,120,182",
-["item_lonebrows_journal_page2"]="47,115,158,188,213,246",
-["item_lonebrows_journal_page3"]="36,103,136,170",
-["item_lonebrows_journal_page4"]="76,168,175,198",
-["item_lonebrows_journal_page5"]="20,43,68,114",
-["item_lonebrows_journal_page6"]="62,122,180",
-["item_lonebrows_journal_page7"]="43,139,166",
-["item_lonebrows_journal_page8"]="33,103,231,279",
-["item_lonebrows_journal_page9"]="46,80,129",
-["item_lorewalkers_notes_xalatath_blade_of_the_black_empire_page1"]="41,89,119,162,226,309",
-["item_lorewalkers_notes_xalatath_blade_of_the_black_empire_page2"]="61,118,178,247,262,350",
-["item_lorewalkers_notes_xalatath_blade_of_the_black_empire_page3"]="24,99,155,215,251,292,317,383,415,430,456",
-["item_lorgalis_manuscript_page1"]="26,55,99,129,163,197",
-["item_lorgalis_manuscript_page2"]="25,66,104,186,274,296",
-["item_lorgalis_manuscript_page3"]="46,116,136",
-["item_lorgalis_manuscript_page4"]="48,101,154,219,239,258",
-["item_lost_expedition_notes_page1"]="33,61,91",
-["item_lost_sailors_memorial_page1"]="75,126,167,252,323",
-["item_lunastre_memorial_page1"]="31,49",
-["item_maellas_report_page1"]="32,71,118,144,174,237,256,324,365,395",
-["item_maggrans_reserve_letter_page1"]="34,93,114",
-["item_magical_ledger_page1"]="40,50,81,109,118,185",
-["item_magister_duskwithers_journal_page1"]="85",
-["item_magister_duskwithers_journal_page2"]="16,63,93",
-["item_magister_duskwithers_journal_page3"]="38,60",
-["item_magister_duskwithers_journal_page4"]="15,39,207",
-["item_magister_duskwithers_journal_page5"]="8,62",
-["item_magister_duskwithers_journal_page6"]="10,115,148",
-["item_magister_duskwithers_journal_page7"]="41,62",
-["item_magister_duskwithers_journal_page8"]="16,77",
-["item_magnar_icebreaker_page1"]="25,77,140",
-["item_magrils_journal_page1"]="14,53,84,157,176,186",
-["item_magrils_journal_page2"]="56,87,117,179,233,281",
-["item_manual_of_engineering_disciplines_page1"]="126,227",
-["item_manual_of_engineering_disciplines_page2"]="82,181,229",
-["item_manual_of_engineering_disciplines_page3"]="86,161,251",
-["item_manual_of_engineering_disciplines_page4"]="94,185",
-["item_manual_of_engineering_disciplines_page5"]="88,157",
-["item_manual_of_engineering_disciplines_page6"]="30,85,104,121,186",
-["item_manual_of_engineering_disciplines_page7"]="16,104,116,190",
-["item_mariners_log_page1"]="18,52,61,74,91,104,117,160,172,185,207,226,245,266,279,310,322,334,359,377,394,402,428,443,464,476,499,512,534,547,573,589",
-["item_marshal_mcbrides_documents_page1"]="64,117,176,194",
-["item_marshal_mcbrides_documents_page2"]="66,102,158",
-["item_marshal_mcbrides_documents_page3"]="53,96,160",
-["item_marshal_mcbrides_documents_page4"]="108",
-["item_marys_book_page1"]="28,82,100",
-["item_maybells_love_letter_page1"]="48,129,197,238,275",
-["item_mechanocat_and_rider_page1"]="72,126,256,330",
-["item_mechanocat_and_rider_page2"]="33,88,163,227",
-["item_memorial_plaque_page1"]="44,76",
-["item_merrins_letter_page1"]="70,123",
-["item_merrins_letter_page2"]="49,88,113,134,155",
-["item_merrins_letter_page3"]="47,88,134,155,191,220",
-["item_message_for_elissa_starbreeze_page1"]="60,149,210,287,307",
-["item_message_for_elissa_starbreeze_page2"]="11,34,74,184,271",
-["item_message_in_a_bottle_page1"]="11,45,67,94",
-["item_message_in_a_bottle_page2"]="14,21,44,61,90,107,141",
-["item_message_in_a_bottle_page3"]="23,57,101,132,159,194,214,239",
-["item_message_in_a_bottle_page4"]="27,40,56",
-["item_meticulous_ledger_page1"]="150",
-["item_metzens_letters_and_notes_page1"]="44,96,137,194,231",
-["item_metzens_letters_and_notes_page2"]="41,109,153,213,222",
-["item_metzens_letters_and_notes_page3"]="77,150,185,255",
-["item_metzens_letters_and_notes_page4"]="101,138,164",
-["item_military_ranks_of_the_horde_alliance_page1"]="31,86,139",
-["item_mirvedas_notes_page1"]="59,169,200,275",
-["item_mirvedas_notes_page2"]="43,144,190,233,300,329",
-["item_mirvedas_notes_page5"]="99,197",
-["item_missing_corporal_keeshan_page1"]="98,196",
-["item_missive_from_malacrass_page1"]="31,75,118",
-["item_mists_of_dawn_page1"]="50,103",
-["item_mists_of_dawn_page2"]="46,90,149,207",
-["item_mists_of_dawn_page3"]="72,124,173",
-["item_monument_of_remembrance_page1"]="87,108,133,151",
-["item_monument_to_grom_hellscream_page1"]="81,112,176,195,216",
-["item_moonrest_gardens_plans_page1"]="40,90",
-["item_morgans_notes_page1"]="88",
-["item_morzuls_instructions_page1"]="64,120,154,202,245,292",
-["item_morzuls_instructions_page2"]="139,179,195",
-["item_morzuls_instructions_page3"]="64,115,216",
-["item_morzuls_instructions_page4"]="82,103,171,241",
-["item_morzuls_instructions_page5"]="73,131,186,250",
-["item_morzuls_instructions_page6"]="83",
-["item_morzuls_instructions_page7"]="59,130,203,238",
-["item_mount_hyjal_and_illidans_gift_page1"]="93,170",
-["item_mount_hyjal_and_illidans_gift_page2"]="83",
-["item_mount_hyjal_and_illidans_gift_page3"]="44,89",
-["item_mount_hyjal_and_illidans_gift_page4"]="91,180,261",
-["item_mount_hyjal_and_illidans_gift_page5"]="74",
-["item_mount_hyjal_and_illidans_gift_page6"]="54,137,228",
-["item_mount_hyjal_and_illidans_gift_page7"]="95,195",
-["item_mount_hyjal_and_illidans_gift_page8"]="80,133",
-["item_muddy_journal_pages_page1"]="5,8,32,57,91,116",
-["item_muddy_journal_pages_page2"]="8,14,38,54,129,147,205,219,229,254,273,276",
-["item_muddy_note_page1"]="153,201,236,265,285,329",
-["item_muddy_note_page2"]="38,88,154,210,242",
-["item_muddy_note_page3"]="52,96,127,169,188,209,246",
-["item_muddy_note_page4"]="37,61,130,178",
-["item_murloc_clue_page1"]="48,69,86,98",
-["item_musings_of_the_high_general_page1"]="20,41,67,133",
-["item_musty_letter_page1"]="40,94,110,156,168",
-["item_musty_missive_page1"]="47,70,113,147,182,212",
-["item_musty_note_page1"]="70,124,173,206",
-["item_musty_parchment_page1"]="35,78,147,166,186,228,304",
-["item_musty_scroll_page1"]="65,109,172",
-["item_my_journal_nolas_last_wish_page1"]="28",
-["item_my_journal_the_case_of_the_furgetting_wikket_page1"]="26",
-["item_mysterious_notebook_page1"]="46,206,311,410,430",
-["item_mysterious_propaganda_page1"]="35,82",
-["item_mysterious_wreckage_page1"]="32,95",
-["item_mythology_of_the_titans_page1"]="31,142",
-["item_mythology_of_the_titans_page2"]="128,208",
-["item_mythology_of_the_titans_page3"]="82,143",
-["item_mythology_of_the_titans_page4"]="97",
-["item_nat_pagles_guide_to_extreme_anglin_page1"]="46",
-["item_neekas_report_page1"]="77,108,224,235",
-["item_neekas_report_page2"]="98,126,143,162,245",
-["item_neekas_report_page3"]="27,69,149,217,267",
-["item_neekas_report_page4"]="60,98,128",
-["item_nesingwarys_campfire_page1"]="24",
-["item_nesingwarys_favorite_rifle_page1"]="47,73",
-["item_netherologists_notes_page1"]="15,44,73,139,160,175,197",
-["item_news_from_the_north_page1"]="87,138",
-["item_news_from_the_north_page2"]="93,151,203,228,311,325,355",
-["item_news_from_the_north_page3"]="53,184",
-["item_nitrins_instructions_page1"]="194,309",
-["item_note_from_leo_page1"]="51,75",
-["item_note_what_says_where_you_put_the_key_page1"]="76",
-["item_note_what_says_where_you_put_the_key_page2"]="34,72,89,132",
-["item_note_what_says_where_you_put_the_key_page3"]="53,92",
-["item_note_what_says_where_you_put_the_key_page4"]="34,73",
-["item_note_what_says_where_you_put_the_key_page5"]="50",
-["item_note_what_says_where_you_put_the_key_page7"]="37,72",
-["item_notes_on_the_machine_speakers_i_page1"]="65,114,156",
-["item_notes_on_the_machine_speakers_ii_page1"]="44,95,142,231",
-["item_notes_on_the_machine_speakers_iv_page1"]="85,234,323,396,437",
-["item_notice_of_special_delivery_page1"]="12,48,88,117,163,213,253,282,310,322,353,371,410,418",
-["item_observant_riddles_a_field_guide_page1"]="27,63,112,160,207,271,326",
-["item_odorous_pamphlet_page1"]="62,98,115,169,225,295,365",
-["item_officiallooking_note_page1"]="31,65,85",
-["item_old_hatreds_the_colonization_of_kalimdor_page1"]="57,131,175",
-["item_old_hatreds_the_colonization_of_kalimdor_page2"]="65",
-["item_old_hatreds_the_colonization_of_kalimdor_page3"]="106",
-["item_old_hatreds_the_colonization_of_kalimdor_page4"]="46,102,156",
-["item_old_hatreds_the_colonization_of_kalimdor_page5"]="61,140",
-["item_old_hatreds_the_colonization_of_kalimdor_page6"]="44",
-["item_old_hatreds_the_colonization_of_kalimdor_page7"]="127",
-["item_old_hatreds_the_colonization_of_kalimdor_page8"]="84",
-["item_old_journal_page1"]="28,82,136",
-["item_old_journal_page2"]="22,84,124,233,311,330",
-["item_old_lock_page1"]="28,83",
-["item_old_scrap_of_paper_page1"]="21,48,108,151,225,289,312",
-["item_ominous_pamphlet_page1"]="67,88,126",
-["item_on_naxxramas_page1"]="38,63,149",
-["item_on_naxxramas_page2"]="27,62,85,150",
-["item_on_naxxramas_page3"]="64,122",
-["item_on_naxxramas_page4"]="83,148,187",
-["item_on_scholomance_page1"]="52",
-["item_on_scholomance_page2"]="47,132,175",
-["item_on_scholomance_page3"]="65,135,193",
-["item_on_scholomance_page4"]="64,144,181,199",
-["item_on_stratholme_page1"]="40,127,181",
-["item_on_stratholme_page2"]="34,108",
-["item_on_stratholme_page3"]="104,130,183",
-["item_on_stratholme_page4"]="24,69,126",
-["item_on_undeath_page1"]="86",
-["item_on_undeath_page3"]="22,66,116,131",
-["item_on_undeath_page4"]="30,79,92,107,122,148",
-["item_one_truth_in_undeath_page1"]="22,108,120,187",
-["item_one_truth_in_undeath_page2"]="69,104,139",
-["item_one_truth_in_undeath_page3"]="28,67,139,160",
-["item_one_truth_in_undeath_page4"]="37",
-["item_order_of_night_journal_page1"]="21,33,55,79,120,153,171,193,205",
-["item_order_of_night_journal_page2"]="24,37,60,80,103,125,147,162,174,198,228,247,264,280,303",
-["item_order_of_night_polearm_page1"]="34,68",
-["item_order_of_night_poster_page1"]="29,55,72,99,114,140,182,201,212,237",
-["item_orders_from_drakuru_page1"]="27,82,200,282",
-["item_orders_from_the_tithelord_page1"]="42,64,86,107,152,195,248,285,302",
-["item_origins_page1"]="50,92",
-["item_orions_report_page1"]="78,121,192",
-["item_ornate_skull_page1"]="40",
-["item_pandaren_fighting_tactics_page1"]="64,138,228,267,334",
-["item_partially_soaked_pages_page1"]="24",
-["item_partially_soaked_pages_page2"]="37,73,138,191,223,241",
-["item_partially_soaked_pages_page3"]="53,120,162",
-["item_partially_soaked_pages_page4"]="49,76,123,172",
-["item_partially_soaked_pages_page5"]="38,75,114,159,224,264",
-["item_path_of_the_huojin_page1"]="16,30,68,123",
-["item_path_of_the_tushui_page1"]="25,51,98",
-["item_peeling_the_onion_page1"]="99,144",
-["item_peeling_the_onion_page2"]="60,99,165,232",
-["item_peeling_the_onion_page3"]="70,126",
-["item_peeling_the_onion_page4"]="70,130",
-["item_peeling_the_onion_page5"]="66,116,136,151,207,243",
-["item_peeling_the_onion_page6"]="105,180",
-["item_peeling_the_onion_page7"]="14,110",
-["item_peeling_the_onion_page8"]="65,89,143",
-["item_petrified_bark_page1"]="49,72",
-["item_petrified_bark_page2"]="41",
-["item_petrified_bark_page3"]="62,92",
-["item_petrified_bark_page4"]="58",
-["item_petrified_bark_page5"]="46,80",
-["item_placard_page1"]="15,31,45",
-["item_plea_of_darkhaven_page1"]="102,135,232,244,272,312,382,407",
-["item_power_terminal_makers_rise_page1"]="41,83",
-["item_power_terminal_security_page1"]="43",
-["item_prayer_tablet_page1"]="115,156,164,219,254,266,352,395,406,449,488,522,534,568",
-["item_preservationists_dispatch_two_page1"]="48,74,125,190,256,350",
-["item_pride_page1"]="13,64,130,154,216",
-["item_priestly_preening_be_like_your_betters_page1"]="10,64,74,136,140",
-["item_priestly_preening_be_like_your_betters_page2"]="12,78,91",
-["item_prison_manifest_page1"]="28,96,165,220,241,261",
-["item_prison_manifest_page2"]="34,80,114,134,186",
-["item_profaned_plaque_page1"]="34,105,130,155,177,201,221",
-["item_proof_of_deed_page1"]="70,137",
-["item_prophetic_pamphlet_page1"]="71,143,183,216",
-["item_pteradon_skeleton_page1"]="50,119",
-["item_quan_tou_kuo_the_two_fisted_page1"]="172",
-["item_quelthalas_registry_page1"]="62,134",
-["item_quelthalas_registry_page2"]="38,79,106,173,230",
-["item_quelthalas_registry_page3"]="60,86,99",
-["item_rabines_letter_page1"]="46,89,150,182,202",
-["item_ranger_captain_alleria_windrunner_page1"]="65,155,172,224,256,287",
-["item_ranger_valarian_page1"]="57,117,172",
-["item_records_of_sylvanas_page1"]="39,94,126,136,194,247,286",
-["item_recruitment_letter_page1"]="77,109,135",
-["item_relic_box_page1"]="40",
-["item_reliquary_facsimile_page1"]="75,141,184,239,285,355",
-["item_ren_yun_the_blind_page1"]="47,136,292",
-["item_renathals_notes_page1"]="21,64,114,157,207",
-["item_report_from_the_frontlines_eastern_kingdoms_page1"]="88,136",
-["item_report_from_the_frontlines_undercity_page1"]="73",
-["item_report_from_the_frontlines_undercity_page2"]="70,133",
-["item_report_infestation_page1"]="22,76,135,168,228,312,361,399",
-["item_report_on_the_defias_brotherhood_page1"]="139,168,229",
-["item_report_on_the_defias_brotherhood_page2"]="69,145,221,260",
-["item_report_on_the_defias_brotherhood_page3"]="29,89,135,206,254",
-["item_report_on_the_defias_brotherhood_page4"]="119,192",
-["item_ripped_note_page1"]="47,92,136,171",
-["item_rise_of_the_blood_elves_page1"]="71,112",
-["item_rise_of_the_blood_elves_page2"]="49,124",
-["item_rise_of_the_blood_elves_page3"]="152",
-["item_rise_of_the_blood_elves_page4"]="92,169",
-["item_rise_of_the_horde_page1"]="60,120",
-["item_rise_of_the_horde_page2"]="73",
-["item_rise_of_the_horde_page3"]="64,130",
-["item_rise_of_the_horde_page4"]="78",
-["item_rise_of_the_horde_page5"]="69",
-["item_rise_of_the_horde_page6"]="106,178",
-["item_rise_of_the_horde_page7"]="58,105,146",
-["item_rise_of_the_horde_page8"]="32,65",
-["item_roc_talon_page1"]="44,82",
-["item_rock_of_durotan_page1"]="75,131,170,220",
-["item_rocket_drill_safety_manual_page1"]="38,67,105,134,180,216,253,272",
-["item_role_call_page1"]="67,159,306",
-["item_roles_in_bastion_the_bearer_page1"]="74,115,146,201,239",
-["item_roles_in_bastion_the_collector_page1"]="48,87,129,206,236,263,339,398,429",
-["item_roles_in_bastion_the_watcher_page1"]="48,118,184,253,321",
-["item_ruias_musings_part_1_page1"]="28,82,113,162,175",
-["item_ruias_musings_part_1_page2"]="75,106,122,136,177,214",
-["item_ruias_musings_part_2_page1"]="13,28,42,91,170,230,242,270",
-["item_ruias_musings_part_3_page1"]="61,90,105,131,159,204,236,250,266,285,300,309",
-["item_ruined_draconic_tablet_page1"]="94",
-["item_ruminations_on_true_names_page1"]="110,179,215,274,317",
-["item_runebound_coffer_page1"]="34,63",
-["item_runeinscribed_note_page1"]="44,68,112,141,173,204,251",
-["item_runeinscribed_parchment_page1"]="15,53,111,153,187,218",
-["item_runeinscribed_tablet_page1"]="21,55,126,188,220,244,297",
-["item_runes_for_dummies_arcane_page1"]="50",
-["item_saga_of_the_shield_seeker_page1"]="26,71,137,207,259,358",
-["item_saga_of_the_shield_seeker_page2"]="60,123,222,261,295",
-["item_saga_of_the_shield_seeker_page3"]="77,111,156",
-["item_saltcrusted_journal_page1"]="31,115,143",
-["item_saltcrusted_journal_page2"]="33,57,120,184",
-["item_saltcrusted_journal_page3"]="7,20,76,128,198,220",
-["item_saltcrusted_journal_page4"]="20,41,105,136",
-["item_saltcrusted_journal_page5"]="35,59,84,108,150",
-["item_sandy_seaweedcovered_chest_page1"]="54,104",
-["item_sara_balloos_plea_page1"]="77",
-["item_sara_balloos_plea_page2"]="61,155,193",
-["item_sara_balloos_plea_page3"]="50,89,126,190,247,295",
-["item_sargeras_and_the_betrayal_page1"]="113,208",
-["item_sargeras_and_the_betrayal_page10"]="68,147",
-["item_sargeras_and_the_betrayal_page11"]="78",
-["item_sargeras_and_the_betrayal_page12"]="59,166,203",
-["item_sargeras_and_the_betrayal_page13"]="38",
-["item_sargeras_and_the_betrayal_page14"]="92,127",
-["item_sargeras_and_the_betrayal_page2"]="88",
-["item_sargeras_and_the_betrayal_page3"]="97,160",
-["item_sargeras_and_the_betrayal_page4"]="95",
-["item_sargeras_and_the_betrayal_page5"]="88",
-["item_sargeras_and_the_betrayal_page6"]="98",
-["item_sargeras_and_the_betrayal_page7"]="101,161",
-["item_sargeras_and_the_betrayal_page8"]="95",
-["item_sargeras_and_the_betrayal_page9"]="67",
-["item_saurial_egg_page1"]="65",
-["item_scarlet_couriers_message_page1"]="58,101,145",
-["item_scarlet_crusade_documents_page1"]="28,96,146,179,221",
-["item_scarlet_crusade_documents_page2"]="37,88,121,185,227",
-["item_scourgebane_page1"]="68,136,225",
-["item_scratched_tablet_page1"]="45,65,81,116,142,190",
-["item_scrawled_pamphlet_page1"]="35,60,96,122,137,148,160,235,270,314,327,341,368",
-["item_scribbled_pamphlet_page1"]="43,107,123,151,237,330,375",
-["item_scroll_of_auspice_page1"]="80",
-["item_sealed_note_page1"]="63,116,165,200,257,284",
-["item_secret_journal_page1"]="19,64",
-["item_secret_note_1_page1"]="42,85",
-["item_secret_note_2_page1"]="62,89,133",
-["item_secret_note_3_page1"]="50,90",
-["item_senirs_report_page1"]="118,176,246",
-["item_senirs_report_page2"]="52,199,241",
-["item_senirs_report_page3"]="179,233",
-["item_senirs_report_page4"]="91",
-["item_sentinel_scouts_report_page1"]="64,132,200,214",
-["item_sermon_of_the_high_exarch_page1"]="59,121,168",
-["item_sermon_of_the_high_exarch_page2"]="28,66,105,157",
-["item_sermon_of_the_high_exarch_page3"]="27,95,114,122",
-["item_sermon_of_the_high_exarch_page4"]="52,89,148,162,178",
-["item_sevrens_orders_page1"]="64,88,174",
-["item_shadowgraft_harness_page1"]="21,49,80,125,145,172,194,264,283,299,340,386,420,467",
-["item_shaws_report_page1"]="79,146",
-["item_shaws_report_page2"]="85,153",
-["item_shaws_report_page3"]="80,170,233",
-["item_shrine_of_dathremar_page1"]="64,111,192",
-["item_signed_recruitment_letter_page1"]="75,107,143",
-["item_silver_covenant_orders_page1"]="42,72,106",
-["item_simple_letter_page1"]="36,76,101,136,159,246",
-["item_simple_memorandum_page1"]="42,95,173,216",
-["item_simple_note_page1"]="99,142,234,248,279,300",
-["item_simple_parchment_page1"]="20,50,65,84,101,116,137,192,245",
-["item_simple_rune_page1"]="88,103,167,249,264",
-["item_simple_scroll_page1"]="70,131,170,192,220",
-["item_simple_sigil_page1"]="92,185,207,243,278",
-["item_simple_tablet_page1"]="17,46,97,150,208,246",
-["item_singed_page_page1"]="16,49,76,105,120,135,161,180,200,214,221,235,275",
-["item_singed_treasure_map_page1"]="40,69,100,128",
-["item_sinstone_of_revendreth_page1"]="70,114,187,234,305,331",
-["item_sinstone_page1"]="42,127",
-["item_slaghammers_notes_the_new_leader_page1"]="22,94,166,243,316,349",
-["item_slaghammers_notes_tyrs_fall_page1"]="41,90,139,188,244,305,322,392,436",
-["item_slaghammers_notes_xalatath_the_blade_of_the_black_empire_page1"]="63,104,126,165,188,220,252,310,360,400,448",
-["item_smashed_crate_page1"]="37",
-["item_snufflenose_owners_manual_page1"]="20,64,147,197,219,250,306",
-["item_snufflenose_owners_manual_page2"]="57,97,186",
-["item_snufflenose_owners_manual_page3"]="55,75,127,182,226",
-["item_snufflenose_owners_manual_page4"]="60,162,239",
-["item_snufflenose_owners_manual_page5"]="79,142,219",
-["item_snufflenose_owners_manual_page6"]="131,270",
-["item_soggy_treasure_map_page1"]="38,66,105,129",
-["item_solomons_plea_to_darkshire_page1"]="52,104,142,209",
-["item_solomons_plea_to_westfall_page1"]="56,122,158,222,260",
-["item_song_of_the_vale_page1"]="146",
-["item_sorrow_of_the_earthmother_page1"]="72,116,179",
-["item_sorrow_of_the_earthmother_page2"]="64,122,197",
-["item_sorrow_of_the_earthmother_page3"]="45,103",
-["item_spirit_binders_page1"]="75,207,348",
-["item_splintertree_post_report_page1"]="48,101,150,189",
-["item_spoons_and_forks_page1"]="73,152",
-["item_spoons_and_forks_page2"]="129,174,198,280,316,370,403,469,550",
-["item_spoons_and_forks_page3"]="57,145,187,212,250,329,432,527",
-["item_spoons_and_forks_page4"]="118,156,217,269,357,472,588",
-["item_spoons_and_forks_page5"]="115,201,270,321",
-["item_spys_logbook_page1"]="50",
-["item_spys_logbook_page2"]="60",
-["item_spys_logbook_page3"]="44,62",
-["item_spys_logbook_page4"]="159",
-["item_spys_logbook_page5"]="48,66,168",
-["item_spys_report_page1"]="38,88,120,179,201,265",
-["item_spys_report_page2"]="56,96,128,178",
-["item_spys_report_page3"]="36,68,101,120,164",
-["item_stained_pamphlet_page1"]="55,94,138",
-["item_standing_stone_page1"]="66",
-["item_statue_of_liftbrul_page1"]="77,147,174",
-["item_stay_out_page1"]="19,72",
-["item_stay_out_page2"]="61,121",
-["item_stay_out_page3"]="21,62,101,128,144",
-["item_stay_out_page4"]="28,50,70,86,113,158",
-["item_stay_out_page5"]="42,97,149",
-["item_stay_out_page6"]="43,67,93",
-["item_stay_out_page7"]="24,47,71,103,143,211",
-["item_stones_of_the_wolds_part_1_page1"]="40",
-["item_stones_of_the_wolds_part_1_page2"]="40",
-["item_stones_of_the_wolds_part_1_page3"]="48",
-["item_stormpikes_request_page1"]="77,109",
-["item_stormpikes_request_page2"]="33,52,62,100,111,138",
-["item_stormpikes_request_page3"]="30,71,94",
-["item_stormrage_missive_page1"]="36,66",
-["item_stoutmantles_response_to_solomon_page1"]="70,108,144,208,254",
-["item_strange_object_page1"]="65,112",
-["item_sully_balloos_letter_page1"]="86,112",
-["item_sully_balloos_letter_page2"]="72,117",
-["item_sully_balloos_letter_page6"]="116,194",
-["item_sully_balloos_letter_page7"]="93,105",
-["item_sully_balloos_letter_page8"]="213,264",
-["item_sundered_flame_journal_page1"]="71,136",
-["item_sunreaver_orders_page1"]="36,69,109",
-["item_sunstrider_omnium_page1"]="22,65,180,247,291",
-["item_sunwell_the_fall_of_quelthalas_page1"]="69,117",
-["item_sunwell_the_fall_of_quelthalas_page2"]="53,150",
-["item_sunwell_the_fall_of_quelthalas_page3"]="56,124",
-["item_sunwell_the_fall_of_quelthalas_page4"]="68",
-["item_survival_journals_page1"]="35,70,94,108,121,138,172,200,224,269,304,339,351,364,380,406,426,452",
-["item_survival_journals_page2"]="20,51,72,107,143",
-["item_survival_journals_page3"]="27,44,64,97,109,126",
-["item_survival_journals_page4"]="25,41,66,85,108",
-["item_suspiciously_encrypted_letter_page1"]="86,129,204,274,293",
-["item_syndicate_missive_page1"]="34,64,114,172,204",
-["item_ta_cartel_restock_list_page1"]="28,44,87,119,131,151,186,196,236",
-["item_tabethas_instructions_page1"]="14,40",
-["item_tabethas_instructions_page2"]="22,87,146,199",
-["item_tablet_of_akilzon_page1"]="14,24,49,95,118",
-["item_tablet_of_filo_page1"]="15,32,62,121,162,244,276,306,336,359,392,402,468,494,577,604",
-["item_tablet_of_halazzi_page1"]="14,29,52,102,123,247,293,352",
-["item_tablet_of_janalai_page1"]="13,27,50,114,135,273,320,382",
-["item_tablet_of_kulzi_page1"]="9,21,67,113,141,163,258,288,330,354",
-["item_tablet_of_nalorakk_page1"]="10,18,56,131,274,348,419,456",
-["item_tainted_letter_page1"]="121,158,203,230,264",
-["item_tainted_memorandum_page1"]="24,42,72,147,210,248",
-["item_tainted_parchment_page1"]="84,102,138,178,208,229,275,304",
-["item_tainted_scroll_page1"]="39,62,96,155,201,225,250,322",
-["item_tales_of_de_loa_gonk_page1"]="54,83,96,132,152,165,214,236",
-["item_tales_of_de_loa_gral_page1"]="61,117,145,178,202,226,243,258,284",
-["item_tales_of_de_loa_jani_page1"]="47,76,88,102,158,206,230,252,278",
-["item_tales_of_de_loa_paku_page1"]="26,65,106,129,169,216,242,286",
-["item_tales_of_de_loa_rezan_page1"]="35,76,85,98,120,163,192,219,245",
-["item_tales_of_de_loa_shadra_page1"]="22,44,99,124,152,181,214,263,323,375,430",
-["item_tales_of_de_loa_torcali_page1"]="35,69,103,145,169",
-["item_tales_of_de_loa_zandalar_page1"]="39,82,121,157,204,243,269,291,313",
-["item_tallys_waiver_signed_page1"]="200",
-["item_tarkajs_warblade_page1"]="42",
-["item_tarnished_mural_page1"]="83,136,214,253",
-["item_tattered_journal_page1"]="39,84,133",
-["item_tattered_pamphlet_page1"]="83,115,188,251,314,350",
-["item_tearstained_letter_page1"]="75,165,220,262,346,381",
-["item_tending_the_landspart_3_the_cycle_page1"]="40,65,94",
-["item_teronis_journal_page1"]="43,119,164",
-["item_teronis_journal_page10"]="64,130,173,212",
-["item_teronis_journal_page11"]="37",
-["item_teronis_journal_page2"]="113,132,224",
-["item_teronis_journal_page3"]="50,96,120,132,200",
-["item_teronis_journal_page4"]="14,84,133,180",
-["item_teronis_journal_page5"]="27,56,118,176",
-["item_teronis_journal_page6"]="70,113,174,213",
-["item_teronis_journal_page7"]="51,108,187,241",
-["item_teronis_journal_page8"]="50,88,149,196,235",
-["item_teronis_journal_page9"]="26,100,187,212",
-["item_the_alliance_of_lordaeron_page1"]="100",
-["item_the_alliance_of_lordaeron_page10"]="99",
-["item_the_alliance_of_lordaeron_page11"]="75",
-["item_the_alliance_of_lordaeron_page12"]="86,136",
-["item_the_alliance_of_lordaeron_page13"]="54",
-["item_the_alliance_of_lordaeron_page14"]="97,156",
-["item_the_alliance_of_lordaeron_page15"]="80",
-["item_the_alliance_of_lordaeron_page16"]="52,114",
-["item_the_alliance_of_lordaeron_page2"]="75",
-["item_the_alliance_of_lordaeron_page3"]="106",
-["item_the_alliance_of_lordaeron_page4"]="62",
-["item_the_alliance_of_lordaeron_page5"]="94",
-["item_the_alliance_of_lordaeron_page6"]="66,142,203",
-["item_the_alliance_of_lordaeron_page7"]="56,149,198",
-["item_the_alliance_of_lordaeron_page8"]="103",
-["item_the_archivists_codex_page1"]="54,118,140",
-["item_the_archivists_codex_page10"]="44,83,121",
-["item_the_archivists_codex_page11"]="40,75,117,163",
-["item_the_archivists_codex_page12"]="45,70,95,151",
-["item_the_archivists_codex_page13"]="24,35,47,78,112,151",
-["item_the_archivists_codex_page14"]="73,123,165",
-["item_the_archivists_codex_page15"]="37,83,128,146",
-["item_the_archivists_codex_page16"]="76,110",
-["item_the_archivists_codex_page17"]="65,91,126",
-["item_the_archivists_codex_page18"]="79,151",
-["item_the_archivists_codex_page19"]="51,97,143,164",
-["item_the_archivists_codex_page2"]="63,121,152",
-["item_the_archivists_codex_page20"]="55,81,113,139",
-["item_the_archivists_codex_page21"]="47,112,141,164",
-["item_the_archivists_codex_page22"]="54,132",
-["item_the_archivists_codex_page3"]="103,139",
-["item_the_archivists_codex_page4"]="60,106,133",
-["item_the_archivists_codex_page5"]="70,100,152",
-["item_the_archivists_codex_page6"]="36,77,109,149,175",
-["item_the_archivists_codex_page7"]="57,123",
-["item_the_archivists_codex_page8"]="41,92,126,155",
-["item_the_archivists_codex_page9"]="43,105",
-["item_the_archon_page1"]="70,123,152,176,208,290",
-["item_the_armor_of_mannoroth_page1"]="50,86,111,166",
-["item_the_baroness_missive_page1"]="46,95,120,153,189",
-["item_the_battle_for_broken_shore_page1"]="55,102,154",
-["item_the_battle_of_grim_batol_page1"]="77,187",
-["item_the_battle_of_grim_batol_page2"]="74,184",
-["item_the_battle_of_grim_batol_page3"]="95",
-["item_the_battle_of_grim_batol_page4"]="83,194",
-["item_the_betrayer_ascendant_page1"]="76",
-["item_the_betrayer_ascendant_page10"]="87",
-["item_the_betrayer_ascendant_page2"]="52",
-["item_the_betrayer_ascendant_page3"]="79,133",
-["item_the_betrayer_ascendant_page4"]="126",
-["item_the_betrayer_ascendant_page5"]="88,141",
-["item_the_betrayer_ascendant_page6"]="69",
-["item_the_betrayer_ascendant_page7"]="58,120,210",
-["item_the_betrayer_ascendant_page8"]="103,161",
-["item_the_betrayer_ascendant_page9"]="126",
-["item_the_big_book_of_arathi_idioms_page1"]="67,131",
-["item_the_big_book_of_arathi_idioms_page2"]="57,92,142",
-["item_the_big_book_of_arathi_idioms_page3"]="104,189,239",
-["item_the_big_book_of_arathi_idioms_page4"]="78,138,188",
-["item_the_big_book_of_arathi_idioms_page5"]="63,137",
-["item_the_big_book_of_arathi_idioms_page6"]="71,140,205,267",
-["item_the_birth_of_the_lich_king_page1"]="79,120",
-["item_the_birth_of_the_lich_king_page2"]="77",
-["item_the_birth_of_the_lich_king_page3"]="88,154,190",
-["item_the_birth_of_the_lich_king_page4"]="80,118",
-["item_the_birth_of_the_lich_king_page5"]="59,122",
-["item_the_birth_of_the_lich_king_page6"]="62,107",
-["item_the_birth_of_the_lich_king_page7"]="48,112",
-["item_the_birth_of_the_lich_king_page9"]="71,161",
-["item_the_bloodied_glaive_of_voljin_page1"]="116",
-["item_the_book_of_ur_page1"]="35,80,119,136,206",
-["item_the_book_of_ur_page2"]="112,156,172",
-["item_the_book_of_ur_page3"]="25,122",
-["item_the_book_of_ur_page4"]="59,129",
-["item_the_book_of_ur_page5"]="41,108,191",
-["item_the_book_of_ur_page6"]="40,108,170,267",
-["item_the_book_of_ur_page7"]="64",
-["item_the_book_of_ur_page8"]="60,118,140",
-["item_the_collectors_schedule_page1"]="77,188,249",
-["item_the_collectors_schedule_page2"]="67,114",
-["item_the_collectors_schedule_page3"]="34,85",
-["item_the_dark_portal_and_the_fall_of_stormwind_page1"]="72",
-["item_the_dark_portal_and_the_fall_of_stormwind_page10"]="70,146",
-["item_the_dark_portal_and_the_fall_of_stormwind_page11"]="83",
-["item_the_dark_portal_and_the_fall_of_stormwind_page12"]="66",
-["item_the_dark_portal_and_the_fall_of_stormwind_page13"]="54",
-["item_the_dark_portal_and_the_fall_of_stormwind_page14"]="60,128,205",
-["item_the_dark_portal_and_the_fall_of_stormwind_page15"]="110",
-["item_the_dark_portal_and_the_fall_of_stormwind_page16"]="78",
-["item_the_dark_portal_and_the_fall_of_stormwind_page17"]="75,125,178",
-["item_the_dark_portal_and_the_fall_of_stormwind_page2"]="78",
-["item_the_dark_portal_and_the_fall_of_stormwind_page3"]="70",
-["item_the_dark_portal_and_the_fall_of_stormwind_page4"]="72",
-["item_the_dark_portal_and_the_fall_of_stormwind_page5"]="73,138,187",
-["item_the_dark_portal_and_the_fall_of_stormwind_page6"]="70,143",
-["item_the_dark_portal_and_the_fall_of_stormwind_page7"]="54,138",
-["item_the_dark_portal_and_the_fall_of_stormwind_page8"]="73",
-["item_the_dark_portal_and_the_fall_of_stormwind_page9"]="88",
-["item_the_decree_of_the_scourge_page1"]="67,106,178,258,302",
-["item_the_decree_of_the_scourge_page10"]="22,99,144,187,226",
-["item_the_decree_of_the_scourge_page2"]="62,131,227",
-["item_the_decree_of_the_scourge_page3"]="42,108,161,275,314",
-["item_the_decree_of_the_scourge_page4"]="80,137,197",
-["item_the_decree_of_the_scourge_page5"]="44,81,109,149,209",
-["item_the_decree_of_the_scourge_page6"]="31,61,103,187,258",
-["item_the_decree_of_the_scourge_page7"]="50,82,123,145,193",
-["item_the_decree_of_the_scourge_page8"]="118,179,238,298,340",
-["item_the_decree_of_the_scourge_page9"]="55,110,154,223,256,316",
-["item_the_deserters_page1"]="56,134,187",
-["item_the_diary_of_high_general_abbendis_page10"]="60,110,136,189,237",
-["item_the_diary_of_high_general_abbendis_page11"]="36,64,81,136,168,224",
-["item_the_diary_of_high_general_abbendis_page12"]="49,162,215,238,276,308",
-["item_the_diary_of_high_general_abbendis_page13"]="65,118,148,175,248,293",
-["item_the_diary_of_high_general_abbendis_page14"]="20,77,146,186,205,227,286,337,360",
-["item_the_diary_of_high_general_abbendis_page15"]="36,89,118,149,234,297,328",
-["item_the_diary_of_high_general_abbendis_page16"]="41,88",
-["item_the_diary_of_high_general_abbendis_page17"]="6,100,152,183,211,237,269,337",
-["item_the_diary_of_high_general_abbendis_page18"]="43,62,107,134,227,254,276,298",
-["item_the_diary_of_high_general_abbendis_page19"]="41,88,121",
-["item_the_diary_of_high_general_abbendis_page2"]="29,85,95,169,207",
-["item_the_diary_of_high_general_abbendis_page20"]="37,142,171",
-["item_the_diary_of_high_general_abbendis_page21"]="63,139,188,212,233",
-["item_the_diary_of_high_general_abbendis_page22"]="24,83,103,121,161,183,241,259",
-["item_the_diary_of_high_general_abbendis_page23"]="23,57,86,115,139,170",
-["item_the_diary_of_high_general_abbendis_page24"]="61,121,147,199",
-["item_the_diary_of_high_general_abbendis_page25"]="27,78,122,176,209,254",
-["item_the_diary_of_high_general_abbendis_page3"]="16,48,87,110,143,164,198",
-["item_the_diary_of_high_general_abbendis_page4"]="22,112,166,187,222,255,299,345",
-["item_the_diary_of_high_general_abbendis_page5"]="31,48,82,142,158,184,241,279",
-["item_the_diary_of_high_general_abbendis_page6"]="60,140,163,278",
-["item_the_diary_of_high_general_abbendis_page7"]="62,107,152",
-["item_the_diary_of_high_general_abbendis_page8"]="36,86,107,131,152,254,280,345,377",
-["item_the_diary_of_high_general_abbendis_page9"]="42,113,143,178,248",
-["item_the_dungeons_of_dojan_page1"]="210",
-["item_the_dungeons_of_dojan_page2"]="54,100,227",
-["item_the_emperors_burden_part_1_page1"]="111,325,435",
-["item_the_emperors_burden_part_2_page1"]="159,429",
-["item_the_emperors_burden_part_3_page1"]="179,272,384,473",
-["item_the_emperors_burden_part_5_page1"]="174,326,361,488,565",
-["item_the_emperors_burden_part_7_page1"]="216,391",
-["item_the_emperors_burden_part_8_page1"]="129,222,243,272,309",
-["item_the_emperors_burden_part_8_page2"]="77,137,191,256,292,339,383",
-["item_the_emperors_burden_part_8_page3"]="96,143,192",
-["item_the_eye_of_divinity_page1"]="50,97,170,190",
-["item_the_eye_of_divinity_page2"]="20,71",
-["item_the_fall_of_ametharan_page1"]="72,160,216",
-["item_the_fall_of_ametharan_page2"]="7,31,68,109,183,239,277",
-["item_the_fall_of_corlain_page1"]="53,94,172",
-["item_the_fall_of_corlain_page2"]="58,102,180,224",
-["item_the_fall_of_corlain_page3"]="39,112,174,206,228",
-["item_the_fall_of_corlain_page4"]="35,49,98,135,178",
-["item_the_fall_of_corlain_page5"]="28,68,138,252,285,321",
-["item_the_fall_of_corlain_page6"]="39,94,159,180,232,260,293,319",
-["item_the_fate_of_apprentice_argoly_page2"]="74,156",
-["item_the_fate_of_apprentice_argoly_page3"]="59,112",
-["item_the_fate_of_apprentice_argoly_page4"]="69,175",
-["item_the_fate_of_apprentice_argoly_page5"]="65,154",
-["item_the_feast_of_winter_veil_page1"]="65,170",
-["item_the_feast_of_winter_veil_page2"]="82,133,210",
-["item_the_feast_of_winter_veil_page3"]="84,132",
-["item_the_feast_of_winter_veil_page4"]="96,191",
-["item_the_feast_of_winter_veil_page5"]="64,140,208",
-["item_the_feast_of_winter_veil_page6"]="104,190",
-["item_the_first_troll_legend_page1"]="90",
-["item_the_first_troll_legend_page2"]="64,138",
-["item_the_founding_of_quelthalas_page1"]="59,132",
-["item_the_founding_of_quelthalas_page10"]="89,159",
-["item_the_founding_of_quelthalas_page11"]="58,95,148",
-["item_the_founding_of_quelthalas_page2"]="54,109,144,214",
-["item_the_founding_of_quelthalas_page3"]="61,148",
-["item_the_founding_of_quelthalas_page4"]="54,112,161",
-["item_the_founding_of_quelthalas_page5"]="86,166",
-["item_the_founding_of_quelthalas_page6"]="61,155,226",
-["item_the_founding_of_quelthalas_page7"]="91,149",
-["item_the_founding_of_quelthalas_page8"]="68,142",
-["item_the_founding_of_quelthalas_page9"]="66,162",
-["item_the_founding_of_the_order_of_the_cloud_serpent_page1"]="92,138,194",
-["item_the_founding_of_the_order_of_the_cloud_serpent_page2"]="30,86,184,231",
-["item_the_founding_of_the_order_of_the_cloud_serpent_page3"]="51,137,223",
-["item_the_founding_of_the_order_of_the_cloud_serpent_page4"]="99,153,173",
-["item_the_founding_of_the_order_of_the_cloud_serpent_page5"]="38,90,124,182",
-["item_the_founding_of_the_order_of_the_cloud_serpent_page6"]="29,111,184",
-["item_the_founding_of_the_order_of_the_cloud_serpent_page7"]="24,102",
-["item_the_fourth_troll_legend_page1"]="61",
-["item_the_frostwolf_artichoke_page1"]="56,131,252",
-["item_the_frostwolf_artichoke_page2"]="66,119,176,211",
-["item_the_frostwolf_artichoke_page3"]="73,142,190,205",
-["item_the_frostwolf_artichoke_page4"]="80,96,119,171,244",
-["item_the_frostwolf_artichoke_page5"]="119,184",
-["item_the_frostwolf_artichoke_page6"]="49,78,111,156",
-["item_the_general_and_the_grummle_page1"]="74,227,245",
-["item_the_general_and_the_grummle_page2"]="32,78,101,216,242,248,279,309",
-["item_the_general_and_the_grummle_page3"]="39,71,140,158",
-["item_the_generals_response_page1"]="48,129,164,189",
-["item_the_gods_of_arak_page2"]="32,86,124,170",
-["item_the_gods_of_arak_page3"]="39,101,153",
-["item_the_gods_of_arak_page4"]="27,53,95",
-["item_the_gods_of_arak_page5"]="38,83,122,166,208,256",
-["item_the_gods_of_arak_page6"]="36,85,133",
-["item_the_gods_of_arak_page7"]="78,117,158,198",
-["item_the_gods_of_arak_page8"]="36,50,67,94,133",
-["item_the_gods_of_arak_page9"]="41,147",
-["item_the_green_hills_of_stranglethorn_page10"]="30,83,124,166",
-["item_the_green_hills_of_stranglethorn_page11"]="40,67,90,156",
-["item_the_green_hills_of_stranglethorn_page12"]="77,126",
-["item_the_green_hills_of_stranglethorn_page13"]="77",
-["item_the_green_hills_of_stranglethorn_page14"]="50,86",
-["item_the_green_hills_of_stranglethorn_page15"]="45,85,143",
-["item_the_green_hills_of_stranglethorn_page16"]="38,82,132,149,188,212,252,294",
-["item_the_green_hills_of_stranglethorn_page17"]="68,94,151",
-["item_the_green_hills_of_stranglethorn_page18"]="49,84,118,150,190",
-["item_the_green_hills_of_stranglethorn_page19"]="32,68,100,157,201,226",
-["item_the_green_hills_of_stranglethorn_page2"]="37,88,125,176",
-["item_the_green_hills_of_stranglethorn_page20"]="46,165",
-["item_the_green_hills_of_stranglethorn_page21"]="42,87,147,183",
-["item_the_green_hills_of_stranglethorn_page22"]="70,167,232",
-["item_the_green_hills_of_stranglethorn_page23"]="34,139,189,232",
-["item_the_green_hills_of_stranglethorn_page24"]="34,124,195",
-["item_the_green_hills_of_stranglethorn_page25"]="38,75,130",
-["item_the_green_hills_of_stranglethorn_page26"]="55,104,121,138",
-["item_the_green_hills_of_stranglethorn_page27"]="29,57,77,123,141",
-["item_the_green_hills_of_stranglethorn_page28"]="62,96,121,139",
-["item_the_green_hills_of_stranglethorn_page29"]="26,76,118,173,193",
-["item_the_green_hills_of_stranglethorn_page3"]="78,126,151,180",
-["item_the_green_hills_of_stranglethorn_page30"]="35,100,127,150,190",
-["item_the_green_hills_of_stranglethorn_page4"]="37,78",
-["item_the_green_hills_of_stranglethorn_page5"]="84,152,195",
-["item_the_green_hills_of_stranglethorn_page6"]="18,46,78,118,152",
-["item_the_green_hills_of_stranglethorn_page7"]="100,128",
-["item_the_green_hills_of_stranglethorn_page8"]="45,96,125,158,188,232",
-["item_the_green_hills_of_stranglethorn_page9"]="46,118,169",
-["item_the_guardians_of_tirisfal_page1"]="78",
-["item_the_guardians_of_tirisfal_page10"]="78,188",
-["item_the_guardians_of_tirisfal_page11"]="95,173",
-["item_the_guardians_of_tirisfal_page12"]="78,161",
-["item_the_guardians_of_tirisfal_page13"]="102,195",
-["item_the_guardians_of_tirisfal_page14"]="74,120,194",
-["item_the_guardians_of_tirisfal_page15"]="87",
-["item_the_guardians_of_tirisfal_page16"]="96,148",
-["item_the_guardians_of_tirisfal_page2"]="125",
-["item_the_guardians_of_tirisfal_page3"]="108",
-["item_the_guardians_of_tirisfal_page5"]="71,178",
-["item_the_guardians_of_tirisfal_page6"]="53,154",
-["item_the_guardians_of_tirisfal_page7"]="83",
-["item_the_guardians_of_tirisfal_page8"]="114",
-["item_the_guardians_of_tirisfal_page9"]="88",
-["item_the_hordes_hellscream_page1"]="19,50",
-["item_the_hordes_hellscream_page2"]="18,50,77",
-["item_the_hordes_hellscream_page3"]="18,46,78",
-["item_the_hozen_ravage_page1"]="59,102,234,394,429",
-["item_the_hunter_of_mages_page1"]="92,186,222,345",
-["item_the_hunter_of_mages_page2"]="76",
-["item_the_infinite_treatises_page1"]="74",
-["item_the_invasion_of_draenor_page1"]="62,123",
-["item_the_invasion_of_draenor_page10"]="98",
-["item_the_invasion_of_draenor_page3"]="68,130",
-["item_the_invasion_of_draenor_page4"]="48",
-["item_the_invasion_of_draenor_page5"]="111",
-["item_the_invasion_of_draenor_page6"]="76,164",
-["item_the_invasion_of_draenor_page8"]="64,108,175",
-["item_the_invasion_of_draenor_page9"]="72,141,221",
-["item_the_kaldorei_and_the_well_of_eternity_page1"]="105,196",
-["item_the_kaldorei_and_the_well_of_eternity_page10"]="93,176",
-["item_the_kaldorei_and_the_well_of_eternity_page11"]="53,108,151",
-["item_the_kaldorei_and_the_well_of_eternity_page12"]="117",
-["item_the_kaldorei_and_the_well_of_eternity_page2"]="64,176",
-["item_the_kaldorei_and_the_well_of_eternity_page3"]="71,141,194",
-["item_the_kaldorei_and_the_well_of_eternity_page4"]="106,186",
-["item_the_kaldorei_and_the_well_of_eternity_page5"]="44,112",
-["item_the_kaldorei_and_the_well_of_eternity_page6"]="112,185",
-["item_the_kaldorei_and_the_well_of_eternity_page7"]="73,122",
-["item_the_kaldorei_and_the_well_of_eternity_page8"]="95,160",
-["item_the_kaldorei_and_the_well_of_eternity_page9"]="47,97,172",
-["item_the_last_guardian_page1"]="62,147",
-["item_the_last_guardian_page2"]="60",
-["item_the_last_guardian_page3"]="48,111",
-["item_the_last_guardian_page4"]="41,77,150",
-["item_the_last_guardian_page5"]="48,132,217",
-["item_the_last_guardian_page6"]="92,140",
-["item_the_last_guardian_page7"]="46,190",
-["item_the_last_guardian_page8"]="88",
-["item_the_last_guardian_page9"]="79",
-["item_the_last_stand_page1"]="61",
-["item_the_lay_of_ametharan_page1"]="72,173,232",
-["item_the_lay_of_ametharan_page2"]="89,229",
-["item_the_lay_of_ametharan_page3"]="87",
-["item_the_legend_of_elunahir_page1"]="66,89,102,114,189",
-["item_the_legend_of_elunahir_page2"]="80,94,130,163",
-["item_the_legend_of_elunahir_page3"]="53,112,165",
-["item_the_legend_of_elunahir_page4"]="88,129",
-["item_the_legend_of_elunahir_page5"]="58,102,140,173,202,234",
-["item_the_legend_of_elunahir_page6"]="47,110",
-["item_the_legend_of_elunahir_page7"]="96,139,177",
-["item_the_legend_of_elunahir_page8"]="81,104,147,173",
-["item_the_legend_of_emeni_the_kinslayer_page1"]="33,65,95,127,164,192,248",
-["item_the_legend_of_stalvan_page1"]="74,144,207",
-["item_the_legend_of_stalvan_page2"]="62,130,185",
-["item_the_legend_of_stalvan_page3"]="98,170,208",
-["item_the_legend_of_stalvan_page4"]="64",
-["item_the_legend_of_stalvan_page5"]="7,12,52,89,126,149,185,199,274",
-["item_the_legend_of_stalvan_page6"]="6,10,31,58,114,182,191,200",
-["item_the_legend_of_stalvan_page7"]="5,9,36,64,104,130",
-["item_the_legend_of_stalvan_page8"]="5,8,32,45,120,140,198,214,225,250,269,272",
-["item_the_legend_of_stalvan_page9"]="5,9,24,58,114,159,188,191",
-["item_the_legend_of_the_horn_page1"]="51,103,225,270",
-["item_the_legend_of_the_horn_page2"]="37,93,179,234,381",
-["item_the_lich_king_triumphant_page1"]="71",
-["item_the_lich_king_triumphant_page2"]="59,129",
-["item_the_lich_king_triumphant_page3"]="83,139",
-["item_the_lost_dynasty_page1"]="55,393",
-["item_the_manastorm_decision_page1"]="71,154,260,285",
-["item_the_memoirs_of_lord_thorval_page1"]="55,130",
-["item_the_memoirs_of_lord_thorval_page2"]="42,122,167,206",
-["item_the_memoirs_of_lord_thorval_page3"]="35,63,77,114,188,235",
-["item_the_memoirs_of_lord_thorval_page4"]="59,113,170",
-["item_the_memoirs_of_lord_thorval_page5"]="40,114",
-["item_the_memoirs_of_lord_thorval_page6"]="19,57,119,149",
-["item_the_memoirs_of_lord_thorval_page7"]="45,64,89,144,181,213,247",
-["item_the_memoirs_of_lord_thorval_page8"]="57,98,122,157,192",
-["item_the_mogu_and_the_trogg_page1"]="40,101,156",
-["item_the_mogu_and_the_trogg_page2"]="200,321",
-["item_the_mogu_and_the_trogg_page3"]="87,164,184,210",
-["item_the_mogu_and_the_trogg_page4"]="26,97,133,174,299",
-["item_the_mogu_and_the_trogg_page5"]="68,123",
-["item_the_mogu_and_the_trogg_page6"]="56",
-["item_the_new_horde_page1"]="80,148,194,238,268",
-["item_the_new_horde_page2"]="95,188,248",
-["item_the_new_horde_page3"]="80,163",
-["item_the_new_horde_page4"]="72,167,227",
-["item_the_new_horde_page5"]="61,116",
-["item_the_new_horde_page6"]="105,178",
-["item_the_new_horde_page7"]="81,170",
-["item_the_new_horde_page8"]="125",
-["item_the_new_horde_page9"]="87,202",
-["item_the_old_gods_and_the_ordering_of_azeroth_page1"]="101",
-["item_the_old_gods_and_the_ordering_of_azeroth_page2"]="69",
-["item_the_old_gods_and_the_ordering_of_azeroth_page3"]="72",
-["item_the_old_gods_and_the_ordering_of_azeroth_page4"]="56,122",
-["item_the_old_gods_and_the_ordering_of_azeroth_page5"]="70,173,226",
-["item_the_old_gods_and_the_ordering_of_azeroth_page6"]="40,116,186",
-["item_the_old_gods_and_the_ordering_of_azeroth_page7"]="52,107,171",
-["item_the_paragons_page1"]="29,135,195,262,324,395,469,536",
-["item_the_pariahs_instructions_page1"]="41,116,199",
-["item_the_pariahs_instructions_page2"]="47,62,94,149",
-["item_the_pariahs_instructions_page3"]="27,99,151",
-["item_the_pariahs_instructions_page4"]="48,136",
-["item_the_pariahs_instructions_page5"]="54,102",
-["item_the_relics_of_terokk_page1"]="73",
-["item_the_royal_chamberlain_page1"]="19,63",
-["item_the_rulers_of_zulaman_page1"]="58,86,138,185,226,283",
-["item_the_rulers_of_zulaman_page10"]="117,167,244,279,345,405",
-["item_the_rulers_of_zulaman_page11"]="114,177,258,315,369,442",
-["item_the_rulers_of_zulaman_page12"]="83,165,280,297,365,392,414,459,502,538",
-["item_the_rulers_of_zulaman_page13"]="103,135,172,211,314,340,360,378",
-["item_the_rulers_of_zulaman_page2"]="108,167,266,297,372",
-["item_the_rulers_of_zulaman_page3"]="131,201,230,310",
-["item_the_rulers_of_zulaman_page4"]="82,182,204,261,365,452",
-["item_the_rulers_of_zulaman_page5"]="64,121,169,243,279,332,361,415",
-["item_the_rulers_of_zulaman_page6"]="131,158,224,254,343,362,449,516,576",
-["item_the_rulers_of_zulaman_page7"]="129,172,228,294,400,478",
-["item_the_rulers_of_zulaman_page8"]="166,235,304,390,426,476,549",
-["item_the_rulers_of_zulaman_page9"]="107,216,256,294,314,359,408,497",
-["item_the_sacred_mount_page1"]="72,133,198,267",
-["item_the_sacred_mount_page2"]="73,128,210,288,342",
-["item_the_saurok_and_the_jinyu_page1"]="69,182,199",
-["item_the_saurok_and_the_jinyu_page2"]="42,95",
-["item_the_saurok_page1"]="83,178,274",
-["item_the_scourge_of_lordaeron_page1"]="91,152",
-["item_the_scourge_of_lordaeron_page2"]="77,147,213",
-["item_the_scourge_of_lordaeron_page3"]="42,92,141",
-["item_the_scourge_of_lordaeron_page4"]="85,141",
-["item_the_second_troll_legend_page1"]="54,73,99,148,186,234",
-["item_the_second_troll_legend_page2"]="28,53,81,153,169",
-["item_the_sentinels_and_the_long_vigil_page1"]="68",
-["item_the_sentinels_and_the_long_vigil_page2"]="79",
-["item_the_sentinels_and_the_long_vigil_page3"]="86,150",
-["item_the_sentinels_and_the_long_vigil_page4"]="45,125",
-["item_the_sentinels_and_the_long_vigil_page5"]="76,136",
-["item_the_seven_kingdoms_page1"]="96",
-["item_the_seven_kingdoms_page2"]="79",
-["item_the_seven_kingdoms_page3"]="92,183",
-["item_the_seven_kingdoms_page4"]="84,176",
-["item_the_seven_kingdoms_page5"]="87",
-["item_the_seven_kingdoms_page6"]="82,152,192",
-["item_the_seven_kingdoms_page7"]="96,177",
-["item_the_seven_kingdoms_page8"]="64,131,202,272",
-["item_the_skull_of_tyrannistrasz_page1"]="58",
-["item_the_state_of_lakeshire_page1"]="24,54,147",
-["item_the_state_of_lakeshire_page2"]="31,103,173",
-["item_the_state_of_lakeshire_page3"]="58,159,210",
-["item_the_state_of_lakeshire_page4"]="67,118,151,220,254",
-["item_the_state_of_lakeshire_page5"]="57,134,169,230",
-["item_the_state_of_lakeshire_page6"]="66,160",
-["item_the_story_of_morgan_ladimore_page1"]="70,158,204,266",
-["item_the_story_of_morgan_ladimore_page2"]="11,78,130,251",
-["item_the_story_of_morgan_ladimore_page3"]="33,93,151,231,294",
-["item_the_story_of_morgan_ladimore_page4"]="50,97,176,242,296",
-["item_the_story_of_morgan_ladimore_page5"]="53,88,138,196,227,276",
-["item_the_story_of_morgan_ladimore_page6"]="100,169,220,284",
-["item_the_story_of_morgan_ladimore_page7"]="29,120,216,283",
-["item_the_story_of_morgan_ladimore_page8"]="13,70,233,289",
-["item_the_story_of_morgan_ladimore_page9"]="68",
-["item_the_third_troll_legend_page1"]="60,126,184",
-["item_the_third_troll_legend_page2"]="48,82,137,204",
-["item_the_third_troll_legend_page3"]="66,112,184",
-["item_the_third_troll_legend_page4"]="32,65,114,136,162,205",
-["item_the_third_troll_legend_page5"]="33,80,133,178,209",
-["item_the_third_troll_legend_page6"]="42,84,138,164,202,247",
-["item_the_third_troll_legend_page7"]="43,84,138,175,225",
-["item_the_third_troll_legend_page8"]="78,112",
-["item_the_thunder_king_page1"]="157,190,302,313",
-["item_the_tiller_and_the_monk_page1"]="106,219",
-["item_the_tiller_and_the_monk_page2"]="52,124",
-["item_the_tiller_and_the_monk_page3"]="37,153,200,222,258,275,308,366",
-["item_the_tiller_and_the_monk_page4"]="21,43",
-["item_the_twin_empires_page1"]="112",
-["item_the_twin_empires_page2"]="55",
-["item_the_twin_empires_page3"]="66,130,184,234",
-["item_the_twin_empires_page4"]="64",
-["item_the_twin_empires_page5"]="74",
-["item_the_twin_empires_page6"]="62,127",
-["item_the_twin_empires_page7"]="70",
-["item_the_viziers_invitation_page1"]="89,111,135,168,215,262,271,326",
-["item_the_wandering_widow_page1"]="110,284,324,451",
-["item_the_war_of_the_ancients_page1"]="81,121",
-["item_the_war_of_the_ancients_page10"]="96",
-["item_the_war_of_the_ancients_page11"]="88,152",
-["item_the_war_of_the_ancients_page12"]="86,144,223",
-["item_the_war_of_the_ancients_page13"]="59,154,197",
-["item_the_war_of_the_ancients_page14"]="55,117",
-["item_the_war_of_the_ancients_page15"]="78,142",
-["item_the_war_of_the_ancients_page2"]="91",
-["item_the_war_of_the_ancients_page3"]="60,142",
-["item_the_war_of_the_ancients_page4"]="96,170",
-["item_the_war_of_the_ancients_page5"]="59,146",
-["item_the_war_of_the_ancients_page6"]="81,159,208",
-["item_the_war_of_the_ancients_page7"]="43,121",
-["item_the_war_of_the_ancients_page8"]="55,132",
-["item_the_war_of_the_ancients_page9"]="88",
-["item_the_war_of_the_shifting_sands_page1"]="41,120",
-["item_the_war_of_the_shifting_sands_page10"]="70,115,163,219",
-["item_the_war_of_the_shifting_sands_page11"]="56,100,148",
-["item_the_war_of_the_shifting_sands_page12"]="36,118,175,215,247",
-["item_the_war_of_the_shifting_sands_page13"]="56",
-["item_the_war_of_the_shifting_sands_page14"]="54,130",
-["item_the_war_of_the_shifting_sands_page2"]="74",
-["item_the_war_of_the_shifting_sands_page3"]="61,142",
-["item_the_war_of_the_shifting_sands_page4"]="80",
-["item_the_war_of_the_shifting_sands_page5"]="50,110,134,165,195",
-["item_the_war_of_the_shifting_sands_page6"]="22,96",
-["item_the_war_of_the_shifting_sands_page7"]="54",
-["item_the_war_of_the_shifting_sands_page8"]="69,133",
-["item_the_war_of_the_shifting_sands_page9"]="33",
-["item_the_warlord_and_the_monk_page1"]="83,118,152,202,249,295,333",
-["item_the_warlord_and_the_monk_page2"]="22,60,304,328",
-["item_the_warlord_and_the_monk_page3"]="21,46,134,168,218,256,310",
-["item_the_warlord_and_the_monk_page4"]="38,80,207,248",
-["item_the_warlord_and_the_monk_page5"]="68,101,132",
-["item_the_white_stag_and_the_moon_page1"]="55,94,155",
-["item_the_white_stag_and_the_moon_page2"]="25,83,152",
-["item_the_white_stag_and_the_moon_page3"]="46,108,160,212",
-["item_the_white_stag_and_the_moon_page4"]="88,128,181",
-["item_the_word_of_zul_i_page1"]="18,55,120",
-["item_the_word_of_zul_ii_page1"]="20,63,96,119",
-["item_the_word_of_zul_iii_page1"]="20,83,150,184",
-["item_the_word_of_zul_page1"]="33,85,125,152",
-["item_the_world_tree_and_the_emerald_dream_page1"]="63,160",
-["item_the_world_tree_and_the_emerald_dream_page2"]="106",
-["item_the_world_tree_and_the_emerald_dream_page3"]="105",
-["item_the_world_tree_and_the_emerald_dream_page4"]="75,136",
-["item_the_world_tree_and_the_emerald_dream_page5"]="98",
-["item_the_world_tree_and_the_emerald_dream_page7"]="96,165",
-["item_the_world_tree_and_the_emerald_dream_page8"]="62,161",
-["item_theolen_krastinov_page1"]="19,55,98,144,190,215,255,278",
-["item_theotars_note_page1"]="57,152,181",
-["item_third_history_scroll_page1"]="69",
-["item_this_is_my_runeblade_page1"]="60,116",
-["item_this_is_my_runeblade_page2"]="46,81",
-["item_this_is_my_runeblade_page3"]="68,173",
-["item_this_is_my_runeblade_page4"]="10,53,76,86,126,150,156,205,227",
-["item_this_is_my_runeblade_page5"]="76",
-["item_this_is_my_runeblade_page6"]="74,96,150,174,236",
-["item_this_is_my_runeblade_page7"]="59,109,163",
-["item_this_is_my_runeblade_page8"]="81,122,192,216",
-["item_thukmars_intel_page1"]="17,47,119,174,229,269",
-["item_thulgorks_orders_page1"]="32,80,128,140",
-["item_thungrims_instructions_page1"]="96,126,168",
-["item_thurmans_letter_page1"]="40,75,122",
-["item_thurmans_letter_page2"]="51,193",
-["item_thurmans_letter_page3"]="72,126,158,169",
-["item_thurmans_letter_page4"]="20,52,85,134,228,270",
-["item_thurmans_letter_page5"]="45,105,147,178",
-["item_thurmans_letter_page6"]="15,31,56,94,132,155",
-["item_tiffin_ellerian_wrynn_memorial_page1"]="60",
-["item_timeworn_draconic_tablet_page1"]="27",
-["item_timeworn_journal_page1"]="42,79,177",
-["item_timeworn_journal_page10"]="100,163,189,268,330,390",
-["item_timeworn_journal_page11"]="74,148,186,245,276,357,409,447,519",
-["item_timeworn_journal_page12"]="42,96,180,297,313,328",
-["item_timeworn_journal_page13"]="91,167,219,247",
-["item_timeworn_journal_page14"]="98,156,219,253,308,355,396,419",
-["item_timeworn_journal_page15"]="54,114,139,203,239,287,316,344",
-["item_timeworn_journal_page16"]="85,125,141,224,305,351,395",
-["item_timeworn_journal_page17"]="99,171,249,337,389",
-["item_timeworn_journal_page18"]="72,121,151,204,271,340,376",
-["item_timeworn_journal_page19"]="68,132,186,232,284,366,385",
-["item_timeworn_journal_page2"]="9,24,77,159,180,203,240,276,327",
-["item_timeworn_journal_page20"]="62,124,219,260,362,400",
-["item_timeworn_journal_page21"]="65,115,185,228,274,297,319,365,420,455,527",
-["item_timeworn_journal_page22"]="61,96,161,183,202,242,288,301,317,331,369,423,455,480",
-["item_timeworn_journal_page23"]="107,158,205,279,337",
-["item_timeworn_journal_page24"]="98,125,175,232,311",
-["item_timeworn_journal_page25"]="51,128,168,189,242,316,356,392,416,474,516",
-["item_timeworn_journal_page26"]="88,196,234,275,371,402,452,502",
-["item_timeworn_journal_page27"]="27,47,58,124,164,180,201,267",
-["item_timeworn_journal_page3"]="88,158,211,277,333,390,432",
-["item_timeworn_journal_page4"]="97,213,280,327,413,443,482",
-["item_timeworn_journal_page5"]="110,166,212,276,330,394,469,492",
-["item_timeworn_journal_page6"]="83,145,203,305,374,455,506",
-["item_timeworn_journal_page7"]="44,108,177,229,259,292,368,434,476",
-["item_timeworn_journal_page8"]="55,124,166,316,380,421,463",
-["item_timeworn_journal_page9"]="50,131,190,262,349,405,447",
-["item_tinkees_letter_page1"]="9,46,79,216",
-["item_titan_console_page1"]="60,99",
-["item_to_king_varian_wrynn_of_the_alliance_page1"]="50,123,206",
-["item_to_king_varian_wrynn_of_the_alliance_page2"]="60,100,143",
-["item_to_thrall_warchief_of_the_horde_page1"]="45,108,177",
-["item_to_thrall_warchief_of_the_horde_page2"]="72,112,160",
-["item_to_thrall_warchief_of_the_horde_page3"]="62",
-["item_together_we_are_strong_page1"]="39,142,251,325,374,424,460",
-["item_tome_of_blighted_implements_page10"]="24,60,86,125,134,152,179",
-["item_tome_of_blighted_implements_page11"]="100,190,258,300,339,402",
-["item_tome_of_blighted_implements_page12"]="97,130,177,261,285,313,354,430,500",
-["item_tome_of_blighted_implements_page13"]="40,117",
-["item_tome_of_blighted_implements_page14"]="80,111,177",
-["item_tome_of_blighted_implements_page15"]="85,232,250",
-["item_tome_of_blighted_implements_page16"]="109,200,266,299,358,403,428",
-["item_tome_of_blighted_implements_page17"]="100,167,197,232,323,342,402,427,438,476",
-["item_tome_of_blighted_implements_page18"]="62,114,200,262,300",
-["item_tome_of_blighted_implements_page19"]="83,195,273,317,413",
-["item_tome_of_blighted_implements_page2"]="73,122,170,231,356",
-["item_tome_of_blighted_implements_page20"]="92,146,179,196,278,339",
-["item_tome_of_blighted_implements_page21"]="56,175,231,287,371,434,523,533",
-["item_tome_of_blighted_implements_page22"]="106,160,209,264,301,385,441",
-["item_tome_of_blighted_implements_page23"]="48,105",
-["item_tome_of_blighted_implements_page24"]="83,115,202,231,254,366",
-["item_tome_of_blighted_implements_page25"]="33,82,125,172",
-["item_tome_of_blighted_implements_page26"]="74,163,255,305,397,464",
-["item_tome_of_blighted_implements_page27"]="64,130,204,318,338,417,464",
-["item_tome_of_blighted_implements_page28"]="142,256,339",
-["item_tome_of_blighted_implements_page29"]="52",
-["item_tome_of_blighted_implements_page3"]="117,147,212,300,350,462",
-["item_tome_of_blighted_implements_page30"]="139,187,244,296",
-["item_tome_of_blighted_implements_page31"]="105,197,284,401",
-["item_tome_of_blighted_implements_page32"]="81,151,281,393",
-["item_tome_of_blighted_implements_page33"]="43,124,205",
-["item_tome_of_blighted_implements_page34"]="109,166,264,348,428,451",
-["item_tome_of_blighted_implements_page35"]="87,187,266",
-["item_tome_of_blighted_implements_page36"]="98,197",
-["item_tome_of_blighted_implements_page37"]="88,104,166,280,381,412",
-["item_tome_of_blighted_implements_page38"]="70,158,179,278,380",
-["item_tome_of_blighted_implements_page39"]="47,98",
-["item_tome_of_blighted_implements_page4"]="83,173,239,351,425",
-["item_tome_of_blighted_implements_page40"]="89,196,214,249,270,302,368,399",
-["item_tome_of_blighted_implements_page41"]="94,166,228,263",
-["item_tome_of_blighted_implements_page42"]="22,77,104,155,200,213",
-["item_tome_of_blighted_implements_page43"]="116,162,212,266",
-["item_tome_of_blighted_implements_page44"]="92,141",
-["item_tome_of_blighted_implements_page45"]="111,169,192,228,327,362",
-["item_tome_of_blighted_implements_page46"]="14,36,108,142",
-["item_tome_of_blighted_implements_page47"]="103,189,260,322,370,425",
-["item_tome_of_blighted_implements_page48"]="33,98,137",
-["item_tome_of_blighted_implements_page49"]="71,97,176",
-["item_tome_of_blighted_implements_page5"]="120,159,190,281,325,356,396",
-["item_tome_of_blighted_implements_page50"]="56,129,168,245,308,365,448",
-["item_tome_of_blighted_implements_page51"]="93,155,212,283",
-["item_tome_of_blighted_implements_page52"]="75,169,197,246,287",
-["item_tome_of_blighted_implements_page53"]="31,92,151",
-["item_tome_of_blighted_implements_page6"]="148,187,213,301",
-["item_tome_of_blighted_implements_page7"]="70,110,155,207",
-["item_tome_of_blighted_implements_page8"]="91,176,204,230,277,344,364,395,421",
-["item_tome_of_blighted_implements_page9"]="125,146,190,280",
-["item_tome_of_divinity_page1"]="51",
-["item_tome_of_divinity_page2"]="88",
-["item_tome_of_fel_secrets_page10"]="57,129,155,207,231,260,302,350",
-["item_tome_of_fel_secrets_page11"]="29,70,99,140,155,170",
-["item_tome_of_fel_secrets_page12"]="84,121,172,228,258,350,432,483",
-["item_tome_of_fel_secrets_page13"]="94,158,181,194,240,283,350,393,414",
-["item_tome_of_fel_secrets_page14"]="76,134,181,250,277,314,346,376,454",
-["item_tome_of_fel_secrets_page15"]="47,141,165,191,211,245,280,361",
-["item_tome_of_fel_secrets_page16"]="73,124,182,222",
-["item_tome_of_fel_secrets_page17"]="98,135,162,221,239,297,357,398",
-["item_tome_of_fel_secrets_page18"]="97,151,224,265,315,390",
-["item_tome_of_fel_secrets_page19"]="45,84,193,274",
-["item_tome_of_fel_secrets_page2"]="36,65,126,193,227",
-["item_tome_of_fel_secrets_page20"]="67,138,202,219,258,296,340,357,396,461",
-["item_tome_of_fel_secrets_page21"]="71,147,223,270,337,391,456,489",
-["item_tome_of_fel_secrets_page22"]="91,132,238,273,312,394,448,504",
-["item_tome_of_fel_secrets_page23"]="58,126,164,258,292,352,406",
-["item_tome_of_fel_secrets_page24"]="61,102,141",
-["item_tome_of_fel_secrets_page25"]="72,172,222,291,354,410,441,505",
-["item_tome_of_fel_secrets_page26"]="66,124,191,260,294",
-["item_tome_of_fel_secrets_page27"]="46,119,140,186,242,292",
-["item_tome_of_fel_secrets_page28"]="54,98,153,229,272,315",
-["item_tome_of_fel_secrets_page29"]="90,142,185,280,352,393",
-["item_tome_of_fel_secrets_page3"]="63,115,140,225,249,350",
-["item_tome_of_fel_secrets_page30"]="90,157,241,290,346,410,482",
-["item_tome_of_fel_secrets_page31"]="41,70,101,160",
-["item_tome_of_fel_secrets_page4"]="61,148,167,211,232,302,353",
-["item_tome_of_fel_secrets_page5"]="79,103,182,238,275,337,413",
-["item_tome_of_fel_secrets_page6"]="62,124,179,198,271,321,389,438,462",
-["item_tome_of_fel_secrets_page7"]="48,103,134,192",
-["item_tome_of_fel_secrets_page8"]="107,176,218,244,287,346,418,500",
-["item_tome_of_fel_secrets_page9"]="67,102,140,170,189,236,318,346,376,430",
-["item_tome_of_the_ancients_page10"]="126,163,231,302,377,492",
-["item_tome_of_the_ancients_page11"]="125,228",
-["item_tome_of_the_ancients_page12"]="126,246",
-["item_tome_of_the_ancients_page13"]="65,210",
-["item_tome_of_the_ancients_page14"]="94,178,254,286,352,390,486",
-["item_tome_of_the_ancients_page15"]="66,121,180,199,261,284,304",
-["item_tome_of_the_ancients_page16"]="50,127,170,220,266,338,413",
-["item_tome_of_the_ancients_page17"]="62,82,96",
-["item_tome_of_the_ancients_page18"]="68,100,150,191,202,215,244,269,288,338,362,390,453",
-["item_tome_of_the_ancients_page19"]="65,110,151,168,218,250",
-["item_tome_of_the_ancients_page2"]="101,134,241",
-["item_tome_of_the_ancients_page20"]="73,135,155,184,211,242,269,303,337,399,433,460,493,557",
-["item_tome_of_the_ancients_page21"]="62,81,226,257,292",
-["item_tome_of_the_ancients_page22"]="77,92,134,202,252,303,371,470",
-["item_tome_of_the_ancients_page23"]="104,143,206,243,283,346,375,416,444",
-["item_tome_of_the_ancients_page24"]="93,174,215,291,359",
-["item_tome_of_the_ancients_page25"]="64,148,239,259,333,354,389,446",
-["item_tome_of_the_ancients_page26"]="65,84,138,169,216,264",
-["item_tome_of_the_ancients_page27"]="16,67,165,194",
-["item_tome_of_the_ancients_page28"]="75,150,214,271,290,383,430,451,468,490,554",
-["item_tome_of_the_ancients_page29"]="49,86,114,193,217",
-["item_tome_of_the_ancients_page3"]="101,170,209",
-["item_tome_of_the_ancients_page30"]="54,101,153,233",
-["item_tome_of_the_ancients_page31"]="88,168",
-["item_tome_of_the_ancients_page32"]="33,101",
-["item_tome_of_the_ancients_page33"]="55,150,171,241,260",
-["item_tome_of_the_ancients_page34"]="86,186,264,340,386,461",
-["item_tome_of_the_ancients_page35"]="73,151,214,258,345,366,415",
-["item_tome_of_the_ancients_page36"]="111,220,278,340",
-["item_tome_of_the_ancients_page37"]="107,148,188",
-["item_tome_of_the_ancients_page38"]="66,116,136,149,221,315",
-["item_tome_of_the_ancients_page39"]="74,141,232",
-["item_tome_of_the_ancients_page4"]="127,274,409,473",
-["item_tome_of_the_ancients_page40"]="30,74,144,160,198,225",
-["item_tome_of_the_ancients_page41"]="73,168,241,284,379,411,494",
-["item_tome_of_the_ancients_page42"]="57,142,165,225,272,314,370,414",
-["item_tome_of_the_ancients_page43"]="69,101,234,280",
-["item_tome_of_the_ancients_page44"]="56,121,153",
-["item_tome_of_the_ancients_page45"]="66,138,184,277",
-["item_tome_of_the_ancients_page46"]="45,106,163,222",
-["item_tome_of_the_ancients_page47"]="45,81,156,195",
-["item_tome_of_the_ancients_page48"]="102,137,158,240,265,282,324,365,446",
-["item_tome_of_the_ancients_page49"]="75,134,216,279,354,446",
-["item_tome_of_the_ancients_page5"]="65,163,226",
-["item_tome_of_the_ancients_page50"]="78,121,190,276,309,381,396",
-["item_tome_of_the_ancients_page51"]="58,119,165,209,243,292,391,427",
-["item_tome_of_the_ancients_page52"]="62,119,168,227,294,330",
-["item_tome_of_the_ancients_page53"]="82,125,178,231,268,299",
-["item_tome_of_the_ancients_page54"]="100,152,220,258,335,412",
-["item_tome_of_the_ancients_page55"]="119,203,272,330",
-["item_tome_of_the_ancients_page56"]="81,183,231,316,363,399,459",
-["item_tome_of_the_ancients_page57"]="68,127,190,268,346,391,445",
-["item_tome_of_the_ancients_page58"]="65,118,177,216,282,324",
-["item_tome_of_the_ancients_page59"]="37,69,102,161",
-["item_tome_of_the_ancients_page6"]="70,130,250,288",
-["item_tome_of_the_ancients_page7"]="66,140,189,341",
-["item_tome_of_the_ancients_page8"]="114,164,239,316,414",
-["item_tome_of_the_ancients_page9"]="94,200,282,341",
-["item_tome_of_thomas_thomson_page1"]="23",
-["item_tome_of_thomas_thomson_page2"]="38,71,168",
-["item_tome_of_thomas_thomson_page3"]="92,167,216,228",
-["item_tome_of_thomas_thomson_page4"]="39,108,169,250,270",
-["item_tome_of_thomas_thomson_page5"]="51",
-["item_tome_of_thomas_thomson_page7"]="53,115",
-["item_toothgnashers_skeleton_page1"]="35,97",
-["item_torn_note_page1"]="25,90,153",
-["item_torn_page_page1"]="54,91,127,192,234,244,282,320,356,376,390,422,502,561,608,644,673,692",
-["item_torn_page_page2"]="55,85,136",
-["item_touch_of_the_banshee_page1"]="42,77,133,181",
-["item_touch_of_the_banshee_page2"]="59,161,240,340",
-["item_touch_of_the_banshee_page3"]="72,102",
-["item_touch_of_the_banshee_page4"]="67,164",
-["item_touch_of_the_banshee_page5"]="20,43,59,119",
-["item_trailworn_scroll_page1"]="91,142,217,287,314,344",
-["item_traitors_communication_page1"]="34,83,129,202,236",
-["item_traitors_communication_page2"]="50,75,154,203",
-["item_transcribed_kul_tiran_journal_page1"]="66,125,163,211,268",
-["item_transcribed_kul_tiran_journal_page2"]="70,136,167,202,241,317,341,401",
-["item_transcribed_kul_tiran_journal_page3"]="28,71,120,175,244,287,387,428,482,600,636",
-["item_transcribed_kul_tiran_journal_page4"]="33,84,147,178,276,329,356,386,479,527,597",
-["item_transcribed_kul_tiran_journal_page5"]="16,45,99,149,204,261,305,370,445,506,581,618,642",
-["item_transcribed_kul_tiran_journal_page6"]="17,120,155,222,288,303,325,349,367,397,451,543,594",
-["item_transcribed_kul_tiran_journal_page7"]="68,138,181,211,282,338,386,446,480,508,547,584,621",
-["item_transcribed_kul_tiran_journal_page8"]="13,33,121,130,156,194,261,281,320,334,359,384,400,416,453,477,492,513,531",
-["item_transcribed_kul_tiran_journal_page9"]="15,28,41,53,67,80,120,177",
-["item_transcription_a_most_famous_bill_of_sale_page1"]="74,366,427,515",
-["item_transcription_the_emperors_burden_part_1_page1"]="124,378,508",
-["item_transcription_the_emperors_burden_part_2_page1"]="161,430",
-["item_transcription_the_emperors_burden_part_3_page1"]="192,289,409,512",
-["item_transcription_the_emperors_burden_part_5_page1"]="163,316,352,482,563",
-["item_transcription_the_emperors_burden_part_7_page1"]="201,356",
-["item_translated_correspondence_of_black_dragons_page1"]="76,156,174,204,240,287,320,361",
-["item_translated_letter_from_the_embalmer_page1"]="40,66,76,96,178,256,277",
-["item_translated_letter_page1"]="44,69,79,102,182,261,280",
-["item_translated_sunhawk_missive_page1"]="57,168,189,218",
-["item_trapped_in_a_strange_land_page1"]="28,102,425",
-["item_treasonous_missive_page1"]="44,68,96,133,176,203",
-["item_turning_the_other_cheek_page1"]="62,161,199,246,300,343",
-["item_twilight_correspondence_page1"]="47,128,234,261,301",
-["item_twilight_correspondence_page2"]="45,97,147,160,175,197,302,382",
-["item_twilight_correspondence_page3"]="34,100,128,148,160",
-["item_uldaman_relics_page1"]="46",
-["item_uldaman_reliefs_page1"]="60,111",
-["item_umbrics_notes_andilien_estate_page1"]="40,80,97,153,193,230,270",
-["item_umbrics_notes_dawnstar_spire_page1"]="74,120,161,190,240",
-["item_umbrics_notes_sanctum_of_the_moon_page1"]="28,82,130,165,203",
-["item_unattended_books_page1"]="163,222,261,326,340,351,367,403",
-["item_undelivered_mail_page1"]="50,120,173,216,250,273",
-["item_unity_at_a_price_page1"]="84,157",
-["item_unity_at_a_price_page2"]="78,107",
-["item_unity_at_a_price_page3"]="74,110",
-["item_unknown_crusaders_diary_page1"]="45,104,166,188",
-["item_unknown_crusaders_diary_page2"]="34,118",
-["item_unknown_crusaders_diary_page3"]="76,102,122,178",
-["item_unknown_crusaders_diary_page4"]="47",
-["item_unmarked_journal_page1"]="53",
-["item_unmarked_journal_page3"]="26,86",
-["item_unmarked_journal_page4"]="36,86,148,198",
-["item_unmarked_journal_page5"]="37,73,88",
-["item_unmarked_journal_page7"]="35,58,71,102,149,176,198,224,247,267,280",
-["item_untranslated_obsidian_tome_page1"]="63,125",
-["item_urgent_message_page1"]="84,123",
-["item_urgent_stormwind_summons_page1"]="58",
-["item_uther_the_lightbringer_page1"]="87,138,186,244",
-["item_valley_of_the_emperors_page1"]="32,62,109",
-["item_velindes_journal_page1"]="20,91,148,190,245,291",
-["item_velindes_journal_page2"]="34,78,166,200,236,272,293,309",
-["item_velindes_journal_page3"]="20,97,136,213,231,258",
-["item_velindes_journal_page4"]="18,54,121,147,182,248",
-["item_velindes_journal_page5"]="18,91,136,208,227,272",
-["item_velindes_journal_page6"]="60,118,136,214,278,315",
-["item_velindes_journal_page7"]="38,81,138,181,244",
-["item_venomous_tome_page1"]="12,67,74,134,142,184,196,240,243",
-["item_venture_co_documents_page1"]="75,154,242",
-["item_venture_co_documents_page2"]="85,131,165",
-["item_verdant_note_page1"]="31,79,162,237,251,264",
-["item_verdant_sigil_page1"]="44,96,135,188,217,245",
-["item_vereesas_journal_page1"]="111",
-["item_vernas_westfall_stew_recipe_page1"]="94",
-["item_verners_note_page1"]="46,88,111,175",
-["item_void_armor_page1"]="39,96,128,187,231,278,328,356,388,430,468,506,528,570",
-["item_wanted_hemet_nesingwary_enemy_of_nature_page1"]="48,118",
-["item_war_of_the_spider_page1"]="77,143",
-["item_war_of_the_spider_page2"]="137",
-["item_war_of_the_spider_page3"]="78,156,214",
-["item_war_of_the_spider_page4"]="102",
-["item_war_of_the_spider_page5"]="58",
-["item_war_of_the_three_hammers_page1"]="48,104",
-["item_war_of_the_three_hammers_page10"]="90,148,236",
-["item_war_of_the_three_hammers_page11"]="75,124",
-["item_war_of_the_three_hammers_page12"]="76,164",
-["item_war_of_the_three_hammers_page14"]="51,87",
-["item_war_of_the_three_hammers_page15"]="37,115,153",
-["item_war_of_the_three_hammers_page16"]="125,164",
-["item_war_of_the_three_hammers_page17"]="92",
-["item_war_of_the_three_hammers_page18"]="81,154",
-["item_war_of_the_three_hammers_page2"]="99",
-["item_war_of_the_three_hammers_page3"]="53",
-["item_war_of_the_three_hammers_page4"]="82,129,167",
-["item_war_of_the_three_hammers_page5"]="98,137,175,229",
-["item_war_of_the_three_hammers_page6"]="61,137",
-["item_war_of_the_three_hammers_page7"]="59,125",
-["item_war_of_the_three_hammers_page8"]="71,164,218",
-["item_war_of_the_three_hammers_page9"]="52,125",
-["item_warchiefs_orders_page1"]="24,42,82,118,141",
-["item_waroshs_scroll_page1"]="16,95,142,150,173,231,276",
-["item_waroshs_scroll_page2"]="58,111,193",
-["item_waroshs_scroll_page3"]="39,96,130,160",
-["item_waroshs_scroll_page4"]="56,97,138,199,240,270",
-["item_waroshs_scroll_page5"]="11,124,203",
-["item_warp_slicer_page1"]="92,162,218,275,355,377",
-["item_water_soaked_letter_page1"]="40,58,111,133,169",
-["item_waxdrenched_sign_page1"]="20,48,62,105,125,160,174,191,230,241,254",
-["item_weathered_parchment_page1"]="36",
-["item_wellpreserved_tome_page1"]="41,72,94",
-["item_what_does_the_end_of_all_things_mean_for_me_page1"]="65,118,155,170,241",
-["item_wileys_note_page1"]="55,85,98,139,183,226",
-["item_wileys_note_page2"]="32,54,84,127,158,203,247,262,270",
-["item_williams_shipment_page1"]="67,140",
-["item_word_of_the_conclave_page10"]="49,74,91,122,170",
-["item_word_of_the_conclave_page11"]="69,108,177,228",
-["item_word_of_the_conclave_page12"]="68,110,138,165,206",
-["item_word_of_the_conclave_page13"]="56,114,179,222,244,293,329",
-["item_word_of_the_conclave_page14"]="72,89,121,150,199,239,282,344",
-["item_word_of_the_conclave_page15"]="31,88,148,197,218",
-["item_word_of_the_conclave_page16"]="80,108,182,218,256",
-["item_word_of_the_conclave_page17"]="54,110,175,210",
-["item_word_of_the_conclave_page18"]="93,128,189",
-["item_word_of_the_conclave_page19"]="50,89,139,172",
-["item_word_of_the_conclave_page2"]="66,80,111,155,207",
-["item_word_of_the_conclave_page20"]="97,153,216,237,272,296,322,360,396",
-["item_word_of_the_conclave_page21"]="67,116,174,215",
-["item_word_of_the_conclave_page22"]="62,93,160,205,274,345,389",
-["item_word_of_the_conclave_page23"]="115,167,227,277,334,380",
-["item_word_of_the_conclave_page24"]="94,155,194,234,276,302,377,402,446",
-["item_word_of_the_conclave_page25"]="147,173,217,235",
-["item_word_of_the_conclave_page26"]="42,83,133,212,226,270,302",
-["item_word_of_the_conclave_page27"]="85,139,174,189,217,280,340,376",
-["item_word_of_the_conclave_page28"]="79,141,186,210,260,319,356,390,404,425",
-["item_word_of_the_conclave_page29"]="115,185,250,291,369,435",
-["item_word_of_the_conclave_page3"]="82,125,190,225,285,324,379,432",
-["item_word_of_the_conclave_page30"]="140,165,186,200,263,306,323,338,351,390,454",
-["item_word_of_the_conclave_page31"]="110,158,194,235,279",
-["item_word_of_the_conclave_page32"]="78,93,139,183,230",
-["item_word_of_the_conclave_page33"]="76,143,212,255,295,335",
-["item_word_of_the_conclave_page34"]="42,97,133",
-["item_word_of_the_conclave_page35"]="96,154,218,252,278",
-["item_word_of_the_conclave_page36"]="46,93,124,139",
-["item_word_of_the_conclave_page37"]="73,125,147,169,192",
-["item_word_of_the_conclave_page38"]="129,159,236,330,371,408",
-["item_word_of_the_conclave_page39"]="78,118,151,170,236,282,319,388",
-["item_word_of_the_conclave_page4"]="69,123,154,221",
-["item_word_of_the_conclave_page40"]="115,169,217",
-["item_word_of_the_conclave_page41"]="39,80,150,222,251",
-["item_word_of_the_conclave_page42"]="73,147,200,290,370",
-["item_word_of_the_conclave_page43"]="136,205,238",
-["item_word_of_the_conclave_page44"]="45,70,112,139,189,204,234",
-["item_word_of_the_conclave_page45"]="176,200,223,278,344,395,435",
-["item_word_of_the_conclave_page46"]="178,247",
-["item_word_of_the_conclave_page47"]="50,111,125,145,180,246",
-["item_word_of_the_conclave_page48"]="93,145,216,277,363",
-["item_word_of_the_conclave_page49"]="108,134,144,175,196,211,241,271,283,355,385,432,454",
-["item_word_of_the_conclave_page5"]="56,109,133,169,216,249,295",
-["item_word_of_the_conclave_page50"]="92,144,203,256,315,337,384,425",
-["item_word_of_the_conclave_page51"]="80,156",
-["item_word_of_the_conclave_page52"]="104,144,212,271,317,367,405,439",
-["item_word_of_the_conclave_page53"]="30,86,146",
-["item_word_of_the_conclave_page6"]="114,164,196,233,263,321,373,442",
-["item_word_of_the_conclave_page7"]="95,116,153,173,226",
-["item_word_of_the_conclave_page8"]="51,113,143,169,193",
-["item_word_of_the_conclave_page9"]="79,124,179,249,300,331",
-["item_words_of_shadow_volume_iv_page1"]="46,119",
-["item_words_of_the_high_chief_page1"]="22,40,56,64,75,91",
-["item_words_of_the_high_chief_page2"]="16,30,42,50",
-["item_words_of_the_high_chief_page3"]="10,21,34,51,69,89,106",
-["item_words_of_the_high_chief_page4"]="4,11",
-["item_words_of_wind_and_earth_page10"]="152,204,238,290",
-["item_words_of_wind_and_earth_page11"]="47,82,171,229",
-["item_words_of_wind_and_earth_page12"]="107,138,194,215,249,272,324,394,438",
-["item_words_of_wind_and_earth_page13"]="102,220,290",
-["item_words_of_wind_and_earth_page14"]="73,120,150",
-["item_words_of_wind_and_earth_page15"]="80,133,194,276,322",
-["item_words_of_wind_and_earth_page16"]="56,78,95,116,175,236,293,397,483",
-["item_words_of_wind_and_earth_page17"]="83,167,214,284,336",
-["item_words_of_wind_and_earth_page18"]="33,58,118",
-["item_words_of_wind_and_earth_page19"]="129,190,210",
-["item_words_of_wind_and_earth_page2"]="87,142,219,274,319",
-["item_words_of_wind_and_earth_page20"]="98,194,274,352,409,466",
-["item_words_of_wind_and_earth_page21"]="79,133,186,214,299",
-["item_words_of_wind_and_earth_page22"]="126",
-["item_words_of_wind_and_earth_page23"]="84,157,219,246,343,392,432,488",
-["item_words_of_wind_and_earth_page24"]="122,201",
-["item_words_of_wind_and_earth_page25"]="143,247",
-["item_words_of_wind_and_earth_page26"]="34,63,232,299",
-["item_words_of_wind_and_earth_page27"]="66,135,177,230,290,394",
-["item_words_of_wind_and_earth_page28"]="69,107,142,164,179,208,284,342",
-["item_words_of_wind_and_earth_page29"]="93,132,207,231,285",
-["item_words_of_wind_and_earth_page3"]="74,100,187,274",
-["item_words_of_wind_and_earth_page30"]="83,151,205",
-["item_words_of_wind_and_earth_page31"]="129,177,248,287,363,409",
-["item_words_of_wind_and_earth_page32"]="90,153,205",
-["item_words_of_wind_and_earth_page33"]="110,139,154,186,240,309,369,418,458",
-["item_words_of_wind_and_earth_page34"]="97,195,273,335,402",
-["item_words_of_wind_and_earth_page35"]="99,162,221,278,314,353",
-["item_words_of_wind_and_earth_page36"]="70,187,261,327,376,424,457",
-["item_words_of_wind_and_earth_page37"]="124,180,231,297",
-["item_words_of_wind_and_earth_page38"]="65,146,191,264",
-["item_words_of_wind_and_earth_page39"]="131,187,233,303,383",
-["item_words_of_wind_and_earth_page4"]="86,152,197,234,329,363,444",
-["item_words_of_wind_and_earth_page40"]="147,187,269,314,359,410,478,534,552",
-["item_words_of_wind_and_earth_page41"]="61,122,197,238,331",
-["item_words_of_wind_and_earth_page42"]="84,157,184,232",
-["item_words_of_wind_and_earth_page43"]="136,190,199,258,269,337,359",
-["item_words_of_wind_and_earth_page44"]="61,89,127,154,168,197,222",
-["item_words_of_wind_and_earth_page45"]="99,162,207,290,341,407",
-["item_words_of_wind_and_earth_page46"]="92,172,249,336",
-["item_words_of_wind_and_earth_page47"]="28,43,109",
-["item_words_of_wind_and_earth_page48"]="63,101,165",
-["item_words_of_wind_and_earth_page5"]="147,208,233,261,303,337,403,454",
-["item_words_of_wind_and_earth_page6"]="140,188,228,276",
-["item_words_of_wind_and_earth_page7"]="76,148,214,279",
-["item_words_of_wind_and_earth_page8"]="107,141,208,260",
-["item_words_of_wind_and_earth_page9"]="63,128,159,252",
-["item_worn_pamphlet_page1"]="58,81,113,164",
-["item_worn_sinstone_page1"]="66,106,186,247",
-["item_worn_tablet_page1"]="28",
-["item_wornedged_page_page1"]="67,135,160,242,290,361",
-["item_wornedged_page_page2"]="77,119,185,214",
-["item_wrath_of_soulflayer_page1"]="60,99,165",
-["item_wrath_of_soulflayer_page2"]="67,182",
-["item_wrath_of_soulflayer_page3"]="43,100,160",
-["item_wrath_of_soulflayer_page4"]="74,132",
-["item_wrath_of_soulflayer_page5"]="89",
-["item_wrath_of_soulflayer_page6"]="72,162",
-["item_wrath_page1"]="13,63,123,150,212,266",
-["item_writ_of_repossession_page1"]="75,196,246",
-["item_wrynns_decree_page1"]="12,30",
-["item_xin_wo_yin_the_broken_hearted_page1"]="92",
-["item_yaungol_tactics_page1"]="203,389",
-["item_yellow_punch_card_page1"]="16,23",
-["item_yellowed_treasure_map_page1"]="40,71,91,119",
-["item_yrgrims_challenge_page1"]="30,92,124,184,225,258,308",
-["item_yrgrims_challenge_page2"]="94,137,186",
-["item_yrgrims_journey_page1"]="76,150,190",
-["item_yrgrims_rest_page1"]="30,88",
-["item_yurivs_tombstone_page1"]="73,91,149",
-["item_zamahs_note_page1"]="55,100,115,171",
-["item_zamahs_note_page2"]="69,118,148,179,230",
-["item_zandalari_logbook_page1"]="22,40,85,128,164,191,215,273,292",
-["item_zandalari_logbook_page2"]="28,47,67,113,170,204,224,259,293",
-["king_varian_wrynn_in_tribute_to_king_varian_wrynn_page1"]="110,161",
-["kurdran_wildhammer_kurdran_wildhammer_renowned_dragon_fighter_gryphon_page1"]="32,57,132,147,176,210,237,264",
-["kurdran_wildhammer_kurdran_wildhammerbbrenowned_dragon_fighter_gryphon_master_page1"]="27,51,128,176,210,235",
-["letter_of_introduction_to_wyrmrest_temple_my_queen_it_has_been_discovered_page1"]="75,217,275,340,412,487,565",
-["memorial_plaque_here_lie_the_truecallers_bbbrave_aelynn_page1"]="21,64,119",
-["memorial_plaque_here_lie_the_windstrikersbbmarksmen_without_peer_page1"]="147",
-["memorial_plaque_here_lies_dorendil_wildcallerbbnature_and_society_page1"]="88,124",
-["memorial_plaque_here_lies_latara_feathersongbba_huntress_of_page1"]="68,106",
-["memorial_plaque_here_lies_lilyiana_meadowbladebbher_blade_was_page1"]="88",
-["message_in_a_bottle_page1"]="12,46,68,93",
-["message_in_a_bottle_page2"]="15,21,44,61,90,106,138",
-["message_in_a_bottle_page3"]="25,59,104,136,162,196,216,235",
-["message_in_a_bottle_page4"]="26,39,57",
-["mists_of_dawn_before_the_age_of_memory_the_page1"]="54,114",
-["mists_of_dawn_before_the_age_of_memory_the_page2"]="47,99,161,226,266",
-["mists_of_dawn_before_the_age_of_memory_the_page3"]="81,140,190",
-["monument_to_grom_hellscream_here_lies_grommash_hellscream_chieftain_of_page1"]="86,125,197,224,249",
-["npc1103_gossip2"]="56,87",
-["npc1103_gossip4"]="50",
-["npc1154_gossip1"]="53,77,98",
-["npc1154_gossip3"]="35,61,112,152,173",
-["npc1154_gossip4"]="32,108",
-["npc1156_gossip1"]="31,66,75",
-["npc1212_gossip1"]="37",
-["npc1215_gossip1"]="19,70",
-["npc1218_gossip1"]="31",
-["npc1226_gossip2"]="30",
-["npc1228_gossip1"]="14",
-["npc1228_gossip3"]="15",
-["npc1229_gossip2"]="19,52,82",
-["npc1231_gossip2"]="25",
-["npc1234_gossip2"]="25",
-["npc1241_gossip1"]="21",
-["npc1241_gossip2"]="18",
-["npc1246_gossip1"]="42,96,126,154",
-["npc1246_gossip2"]="31,68",
-["npc1247_gossip1"]="34",
-["npc1247_gossip2"]="26,69,133,173",
-["npc1247_gossip3"]="44",
-["npc1247_gossip4"]="60,115,167",
-["npc1247_gossip5"]="59,94",
-["npc1247_gossip6"]="55,125,161",
-["npc1257_gossip1"]="42",
-["npc1261_gossip1"]="72,127",
-["npc1261_gossip2"]="21,104",
-["npc1275_gossip4"]="40",
-["npc1285_gossip3"]="41",
-["npc1286_gossip5"]="44",
-["npc1287_gossip1"]="40",
-["npc1289_gossip1"]="41",
-["npc1292_gossip1"]="65",
-["npc1295_gossip3"]="38",
-["npc1297_gossip3"]="37",
-["npc1298_gossip2"]="43",
-["npc1299_gossip3"]="36",
-["npc1300_gossip2"]="52,106",
-["npc1301_gossip2"]="44",
-["npc1302_gossip1"]="54",
-["npc1303_gossip1"]="51",
-["npc1304_gossip2"]="83",
-["npc1307_gossip2"]="66",
-["npc1308_gossip3"]="66",
-["npc1310_gossip3"]="69",
-["npc1311_gossip1"]="63,83",
-["npc1312_gossip3"]="69",
-["npc1314_gossip4"]="66",
-["npc1315_gossip2"]="62",
-["npc1317_gossip2"]="58,95",
-["npc1317_gossip3"]="15,55",
-["npc1318_gossip3"]="62",
-["npc1319_gossip1"]="44",
-["npc1320_gossip1"]="40",
-["npc1321_gossip1"]="29",
-["npc1323_gossip1"]="33",
-["npc1324_gossip1"]="32",
-["npc1325_gossip1"]="78",
-["npc1326_gossip1"]="62",
-["npc1327_gossip1"]="25",
-["npc1333_gossip1"]="33",
-["npc1339_gossip1"]="33",
-["npc1340_gossip1"]="23",
-["npc1346_gossip1"]="37,58",
-["npc1346_gossip2"]="56,87",
-["npc1347_gossip11"]="59",
-["npc1348_gossip1"]="30",
-["npc1349_gossip1"]="33",
-["npc1350_gossip1"]="42",
-["npc1351_gossip1"]="29",
-["npc1355_gossip2"]="37",
-["npc1355_gossip3"]="53",
-["npc1382_gossip2"]="51",
-["npc1382_gossip3"]="43",
-["npc1383_gossip1"]="25",
-["npc1383_gossip2"]="58",
-["npc1383_gossip3"]="84",
-["npc1383_gossip4"]="36,51,85,140",
-["npc1385_gossip1"]="59,83",
-["npc1385_gossip2"]="33,90",
-["npc1386_gossip1"]="34,67,113",
-["npc1386_gossip2"]="49,95,111",
-["npc1411_gossip1"]="27",
-["npc1411_gossip2"]="33",
-["npc197_gossip1"]="14,28",
-["npc197_gossip2"]="n33,40,57,84,93,129,172",
-["npc198_gossip1"]="16",
-["npc223_gossip1"]="60",
-["npc233_gossip1"]="27",
-["npc233_gossip2"]="39,108,226,292",
-["npc233_gossip2_pf"]="30,96,215,274",
-["npc234_gossip1"]="54",
-["npc235_gossip1"]="13",
-["npc240_gossip1"]="60",
-["npc253_gossip1"]="8,28,51",
-["npc277_gossip4"]="36",
-["npc278_gossip1"]="19,44",
-["npc295_gossip2"]="15,40,84,114",
-["npc295_gossip3"]="37",
-["npc295_gossip4"]="41,84,126",
-["npc295_gossip5"]="51,81",
-["npc295_gossip6"]="42,96,119",
-["npc295_gossip7"]="24",
-["npc328_gossip1"]="12",
-["npc331_gossip1"]="18",
-["npc347_gossip2"]="34",
-["npc352_gossip2"]="37",
-["npc375_gossip1"]="22",
-["npc376_gossip1"]="27",
-["npc377_gossip1"]="30",
-["npc379_gossip1"]="10",
-["npc384_gossip1"]="62,95,124",
-["npc384_gossip2"]="86,139",
-["npc392_gossip1"]="18,63,89,111",
-["npc459_gossip1"]="30,66",
-["npc459_gossip2"]="61",
-["npc460_gossip1"]="33",
-["npc460_gossip2"]="64",
-["npc461_gossip2"]="55",
-["npc483_gossip3"]="35",
-["npc523_gossip1"]="15",
-["npc68_gossip10"]="32",
-["npc68_gossip11"]="40,75",
-["npc68_gossip11_f"]="34,69",
-["npc68_gossip12"]="19,47",
-["npc68_gossip12_f"]="20,52",
-["npc68_gossip13"]="49",
-["npc68_gossip13_f"]="46",
-["npc68_gossip14"]="19,35,61",
-["npc68_gossip14_f"]="26,46,81",
-["npc68_gossip15"]="71,128,148",
-["npc68_gossip15_f"]="76,142,166",
-["npc68_gossip16"]="29,64",
-["npc68_gossip16_f"]="41,77",
-["npc68_gossip17"]="15,28,55",
-["npc68_gossip17_f"]="19,36,63",
-["npc68_gossip18"]="46",
-["npc68_gossip18_f"]="57",
-["npc68_gossip20"]="35,60",
-["npc68_gossip20_f"]="40,71",
-["npc68_gossip21"]="26,68,120",
-["npc68_gossip21_f"]="24,77,141",
-["npc68_gossip22"]="21,39,71",
-["npc68_gossip22_f"]="33,54,95",
-["npc68_gossip23"]="51,105,130,166",
-["npc68_gossip23_f"]="55,105,130,169",
-["npc68_gossip25"]="38",
-["npc68_gossip25_f"]="41",
-["npc68_gossip26"]="13,83",
-["npc68_gossip26_f"]="17,90",
-["npc68_gossip27"]="37",
-["npc68_gossip27_f"]="32",
-["npc68_gossip28"]="28",
-["npc68_gossip28_f"]="29",
-["npc68_gossip29"]="53",
-["npc68_gossip29_f"]="66",
-["npc68_gossip3"]="50",
-["npc68_gossip30"]="10",
-["npc68_gossip30_f"]="14",
-["npc68_gossip31"]="23,80",
-["npc68_gossip31_f"]="24,73",
-["npc68_gossip32"]="44",
-["npc68_gossip32_f"]="43",
-["npc68_gossip33"]="35,76",
-["npc68_gossip33_f"]="36,82",
-["npc68_gossip34"]="38,89",
-["npc68_gossip34_f"]="47,112",
-["npc68_gossip35"]="23",
-["npc68_gossip35_f"]="27",
-["npc68_gossip36"]="42,81",
-["npc68_gossip36_f"]="48,96",
-["npc68_gossip37"]="61",
-["npc68_gossip37_f"]="60",
-["npc68_gossip38"]="66,110",
-["npc68_gossip38_f"]="50,98",
-["npc68_gossip39"]="52,98",
-["npc68_gossip39_f"]="54,101",
-["npc68_gossip3_f"]="56",
-["npc68_gossip4"]="12,45",
-["npc68_gossip40"]="17,52",
-["npc68_gossip40_f"]="23,56",
-["npc68_gossip41"]="47,78,117",
-["npc68_gossip41_f"]="80,131,194",
-["npc68_gossip42"]="36,86,101",
-["npc68_gossip42_f"]="41,99,115",
-["npc68_gossip43"]="13,68,93",
-["npc68_gossip43_f"]="16,68,101",
-["npc68_gossip44"]="28",
-["npc68_gossip44_f"]="31",
-["npc68_gossip45"]="52",
-["npc68_gossip45_f"]="52",
-["npc68_gossip46"]="26,81,115",
-["npc68_gossip46_f"]="30,91,123",
-["npc68_gossip47"]="60,91",
-["npc68_gossip47_f"]="68,100",
-["npc68_gossip4_f"]="16,50",
-["npc68_gossip5"]="29,68",
-["npc68_gossip51"]="44",
-["npc68_gossip51_f"]="44",
-["npc68_gossip52"]="29,86",
-["npc68_gossip52_f"]="30,100",
-["npc68_gossip53"]="41,96,179",
-["npc68_gossip53_f"]="47,95,202",
-["npc68_gossip57"]="34",
-["npc68_gossip57_f"]="37",
-["npc68_gossip58"]="33",
-["npc68_gossip58_f"]="41",
-["npc68_gossip59"]="38",
-["npc68_gossip59_f"]="37",
-["npc68_gossip5_f"]="30,69",
-["npc68_gossip6"]="43",
-["npc68_gossip60"]="41",
-["npc68_gossip60_f"]="47",
-["npc68_gossip61"]="58",
-["npc68_gossip61_f"]="56",
-["npc68_gossip62"]="37,54",
-["npc68_gossip62_f"]="40,58",
-["npc68_gossip63"]="65",
-["npc68_gossip63_f"]="65",
-["npc68_gossip64"]="46",
-["npc68_gossip64_f"]="48",
-["npc68_gossip65"]="20,52",
-["npc68_gossip65_f"]="26,66",
-["npc68_gossip66"]="8,36,44,100",
-["npc68_gossip66_f"]="8,42,55,112",
-["npc68_gossip67"]="52",
-["npc68_gossip67_f"]="56",
-["npc68_gossip68"]="48,61",
-["npc68_gossip68_f"]="51,66",
-["npc68_gossip69"]="29,58",
-["npc68_gossip69_f"]="34,72",
-["npc68_gossip6_f"]="41",
-["npc68_gossip7"]="22",
-["npc68_gossip70"]="64,97,128",
-["npc68_gossip70_f"]="70,106,145",
-["npc68_gossip71"]="36",
-["npc68_gossip71_f"]="40",
-["npc68_gossip72"]="55",
-["npc68_gossip72_f"]="58",
-["npc68_gossip73"]="45",
-["npc68_gossip73_f"]="53",
-["npc68_gossip74"]="35,58,109",
-["npc68_gossip74_f"]="37,62,114",
-["npc68_gossip76"]="20,42",
-["npc68_gossip76_f"]="25,49",
-["npc68_gossip77"]="28,72",
-["npc68_gossip77_f"]="34,83",
-["npc68_gossip79"]="17,69,92",
-["npc68_gossip7_f"]="27",
-["npc68_gossip8"]="29,65",
-["npc68_gossip80"]="40,66,98,120",
-["npc68_gossip80_f"]="64,86,129",
-["npc68_gossip8_f"]="30,66",
-["npc715_gossip1"]="42",
-["npc727_gossip10"]="21,41,48,102",
-["npc727_gossip10_f"]="16,32,39,78",
-["npc727_gossip11"]="34,121",
-["npc727_gossip11_f"]="30,79",
-["npc727_gossip12"]="68",
-["npc727_gossip12_f"]="51",
-["npc727_gossip13"]="63",
-["npc727_gossip13_f"]="51",
-["npc727_gossip14"]="54",
-["npc727_gossip14_f"]="41",
-["npc727_gossip15"]="73",
-["npc727_gossip15_f"]="60",
-["npc727_gossip16"]="51",
-["npc727_gossip16_f"]="42",
-["npc727_gossip17"]="60,110",
-["npc727_gossip17_f"]="54,92",
-["npc727_gossip18"]="65,90",
-["npc727_gossip18_f"]="47,66",
-["npc727_gossip19"]="41,84",
-["npc727_gossip19_f"]="28,64",
-["npc727_gossip2"]="66",
-["npc727_gossip20"]="40",
-["npc727_gossip20_f"]="32",
-["npc727_gossip21"]="45",
-["npc727_gossip21_f"]="34",
-["npc727_gossip22"]="13,53",
-["npc727_gossip22_f"]="12,37",
-["npc727_gossip23"]="51",
-["npc727_gossip23_f"]="40",
-["npc727_gossip24"]="47,88",
-["npc727_gossip24_f"]="35,68",
-["npc727_gossip27"]="54",
-["npc727_gossip27_f"]="39",
-["npc727_gossip28"]="39",
-["npc727_gossip28_f"]="31",
-["npc727_gossip29"]="49",
-["npc727_gossip29_f"]="38",
-["npc727_gossip2_f"]="49",
-["npc727_gossip30"]="78",
-["npc727_gossip30_f"]="58",
-["npc727_gossip33"]="73",
-["npc727_gossip33_f"]="52",
-["npc727_gossip34"]="71",
-["npc727_gossip34_f"]="51",
-["npc727_gossip35"]="20,46",
-["npc727_gossip35_f"]="19,40",
-["npc727_gossip36"]="21",
-["npc727_gossip36_f"]="19",
-["npc727_gossip37"]="47",
-["npc727_gossip37_f"]="34",
-["npc727_gossip38"]="14,36,84,122",
-["npc727_gossip38_f"]="10,25,61,86",
-["npc727_gossip39"]="10,28,76",
-["npc727_gossip39_f"]="6,19,62",
-["npc727_gossip4"]="28,65",
-["npc727_gossip40"]="38",
-["npc727_gossip40_f"]="31",
-["npc727_gossip41"]="13,46,100",
-["npc727_gossip41_f"]="9,30,62",
-["npc727_gossip42"]="62",
-["npc727_gossip42_f"]="44",
-["npc727_gossip43"]="47",
-["npc727_gossip43_f"]="35",
-["npc727_gossip44"]="39",
-["npc727_gossip44_f"]="27",
-["npc727_gossip45"]="57",
-["npc727_gossip45_f"]="45",
-["npc727_gossip46"]="79",
-["npc727_gossip46_f"]="62",
-["npc727_gossip47"]="80",
-["npc727_gossip47_f"]="68",
-["npc727_gossip48"]="68",
-["npc727_gossip48_f"]="52",
-["npc727_gossip49"]="56",
-["npc727_gossip49_f"]="46",
-["npc727_gossip4_f"]="18,46",
-["npc727_gossip5"]="54",
-["npc727_gossip5_f"]="46",
-["npc727_gossip6"]="64,112",
-["npc727_gossip6_f"]="40,78",
-["npc727_gossip7"]="33,70",
-["npc727_gossip7_f"]="28,53",
-["npc727_gossip8"]="20,74",
-["npc727_gossip8_f"]="14,59",
-["npc727_gossip9"]="57",
-["npc727_gossip9_f"]="47",
-["npc773_gossip1"]="15",
-["npc812_gossip1"]="22",
-["npc837_gossip2"]="37",
-["npc895_gossip2"]="30",
-["npc906_gossip1"]="26",
-["npc906_gossip2"]="58",
-["npc911_gossip2"]="42",
-["npc911_gossip3"]="44",
-["npc912_gossip2"]="14,53,82",
-["npc913_gossip3"]="48",
-["npc914_gossip2"]="40",
-["npc915_gossip1"]="30",
-["npc915_gossip2"]="30",
-["npc916_gossip1"]="30",
-["npc917_gossip2"]="47",
-["npc918_gossip1"]="36",
-["npc918_gossip2"]="27",
-["npc918_gossip3"]="30",
-["npc918_gossip6"]="41",
-["npc944_gossip1"]="13",
-["npc944_gossip2"]="32,47",
-["npc963_gossip1"]="100",
-["npc985_gossip1"]="19",
-["npc986_gossip1"]="34",
-["old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page1"]="57,129,172",
-["old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page2"]="67",
-["old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page3"]="101",
-["old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page4"]="49,99,157",
-["old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page5"]="58,139",
-["old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page6"]="43",
-["old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page7"]="126",
-["old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page8"]="78",
-["ominous_letter_vazruden_since_the_dark_portal_has_page1"]="79,146,166,196,232,279,305",
-["ominous_letter_vazrudenbbsince_the_dark_portal_has_reopened_page1"]="80,160,209,249",
-["placard_beware_the_soulflayers_touch_may_yet_page1"]="42,73",
-["placard_bring_your_offering_display_your_strength_page1"]="18,33,50",
-["placard_here_lie_king_rahuai_and_his_page1"]="54,70",
-["placard_here_lie_king_timalji_and_queen_page1"]="35",
-["placard_here_lies_akaali_the_conqueror_the_page1"]="51,74,118",
-["placard_here_lies_dazar_the_first_king_page1"]="32,67,93",
-["placard_here_lies_king_aakul_by_blood_page1"]="22,41",
-["placard_here_lies_kula_the_butcher_cruel_page1"]="70",
-["placard_here_lies_queen_patlaa_friend_of_page1"]="25,42,62",
-["placard_here_lies_zanazal_the_wise_born_page1"]="84",
-["placard_the_approach_of_the_worthy_you_page1"]="28,44",
-["pteradon_skeleton_this_intact_pteradon_skeleton_was_recovered_page1"]="48,102",
-["ranger_captain_alleria_windrunner_ranger_captain_alleria_windrunner_renowned_troll_page1"]="51,124,140,180,204,234",
-["ranger_captain_alleria_windrunner_ranger_captain_alleria_windrunnerbbrenowned_troll_hunter_page1"]="52,120,170,192",
-["report_from_the_frontlines_dragonblight_dragonblight_prince_valanar_is_looking_for_page1"]="123,168,202",
-["report_from_the_frontlines_western_northrend_western_northrend_reports_from_the_aerial_page1"]="114,237",
-["rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page1"]="57,115",
-["rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page2"]="77",
-["rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page3"]="58,125",
-["rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page4"]="76",
-["rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page5"]="64",
-["rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page6"]="107,176",
-["rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page7"]="60,108,150",
-["rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page8"]="34,67",
-["saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page1"]="77,155",
-["saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page2"]="73,120,211",
-["saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page3"]="68,146",
-["saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page4"]="115",
-["saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page5"]="87",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page1"]="116,218",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page10"]="76,157",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page11"]="55,160,196",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page12"]="62,165,202",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page13"]="101,136",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page14"]="95,126",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page2"]="112,174",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page3"]="100,165",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page4"]="90",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page5"]="102",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page6"]="100,159",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page7"]="100,160",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page8"]="96",
-["sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page9"]="65,146,251",
-["sealed_research_report_greetings_n_i_thought_you_might_page1"]="107,243",
-["sealed_research_report_hello_n_as_it_turns_out_page1"]="75,319",
-["sealed_research_report_ive_finally_unearthed_some_information_on_page1"]="40,164,190,252",
-["sealed_research_report_n_i_hope_this_letter_finds_page1"]="28,157,262",
-["sealed_research_report_salutations_ive_at_last_found_the_page1"]="9,54,175,247",
-["sealed_research_report_the_keeper_passed_on_the_letter_page1"]="135,194",
-["seismic_contusion_energy_still_crackles_from_where_fearbreaker_page1"]="37",
-["seismic_contusion_fearbreaker_impacted_the_ground_with_some_page1"]="35",
-["singed_page_but_she_knew_that_already_she_page1"]="23,84,178",
-["singed_page_i_did_this_i_dont_remember_page1"]="15,71,96,120,138,179,192,198",
-["singed_page_we_are_all_driven_by_something_page1"]="16,25,33,43,53,77,135,207,258,313,344,397,440,486",
-["singed_page_we_are_all_driven_by_something_page2"]="80,138,187,226,260,310",
-["tablet_for_my_mother_she_answered_the_page1"]="13,57",
-["tablet_the_mausoleum_of_ashes_ahead_lies_page1"]="62",
-["the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page1"]="83,125",
-["the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page2"]="77",
-["the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page3"]="82,148,183",
-["the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page4"]="82,120",
-["the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page5"]="60,123",
-["the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page6"]="62,104",
-["the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page7"]="51,118",
-["the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page9"]="74,166",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page1"]="84",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page10"]="82,172",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page11"]="90",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page12"]="74",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page13"]="60",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page14"]="62,145,236",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page15"]="122",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page16"]="80",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page17"]="80,131,194",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page2"]="85",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page3"]="73",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page4"]="81",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page5"]="75,147,209",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page6"]="76,152",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page7"]="62,148,220",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page8"]="71",
-["the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page9"]="97",
-["the_death_knights_of_acherus_the_death_knights_of_acherus_name_page3"]="44,55",
-["the_death_knights_of_acherus_the_death_knights_of_acherus_name_page4"]="43,59",
-["the_death_knights_of_acherus_the_death_knights_of_acherus_name_page5"]="77",
-["the_death_knights_of_acherus_the_death_knights_of_acherus_name_page6"]="48",
-["the_death_knights_of_acherus_the_death_knights_of_acherus_name_page9"]="71",
-["the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page1"]="58,80",
-["the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page3"]="49",
-["the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page4"]="101",
-["the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page5"]="84,104,159",
-["the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page6"]="52,74,103,145",
-["the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page7"]="43,83,122",
-["the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page9"]="119,154",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page1"]="67,137",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page10"]="86,155",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page11"]="60,100,156",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page2"]="50,103,136,209",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page3"]="60,149",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page4"]="55,107,154",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page5"]="86,162",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page6"]="58,146,218",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page7"]="90,151",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page8"]="70,141",
-["the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page9"]="60,150",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page1"]="80",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page10"]="79,180",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page11"]="88,174",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page12"]="82,164",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page13"]="100,191",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page14"]="82,126,198",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page15"]="84",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page16"]="96,144",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page2"]="121",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page3"]="110",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page5"]="68,173",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page6"]="53,144",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page7"]="89",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page8"]="116",
-["the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page9"]="79",
-["the_invasion_of_draenor_as_the_fires_of_the_second_page1"]="68,132",
-["the_invasion_of_draenor_as_the_fires_of_the_second_page10"]="111",
-["the_invasion_of_draenor_as_the_fires_of_the_second_page3"]="71,143",
-["the_invasion_of_draenor_as_the_fires_of_the_second_page4"]="58",
-["the_invasion_of_draenor_as_the_fires_of_the_second_page5"]="120",
-["the_invasion_of_draenor_as_the_fires_of_the_second_page6"]="91,188",
-["the_invasion_of_draenor_as_the_fires_of_the_second_page8"]="68,120,197",
-["the_invasion_of_draenor_as_the_fires_of_the_second_page9"]="78,150,235",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page1"]="114,222",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page10"]="105,190",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page11"]="54,111,162",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page12"]="124",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page2"]="66",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page3"]="74,148,216",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page4"]="113,203",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page5"]="46,122",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page6"]="118,201",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page7"]="75,131",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page8"]="106",
-["the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page9"]="45,98,181",
-["the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page2"]="28,73,86,150,178",
-["the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page3"]="15,42,82,103,139,156,184",
-["the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page4"]="22,103,137,157,187,215,254,301",
-["the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page5"]="28,48,84,132,150,215,253,272,308,349,397",
-["the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page6"]="22,85,132,164,218",
-["the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page7"]="55,81,119,148,168",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page10"]="56,102,124,178,225",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page11"]="32,61,74,120,150,196",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page12"]="37,139,199,222,261,294",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page13"]="55,104,142,174,251,300",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page14"]="17,48,99,134,154,176,225,270,293",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page15"]="27,71,92,119,187,256,280",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page16"]="43,89",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page17"]="15,90,133,163,189,217,251,311",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page18"]="43,64,114,145,234,259,280,297",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page19"]="42,82,120",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page2"]="23,72,81,151,187",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page20"]="33,143,175",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page21"]="65,135,185,209,233",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page22"]="18,64,81,98,119,138,196,218",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page23"]="24,58,88,112,137,169",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page24"]="63,125,156,218",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page25"]="29,85,128,179,213,258",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page3"]="16,46,86,108,145,161,190",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page4"]="19,92,128,150,187,218,268,319",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page5"]="27,50,87,144,161,190,265,304",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page6"]="65,136,154,260",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page7"]="62,102,148",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page8"]="34,67,85,104,121,226,255,301,334",
-["the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page9"]="40,109,141,181,247",
-["the_skull_of_tyrannistrasz_the_remains_of_the_gargantuan_red_page1"]="56",
-["the_twin_empires_about_16000_years_ago_long_before_page1"]="101",
-["the_twin_empires_about_16000_years_ago_long_before_page2"]="53",
-["the_twin_empires_about_16000_years_ago_long_before_page3"]="58,112,157,201",
-["the_twin_empires_about_16000_years_ago_long_before_page4"]="63",
-["the_twin_empires_about_16000_years_ago_long_before_page5"]="78",
-["the_twin_empires_about_16000_years_ago_long_before_page6"]="57,116",
-["the_twin_empires_about_16000_years_ago_long_before_page7"]="69",
-["uther_the_lightbringer_archbishop_alonsus_faol_benevolent_patron_of_page1"]="46,118,210",
-["uther_the_lightbringer_here_lies_uther_the_lightbringer_first_page1"]="87,145,202,264",
-["uther_the_lightbringer_here_lies_uther_the_lightbringerbfirst_paladin_page1"]="93,154,213,282",
-["wrath_of_soulflayer_the_long_centuries_following_the_great_page1"]="54,89,146",
-["wrath_of_soulflayer_the_long_centuries_following_the_great_page2"]="69,164",
-["wrath_of_soulflayer_the_long_centuries_following_the_great_page3"]="42,96,150",
-["wrath_of_soulflayer_the_long_centuries_following_the_great_page4"]="70,123",
-["wrath_of_soulflayer_the_long_centuries_following_the_great_page5"]="84",
-["wrath_of_soulflayer_the_long_centuries_following_the_great_page6"]="68,142",
-}
+local D = "\
+a_steamy_romance_novel_devouring_love_ouch_stop_cried_jadzod_the_air_page1:13,35,101,125 (,B<',C&&*-%;$$&/;-*&*&,D'#&&%+,B-&<&.&*'%;>($/%%%\
+a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page1:97,192 $%.%/;'+$$+)$%>-&';&$(%$*%$,J'%.%'@%.%&%?&$+%)+%/''+%,M('%\
+a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page2:0 &.-$&+/-)-=*.-.\
+a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page3:0 %:.$'-*>E@G\
+a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page4:0 &.-$':+<--./\
+a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page5:0 %--$$)--'@+/+*\
+a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page6:0 $-+$%*)*D;)+)\
+a_treatise_on_military_ranks_html_body_h1_aligncentera_treatise_on_page7:0 $>*$%;*.<//*\
+admiral_barean_westwind_admiral_barean_westwind_grand_admiral_of_page1:0 %--<+-$$-(.%E)%%*)%\
+admiral_barean_westwind_admiral_barean_westwindbgrand_admiral_of_the_page1:0 $)<-**$%+).%C)%%*(%\
+aftermath_of_the_second_war_the_devastating_second_war_against_the_page1:74,208 #$=)))&+.)$-$<%#(%)%,G$@*&&$)<+?'(+'('$;)%)C&&*($;*/%,I&=)(:%-&)**%:(&/%+\
+aftermath_of_the_second_war_the_devastating_second_war_against_the_page2:135,226 !%-)'')*:($B&)*/('(*&$+(%--%)+%()'(/,E%+-'&<)%(:-%%B%''&=*%,G..-&*..$.<$)+$&\
+aftermath_of_the_second_war_the_devastating_second_war_against_the_page3:112,182 %&$=<:%%<-#+-%%=%+&..$%)$$*,R.$+-&$$:*&)));+%,G&.*/%.>%(+:&&&%*$-&(\
+aftermath_of_the_second_war_the_devastating_second_war_against_the_page4:88 #;-'+>'$+:+$*&;+%$),O&%*-$(/&@:=-%(%/+/$%/'.\
+aftermath_of_the_second_war_the_devastating_second_war_against_the_page5:84,176 !%$*)%$+-&?%%'%%*-.%)).$),?.%%-*$/('$-*%.%($-.>%$**,A*$#'$$-*%*)$%).+%&%&$=-*$$+\
+aftermath_of_the_second_war_the_devastating_second_war_against_the_page6:75 ';$**&$($&@')/(($*$$,G.%)<%.%A&&**&-)%)(%'$\
+ancient_highborne_tome_the_defiance_of_farondis_queen_azsharas_page1:74,110,213 #%.$;'/)&$)(='*;%%,G$$$(%'%*&'',H%$$$**?-&$)-%$+$H%%(%-%*'(%&(,G$.$%&$*;*$%+-)*)%%*\
+ancient_highborne_tome_the_fate_of_azsuna_azshara_wasted_page1:66,179,234 $%+%:C+'*%-.%%,J$#-.%-=%-%;$C%%('+#(%)+'&$.&&,Q''*')$-%'*%<$*%,B&+*&+.)%(H%)%$.-\
+ancient_highborne_tome_the_wrath_of_the_queen_farondis_page1:76,144,229,278 %%)$$(;)'<&//%*$;$,K(&&($+%;*%)$*%()%',Q$'$-'-$&&%(%%:*()/?%;%,H;%).$:+&+,H=$()%;;()$<-%*%*%-%<%-/\
+ancient_tidesage_scroll_house_stormsong_laid_claim_to_the_page1:46,73 %':(*$%())$$*+,.$'$)*%*%$,;%%\
+ancient_tidesage_scroll_stormsong_was_the_first_to_hear_page1:23,76,124 %.%%'$(,:%%+($$+'*;;'%&,@%)%('<-+*$$)(,:%&&%%\
+ancient_tidesage_scroll_the_depths_guidance_became_clear_they_page1:42,50,89 #$+.*='+$,C$',)%(&(%&*'*,M$+(&)*%.$-*\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page1:109 %%%()(%&+)%-+@%:/+%A'%:'&+,H$*$':*&'/&')%-<&\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page10:80 !%**:%$.%);))$*$$-%'$.),D%--+%)'<'+%)&+-&%/\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page11:74,143,242 $%$**)%-$*;('&*%.'*$$&,C%*&'(+%&;$-'('$**&&*,A*%<&)&A&*&#(%+%.%$*$?$$$.$&B,/*&(&**/&)%\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page2:67 #*&-($%?&%%+%*'(#(&,J%*($(&$$+'%-&%&&)%/*)%)\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page3:64,150 $%%(%)+%..?&.$+,G)(>%-)*%.%$+<)%'$-$(%%,J.&**'%*).>%$)$&('\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page4:121,180 $/%%&&'%)$(<$&$/*%';%-:-$.$*--$$)+$,E&>(>($-$%*:,L'+:/)'&$*@+*$%:$-$\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page5:57,181,236 &.(%.%)-+$.:,E=$'%>(&$;)$%:&'.+&$A&*$)%)$'+$-$/,F'*+%*%'*--*(&%,B$&''*;'<+=&..((%)**\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page6:86 !&)+.%$)(%-%&&%*&-@%&)%$*$,H$.)%)'$-..*%)**-%)-%-%&()$\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page7:54 #:<%&/(&%')%%,J)=+:+%=$*%-#($/$$)%\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page8:83,174 !%)'%)*&+.$&*$;&-#:*.',G&+)&($'.$&(-E&&&&//%*%,O.%&*/%'&&$$B&)(-%++:$-)%(\
+arathor_and_the_troll_wars_as_the_high_elves_fought_for_page9:76,163 #&/'%***)';);$$($%.,K$)+%'@%%;)%.(-$'$'$*)$*,K()+)%%)&'%)%*$'*'%\
+archavons_log_it_appears_archavon_has_been_keeping_page1:82,98 #-&&/'--;')+'-A#'%)$,A$%&'%,<\
+archavons_log_it_appears_archavon_has_been_keeping_page2:36,51,117,146,178,231,264,318,350,393,437 #(D%*#,K,J$'$+($$($*$&);-/)$,K(&)%$(-,A$%+&(-,M&-&$$&;%*$.&&,N#'($&&>),A/*K&/$''(&$,>'%/*%-.,/%'.&$+'%%$((,I$&%&*&&&'$$(%$),I\
+archavons_log_it_appears_archavon_has_been_keeping_page3:70,102,137,200,231,294,316,347,407,451,472 #AB@/#&())&)(%,C$'$&$'#%'%$(',?*('%&%'%(%&$,@/AR&(()',K$%'&$&*,M+L>%'((&()+',@&-(,E$&$&($%'($(,A+>G$*%$$''()$&(,=%'%%&$)'(%%$(((($,=%.%'&(%,)\
+archavons_log_it_appears_archavon_has_been_keeping_page4:100,194,248,275,328,341 $?Z$'(+(#'%-)%%'/%(&&+,M$%*&*?&$%(%C&$(#&$&-&&&&$&)%'+&,B:)_(&((,>#$&(%$*'%%,?$'%(%&*%$*)'&'(*)$,?%'&,<\
+archavons_log_it_appears_archavon_has_been_keeping_page5:48,85,186,270,304,336,351 #(b%)$,F$)%%%+$')&,K&#'*$&'%)%&%$<&$)&++%&<'&*$'*%+&$,I-*f$-')&+-%;&&,B&%%*+''&%',@$&%&%*.$(,B$(,E\
+archmage_antonidas_archmage_antonidas_grand_magus_of_the_page1:105,140 '*?--$%**%(($/-&)/$/%%:%($%-,@&;&&$'$)-,@&)$-*\
+archmage_khadgar_of_the_kirin_tor_archmage_khadgar_of_the_kirin_tor_page1:41,86,104,150,173,181 %.>#%(()+%,<*+#%+/%*&&%.$,;.,E''&'/)&$()%)%,D%&%+(,C)(,$-.(+$\
+archmage_khadgar_of_the_kirin_tor_archmage_khadgar_of_the_kirin_torbbformer_page1:38,90,104,148,169,177 &*;$$)**:%,)*-$%*=&*&&&-$,B+,?''%&/(&$((%)%,D%&$'(,D)',%./))$\
+arellas_fireleaf_arellas_fireleaf_high_wizard_of_the_page1:0 $+/'+$$+/+$B($-.%$:\
+arellas_fireleaf_arellas_fireleafbhigh_wizard_of_the_scarlet_page1:0 #.-)*$%+..%@)&+.%%;\
+bloodstained_fortune_dont_despair_your_special_ogre_is_page1:15 #',F%.)$&'\
+bloodstained_fortune_drunkenness_is_next_to_godliness_page1:0 #/$($\
+bloodstained_fortune_let_sleeping_gronn_lie_page1:0 !)-)\
+bloodstained_fortune_lucky_numbers_13_9_17_4_page1:0 #)=/*<=\
+bloodstained_fortune_put_up_your_sword_your_maul_page1:35 #&$&/&/$&,F%)%'$$&)$\
+bloodstained_fortune_seek_a_higher_path_in_life_page1:22 $'$)(%,A&*%$*\
+bloodstained_fortune_sorry_you_werent_a_winner_this_page1:26 #)$(#(',E)'\
+bloodstained_fortune_the_meaning_of_life_is_the_page1:20 $%($*,@$&$&*%&:\
+bloodstained_fortune_think_positive_a_large_gut_to_page1:15 #(,E#+((&%$($'+&\
+bloodstained_fortune_this_message_was_brought_to_you_page1:42 $')%($($&.<,B+$\
+bloodstained_fortune_two_heads_are_better_than_one_page1:21 #'($'(,=%&(%$\
+bloodstained_fortune_warning_the_giblet_was_not_safe_page1:0 !+$*&')%)\
+bloodstained_fortune_when_all_else_fails_its_time_page1:0 #&&'*&'%\
+bloodstained_fortune_wisdom_comes_in_many_shapes_but_page1:0 #*($(.%(*%$\
+bloodstained_fortune_you_are_special_no_matter_what_page1:0 %$%=$'&&-.:*.$&-&&\
+bloodstained_fortune_you_have_been_chosen_by_the_page1:35 #%%'+%%)(($$,A&&%\
+bloodstained_fortune_you_need_not_fear_with_a_page1:0 #$'()&#'&$\
+bloodstained_fortune_you_will_make_an_enemy_today_page1:0 %$&%%'<$+'\
+bloodstained_fortune_you_will_meet_someone_special_tomorrow_page1:0 #$&&)+<&@%(''&-&)%%\
+bloodstained_fortune_your_inclination_for_dancing_brings_a_page1:0 $&/&+'$+%+\
+crystallized_note_to_whom_it_may_concernbbif_you_page1:80,112,134 $%&$&C#%$)'.%%%$%$'C(#%(:%,@;*$*$$(,C*-,G$%%(%$%%)&&;%%$$)#'/%\
+crystallized_note_to_whom_it_may_concernbbif_you_page2:37,92,133 #&)%'$#*(%'&,F$%'B#%%%$-%)%&&+$&,A&$)&$%$%=#$&$&&).,&.)\
+crystallized_note_what_was_i_thinking_perhaps_a_page1:17,83,113,143,186,206,217 !%%$,G)#'+%&%%%)*$(&%)-)$)%#,H('.&$'&.(,).'&'$)$',?$'%'%;$-.%*,B$%+$%%,>,B&&(\
+crystallized_note_what_was_i_thinking_perhaps_a_page2:92 #&'(%/(('=%'%-@'#%'$&*(&.)'*,->\
+danath_trollbane_danath_trollbane_militia_commander_of_stromgardetactical_page1:104,123,153,204 $+-)+$J-%*D)*$$*/&*%&&.$,C-,H%'%).$%,G'%)%$-/$*$(''&)%$&%,*:-A)$\
+danath_trollbane_danath_trollbanebbmilitia_commander_of_stromgardetactical_advisor_page1:107,119,156,209 #*-.-$I-%*:)+$%-A%*&&'/$,A-,<%'&+*$&,S'%)%%.-$(%)&((*%$($,+:+?($\
+dark_keeper_nameplate_bethek_stormbrowbbbetheks_wanderings_take_him_deep_page1:43,63 $)/+/&%'(,G$*$$*(,:%%*(\
+dark_keeper_nameplate_ofgut_stonefist_those_fallen_before_dark_page1:67,114 $:C(+)(+.**$,L%-$%':**'%%,L%&(%&''&'%-$'%/%*)\
+dark_keeper_nameplate_pelver_deepstompbbdark_keeper_pelver_is_our_page1:48,90,130 !+?));&$)),A%%($)%)'@%%%(',-&%%(%%<%&-$$,C&<%@%$&*%%)&'.'$.)\
+dark_keeper_nameplate_uggel_hammerhand_uggel_is_a_skilled_page1:0 %'<*%$-%*C$&'+%$)+%)+(+$$'$\
+dark_keeper_nameplate_vorfalk_irongourdbbvorfalk_works_the_store_room_page1:80 #=/:)%)'$%(A%&;%%(*),>&%-(\
+dark_keeper_nameplate_zimrel_darktoothbbwhen_the_madness_of_the_page1:77,121 %*A&$-$$())($?&$-$%.&*,;%&C$&)&$*'%,C'%)+)%*$&\
+decoded_twilight_text_for_immediate_dissemination_to_all_twilight_page1:37,147,195 !%->''-),>(%)($+%C&:%&-;%%$)&'*%'''.)-),I&+)$/$&&.&%/,D.(\
+decoded_twilight_text_for_immediate_dissemination_to_all_twilights_page1:38,87,133,202,261 !&-<&'.*,?$*%%-.%/%#'=,C%+&+&.%#-$-$,E-.'&$?%%+-$(/)&&,I&;($%/:%->&%),@/-\
+decoded_twilight_text_for_immediate_dissemination_to_all_twilights_page2:81,152,237 %.>&$/&$-%.-'+A%-,F*&)(%)*(:'-%*;%.,H(';/+&(/B%%*-&+%-,K&/$$-.;)&(*'\
+decoded_twilight_text_for_immediate_dissemination_to_all_twilights_page3:80,132 $.+'/%.$$/$/&*%.-%&*,F:$-&&$&&&$;%'%'.,<*$$.++%.<&*>'=&$:$-'$.(&-\
+decoded_twilight_text_for_immediate_dissemination_to_all_twilights_page4:100,176 #%'-$*/&.)%*%-)E(*A).$),A'&?&&&**$$/*(%.=%$',I'/+'$'*$'-&$+'+$$\
+decoded_twilight_text_how_do_we_know_they_love_page1:19,55,71,101,139,164 %($%'&(,+&&(%&%)$&+&',>%%&(,=%$&))%)(,B%&)(($:'($&,@%%#*'%&,B'+$%%%\
+decoded_twilight_text_how_do_we_know_they_love_page2:13,53,88,134 $,D)$$/%&%(%/+,?(%&%+$$+-,D(&'%$&*&=%%((,B:')\
+decoded_twilight_text_state_of_the_cult_volume_127bbit_page1:44,77,155 %'$$*(B$%+#(,@%$&+%>%%%,A+$%-$%/.'*%($$A$&+&%%(%,D\
+decoded_twilight_text_state_of_the_cult_volume_127bbit_page2:43,108,128,143 $%)%$(&$$%*'.$#,E%)(&*B%&+'-$$)$$(+,B*%%',A*$&,?+%$*\
+decoded_twilight_text_state_of_the_cult_volume_233bbopportunity_page1:63,121,160,177,213,250,276 %($%/+A:*'*&*$,C$:.$+)%)=')*-,=&&&%)%&-(+,F%+),<%'*%-%%',M%)&%/+/,E**&-,C+\
+decoded_twilight_text_the_state_of_the_cult_volume_page1:85,123,145,261 #$)$$+)?%$&$*(&%)&&-&$(%%)'&%',D%&/%%+)'*%,?&.-$,?%)*%%*$A&)%--(%->&-%.=A%;,G;&*$<)$+%$-(-&%\
+diabolical_plans_diathorus_i_trust_that_this_letter_page1:48,69,117,157,194,227 $E$'%&'&.&%&&,A'+%,G%%'(#'+&)&+(%&',B%%&'&%#%/'$%(&,D=$'$%($$(&&,C$)&&(#)$&*,A)&$$:$'&'-&\
+diabolical_plans_diathorus_i_trust_that_this_letter_page2:39,92,148,184,202,245 $%*$%'(+$:$,C&*%)$&'%/%))%$)',F$&-$-%)%$+($('($%-,A$%(&(%%'&$+%$,A;/,+<('%%$$'&%&*$%,B''-$%()'\
+dorgar_stoenbrow_dorgar_stoenbrow_warrior_of_the_scarlet_page1:0 #.;.$$+.)$%'+*)$$*%\
+dorgar_stoenbrow_dorgar_stoenbrowbwarrior_of_the_scarlet_crusadeblord_page1:0 !:;.$$+<)$$'/))#$-$\
+dusty_journal_leafing_through_the_books_crumbling_pages_page1:62,132,169 )(&$)+*-(&&/%($$.,A%*$@*%-%*%?'%$+&)&,B&*'+&$&/$$,D&$%).&$%&'$+)%#<%'+%)&\
+dusty_journal_the_first_half_of_the_journal_page1:51,132,199 $%''$$-'$%(&&$)%(*,C.*$+&$-&($-%$.$@%&#&.%/,A$''$$(($%&();%$.)%)*$%(,?%'%(%\
+empires_fall_aside_from_their_shadowy_origins_it_page1:85,185 $)%'+?%%*%%)('%.)''.$%'%,N+%*+$'&&/&D%))(&#++&;.):,C/*.(*.&%>A&)'&(+(&&**&'<*$(-+$%\
+empires_fall_aside_from_their_shadowy_origins_it_page2:49,109,199 !%)(=:$)/%*,C$:*$*&):=+&%,J%()($'&'%(%=%%++$.$)--.%,O%;%-./)&#'(\
+empires_fall_aside_from_their_shadowy_origins_it_page3:54,105,143 #/$)'&*%&+*&$(%,K(+&$*&+$++*$%,G%+*($%'(,P&&$&-%-%%*/')J%%)&+'(($+$%\
+empires_fall_aside_from_their_shadowy_origins_it_page4:61,111 %$&&$&--%($$*$'+#%'$/,D%.;+$*:%,R%*$%.(;+%<*'#+)%-*\
+empires_fall_aside_from_their_shadowy_origins_it_page5:87,170,236 #*(*$'%+$;-)-$$('*$;%C,F%=-&=(=&(.$)'/$?,H))@.%$)/$%:)%&,N$..+&-=%''%-&$&*\
+etched_note_mighty_warriors_defend_our_home_our_page1:26,65,93,147,214,245,265 '(*+%,B%*($-$(%%/,D%$+'$)%-,<$%%$$&;%$(((*$'*%'&,A$%'%*%'$%B%$*$&$&%>)%,E%$%*%)%%*%,@'%&$(,B):(\
+etched_note_this_anvil_is_the_property_of_page1:40 #(*$%*$+-/(%(,&>\
+faded_epitaph_htmlbody_br_br_br_h1_aligncenterlady_page1:39,78 $'('%/%-'&,E$('%:$&++',A&$.&?&+$:(%)\
+faded_epitaph_htmlbody_br_br_br_h1_aligncentermesil_page1:42,101 %)%*(&'&*%+%,B-.%*%.$:(:*($,B+%$*-%\
+faded_epitaph_htmlbody_br_br_br_h1_aligncenterrakel_page1:46,104 %*$('%.%;-%%(,<%)(&;((&<$((')$,C'%&-(*\
+fellari_swiftarrow_fellari_swiftarrow_ranger_captain_of_the_page1:0 #.:*.$$+..$@+$%+%\
+fellari_swiftarrow_fellari_swiftarrowbranger_captain_of_the_scarlet_page1:0 %-:++$%-..%A)$$+%\
+ferren_marcus_ferren_marcus_high_abbot_of_the_page1:0 %+*(*$%--+%.?-$*-$%'/\
+ferren_marcus_ferren_marcusbhigh_abbot_of_the_scarlet_page1:0 $)-(*$%--*%C:+$+-#%*/\
+funerary_inscription_to_my_captain_who_fought_to_page1:58 $%$*%($%;'%.&*&'&(,E#&'&(%($+\
+funerary_inscription_to_my_sister_always_swift_of_page1:67 !$';/+%)%)$?.$%/,D$(&;&$()$&\
+funerary_inscription_to_those_i_failed_i_will_page1:24 #$'%=#&%&,*)%)A%*%&/\
+general_turalyon_general_turalyon_former_lieutenant_to_lord_page1:41,60,110,126,166,200,223 $*-)<%(*,C)$$*,B'*$%+/')&&&/$,D+,C+(<*%(%(&,B%%$'($+%+&,B''&%)$%+,*.+)%.)'$%)\
+general_turalyon_general_turalyonbbformer_lieutenant_to_lord_anduin_page1:47,67,127,149,192,228,252 %-@);&+/,<($%),C(+$%-?&+'((/%,I<,I;)>%()%(',A%&$''%-%.&,B''&$)&%*,-:+.%;')$%*\
+general_turalyon_htmlbody_brbr_h1_aligncentergeneral_turalyonh1_img_page1:42,93 %)?';&&$(,B&%)($%:&&('-$+$&,?&(%)&\
+glittering_ancient_tablet_a_relief_depicts_a_bearded_metallic_page1:43,92,145,190 #+/&-%+*)',>*+$%/.%/%-$,E'+%++&:(&)()',?-%;%(&/;%'*,-&%*$&@$:(&\
+glittering_ancient_tablet_a_relief_depicts_a_bearded_metallic_page2:55,107,163,208,241 #)+$.'$*%*=&&%,H$($+$*&$*&:%$+*,D('/%+&-$/)%**,B')*&:'&'&,P'<+/:&,+/%-'+/*$$+\
+glittering_ancient_tablet_a_relief_depicts_an_imposing_metalskinned_page1:88,147,169,201,238,295 !&$'$+?%).'&)&A$(&$>/*%,A%&)%*))''=%-%+,K%&$)%,E&(%*&%%,M&*(*-)&,J&)&(%(%@#(%+'-,I$/.%''%@%+&&&*$\
+glittering_ancient_tablet_a_single_slab_of_stone_embedded_page1:44,76,129,177,220,245,285,302,352,376 &%*(&)<&()$,B&(%:$&)%,D$+:+'<')&$*$$,C'&:+(&<%<$,C$&%)%'%/%%;%,C@%*,A&-&/%%+%+,D(+#%,='':&:$%-$:&'(,<&@-%,/&'=\
+glittering_ancient_tablet_the_monolith_depicts_a_vast_stone_page1:46,90,138,180,229,321 #%:+%(;%+(&,A&)+%;%+)%+,C$./%-:%+(,F%'<&+*+(&%,?%&)+&+(...,E%+)%)(=%/*.#**<$-/-%+,C'&*$(':%)$$*$;%)&/&))+%&%*$))(%&':'*(\
+glittering_ancient_tablet_the_relief_depicts_a_large_chamber_page1:85,120,172,207,251,283,365 !$)-'-%A$*%)%='.%A$;,A$/+'*&,K&+)%*%(&=#++,F$()'+%.%,D$;(%:/(%$)%,>$(+'+*%,CA/%-&*%=:?&+(&),H($-/.%/\
+glittering_ancient_tablet_this_tablet_depicts_a_great_battle_page1:62,92,126,168,208 %%'(<%))A-+),I&-/$-,D(+&-&<(&,+'&)&..%''$)%,?*$%'(&*$&')',B$&*)'%.&.$($/%*(\
+glittering_ancient_tablet_this_tablet_depicts_a_great_battle_page2:52,103,227,265,318,365,431,490,509 $%.-%*-')&-&,H%+./;*((*,E&+'))*%*)$)&A%-*&'+&(&;$-+&?%'%*,J&*;%***,D(.-$.<&:'&,F%**-&*<*$%+,=&%-'<%*&.'-%/*,K&(-.((&*%@>%$,B-&,C%(')A/)(&>%)$/\
+grave_plaque_beloved_lady_victoria_snyder_may_her_page1:0 $*'/='%)%\
+grave_plaque_here_lies_samuel_coulter_you_will_page1:0 #'***$&*$$)&\
+grave_plaque_marshal_m_valentine_brave_hero_of_page1:41 #:%;+-$%*,@('.(.)%\
+grave_plaque_uncompromising_lord_dylan_mccreary_first_of_page1:0 )B()B($&*)%%\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page1:0 %$()$<%(\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page10:29,78,121,163 #$*&#)<,B'$&'%;+'&-&)&$,A$)'%:%($(*$$(,A$(&#*)%-%%)&',A$)+%#')+'+($(&#)\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page11:35,64,85,150 #$(('$*)(%,D-)''%&,F%%.%,D$$&+%)%.&%(.$'''%)%$-,D$%%*#%'')'(\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page12:78,124,166 %$$(./.%$)<$%&%%*'%*#'')&,C#%&$)&*(%%.%$''%,A%*':%)(&$;%,>%)$:%(-&$\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page13:71 %$%(%/%$%'%'()=$&*$%')+,E$&&(%')'(&&#%/:+$A%'&('/$%&$$\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page14:55,93 %*$&/&)$(%$'.&#+,H$$$'*&'*()%(,>*'&+&&%%;*\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page15:46,84,139 &$&'%)$$<)'(*,C(%($*-%$.',B#%%&$$'$).+$'*%$&%.,B()$%+%$))&$.%:<)$$*&%*<$$;$&&$.%*&&%(*.&//\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page16:38,86,132,148,183,206,246,286 %(/*'%*%$,G%)>)#%.%<$%,D$)%)%$*)%*'%+,F)%%,A&))$*&'$)%,A-*(%,A&(&%'.$%'%),H*+&'&*$&$%+,C&'%$$%\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page17:76,102,157 %'+&)-)A+)#%+.$%'$%+,C%))()(,?#()$>((&-<$$'$&,@'$($$/%'-/$$((*($++'*&%%\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page18:47,82,119,152,190 #$*(&($$-$$''%&#%',C$)$%))&*.,B+&$&(+%$'%(,A&'%%$.'+$,B.($*-($*,F-%%-$%*-#%)\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page19:29,67,98,154,194,218 #%(('.$',A$*).$($*+,B'%(&(*$'%,@$.&'&)-($'-(%&#-,C#'$)+%#$.+$&,E$'%*(%%,@%))%$#-*(+$%(=*%\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page2:41,95,131,184 %%'%/$%%%%+('$,@'$%'&=%(%-:%-#(,?$.$**&$/(,?*%%'+(@&&&-*,D$%$+@'(%'&\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page20:46,95,161 %$$(*$.$*%))',F$+$%'$%-%'%)%$&=,A$:&/$$*+&%<*%*&(%,H(%&&-%#))(%'-&&((%)\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page21:44,87,149,188 $%&%%(/())%.,B))-%$&-)$$/,B#*+%$.%'.'.&)<%,E*%=-&'+$$,B$.%$)=%*&$/%'))&-%'&/$$/\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page22:68,119,162,225 %%')$+-$$B%'$$)*-&&,G%+'%+(%+%#;$%(%&,@%(%+)(<'%+,A%)+$&/'%';+$($<'$$,A$%*%&'+$*%(\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page23:34,86,138,189,234 %$+'&&$-%,G$+%'*$*%%=&#))',A&+&%$*<%*(*$&',E%)&%)$(#&/)$)$;,B*(&*$$-$+%+,G%($$*($%<&:'(\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page24:32,102,123,196 %%#&&)$#)#%'&,@$%$'&&(%@*.+*%=&*',A//$,>-'+$/'$'%/)&)&<$($+,E$%&)$)'$\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page25:37,72,136 &%+')&&%&-,B+*&&$)$-%,B&*%&$>$($:::-%',C%(%%%\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page26:54,104,120,138 $$&$*)%+*$-&++&$,D%%-$%*'(-%$=',E%*&,?%)&,B$)&($$).%*&#'*\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page27:30,54,70,118,135 $$(*:(,E#%%&)(%%,?#%%+,<+*$.@&$&/,F%'+,>$#&$'$$$%''%%/((&#%%(\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page28:64,98,121,141 &'%&/(&;)%%'>%)&%,E+&&#-)%'',A$+&*(,=&()%,B%%+'(:%%'%'%\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page29:24,76,118,175,196 %$&)/,A&%%%-$'$.%.*#%(),C)&/%**&*%%,E%'%$*'+$$)***&+%$$$,C%+(%$,A&(($%)&$%'&\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page3:83,131,154,185 %$'<#%;);%($+>(%%+/*,F$'/)+($(*$*$$,D(%*$(,C$**%($$($,C%)&#)%%*$&$)('''\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page30:37,105,131,155,201,252 $%-$$%'%(-(,B(''%(+($A(%)$&*&#-(&,A'$%*$$'(,@%(&)&+,<(&%'$&:&(++*,A&+$&('+%%&'%))$,H'\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page4:37,80 %*$(:(&(,H%.)=%.%%,H$&%(&*&-)/%%</'$/%>'%)(\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page5:80,134,148,195 %#%&'+'-*$;=(.')&%'#%*'%,A$%)'%)$+%%*-%'$&$$'%,?&#,E$*$%+$%&&$$+-$$,J)$$)$'>)'(#$(($\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page6:20,45,74,111,147 #%)$&,D)'$)$),B$***&',D$('%%*%&&&&$($,?#&%*')'%%),F&('(%)$(%.$&$&$$%)*$%'\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page7:99,127 $'$$%'%-*'$+$$)(A&(%%<'%)%)$)&+',C%#%&*%)%*,>%%*)+':#)(:)$$;&*)-))%&*\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page8:50,100,128,161,194,240 $%'%($/'%).$%-,F*&*-*&)('-%($,A$**%/,E(%*$$/&&$,B%%<&.%(,C-%)*$%*)%$-*,A/%.)'$+().%))%)\
+green_hills_of_stranglethorn_html_body_br_br_h1_aligncenter_page9:49,118,168 $)&(?-&$')%-,B(&$&$+>)$'%((*$.-%%,H.<-+%%'(#+-,@)&%$&&-)'&'$-%**\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page1:0 $$)+$@'*\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page10:29,84,130,180 !%(&#)=,C)$&'&=<)&.%)&$,?%)'&*%)$)+$%(,G%)&$-)%+&&*%',K%*.%#'+-)-*$)&#+\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page11:39,76,100,172 !$*)'$+*(&,H:++'&%,L&%;%,E$%&-%*%/&%(;%%&(&)&$/,H$%&+#%'(*'*\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page12:87,138,184 #$%).<.%%*<$%'%%-&&)%''*&,I$%&%)&*(%&=%%((%,C'/')&)*&$-&,E%*%:$)+'%\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page13:0 #$%)&:%$&($((*@$(+%%'*-E%%(('(+&+'%$':?<%;.'&*(:$$'$%\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page14:57,100 %-&'.')$(%%(/&#-,C$&$'-'&-)-$(,@-(&-&%'%<-\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page15:46,91,161 $$''%*%%+*')*,D(&)#--%$.(,M$%&'&$'%*;-$'-'$'&;,M'(#%*$%*)&$/&<D&&$+'$*>$%=$&&$:%*&'%(+.%/:\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page16:45,90,147,166,207,235,282,330 #):*($*%$,T&(;-$$+%=%%,@$+$-&$-)%/(%/,L*%%,F&++$-&($*&,E--(&,G&)%''<$%'%),Q.-&(&-$'%%+,J'*&&$%\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page17:81,112,179 #(-&(;(>++$%-/$$)$%*,J$--(+),>$))%@*)(;=$%($(,G'%(#%+$(+=%$))-*$-.%.&'$\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page18:49,89,127,161,204 #$-'&)%$+%$'(%&$%',C$+$&+(%+.,F-(%%(/&$'&=,'&'%$$;&/$,@:)#*-($+,L.%&/%$*.$%*\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page19:29,70,101,157,205,236 #%(((.$(,>$**.$(%*+,F)%)&))$&%,?%-&'()-)$&*'&%$-,D#($*.%$=-%',J#*%.(&$,F%*&&%#/+(.$$).*&\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page2:48,103,147,206 '&(()%'&%&-)'%,D'$&(&;&)$.:%-$(,?$/&+*&$;(,G+%&&-*D')&.+,B%$%+=&'&'(\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page20:54,117,187 &$%(-%/$+$*-(,L$-$&($%;%(%-%#'B,L$.';$$*-&%>-%+'*%,D-&'&-%$*(;%(:''))%+\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page21:45,98,162,202 $%(&%(*)*)$*,F/*.%%(+*$%;,I$--%$;%&-%.&+.%,J*%).&&:$$,H$+&$*/$-'$<&().&(&)&:$&<\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page22:77,132,182,259 $%()$+/$$E(($%*-:&%,J%-($.)%+%$:$$)%',D&(%/++='%.,C$*.$'?(%).+%*%>(%%,J%%*%'')&.%*\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page23:33,84,145,201,246 $$)(&&$/$,F$:&&-&+$%/%$()(,;(/'&#)<%/))&&',L$+(%)%($&;)$+#;,D-)$+$$/%+$-,D$+#%*)%$?&/'(\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page24:37,112,129,212 !%$&%*%%$)$$'%,H%%%('%(%?+.--$:'*(,G).$,:.(/%.)$(%/*%+'<$(%-,N%%&*$()$\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page25:39,76,143 $&.')&($(.,@/+''%)%*%,B&+&&%>$($//?/&&,A%+%'\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page26:61,113,131,149 $$%%))%:)$.&+-&$,N%%+$%-&(/&$<',H$*',A$)&,C%+(($$):%-(#(+\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page27:28,55,75,129,150 $$)++(,A$%'()*%&,>$%'.,?;.%;<($(:,F&*/,>&#&%)%$&&'%%&+)*&#'&(\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page28:69,107,132,157 $-&)?(':+&%'-&)%%,G/'&$.*%'(,A$;&*),<&**&,G$%+'*.$&'&'%\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page29:25,83,132,191,208 %$():,A&%%&*$'%/&;)$%)(,J*'*%.*&+%%,O%'%$()*%$++*.%*&%$$,B&*)$$,-&')%%+'$&'%\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page3:84,137,164,201 $%&;$&:).%+$*>(%%..+,F%(:*+*$(-%+$%,F*%*$',I&+*%)$%($,K%+%#)(%)$&&*)('(\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page30:41,120,149,175,224 #%.&$&&%'+),I(()%(+($A*%*&'+&#-)&,L'%$+$$'(,E&*&(&/,<''%&$(*'()+*,K&)%&)&)%'''$(-$\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page4:43,87 #*$*A)&*,H&-)/&-%&,O$%%)%+&/+.&$</($:$;'%*(\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page5:86,141,158,208 #$$'%/'.-%=+*<')($($%+)$,A%&('%)$+&%+/&&'&$$'%,<'$,H%)$&+%&&'%#.+%#,K'%$+$&<*(($$))$\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page6:17,47,80,123,166 !&'&$,@-)$*$*,E$*+-%),G%))&%*%%(&&%)$,C$&%+(*(%&*,N(+)+$-%*&:%(&'&$%/.&&'\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page7:104,140 !(%$%'$-+'$-$$(*A%)$&<'%)$*$+'*(,I%#&&.&)&.,C%'/).(@$*(:+%%?%.)-+)&'/\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page8:50,108,137,175,207,259 !%'&)%<(%(/$%+,C+&*++&+((-%$(%,I%)*%:,E)%-$%:&&$,J%%.%/%),A:&).%%-+%$--,A(%/*'$>)*.%)-%*\
+green_hills_of_stranglethorn_the_green_hills_of_stranglethornbb_by_page9:56,134,187 !+&(B;(#)*%.,B*&%&$->*$&&))+#;.&%,P<./-%&')#--,@+)&%'*-+:'%($+%**\
+haipu_a_slicky_in_handbbis_worth_two_page1:0 #$+%*$(($$?(--+\
+haipu_beware_the_jinyubbthey_are_a_bunch_page1:0 #)%*%%$&%.+%$\
+harthal_truesight_harthal_truesightblord_paladin_of_the_scarlet_page1:0 #:>*/%$/:/%.+($%)/)*)%-*$\
+here_lies_king_terenas_menethil_ii_here_lies_king_terenas_menethil_ii_page1:53,101,133 #')'--)/)(&$,J)&%*-)%%)+/%%,@%$)'-%%'$%,A%#**()%\
+holia_sunshield_holia_sunshield_defender_of_the_scarlet_page1:0 #*-.#%+;/&*$.\
+holia_sunshield_holia_sunshieldbdefender_of_the_scarlet_crusadebkilled_page1:0 #+:.#%*..')%-\
+horatio_montgomery_md_html_body_br_br_p_in_page1:48,72,130,190 %$)%$(==%C,<=/,A*/.;G%*$&$%'%,=$%&;%.:%&%($?%))&$$,+;?.A>:=.F)%%\
+invar_onearm_invar_onearm_the_first_chief_assassin_page1:0 %++&'(-$%+.:$-;($%(&\
+invar_onearm_invar_onearmbthe_first_chief_assassin_of_page1:0 %--$(&-$$*A+$-@'$$*%\
+item_a_bloodstained_envelope_page1:82,174,281,323,360,388,435 %&<#&'(.%'*$&;>.&$)(%*,A%'&)+%'C&#&&'$)(%%+%)+>#%()$',@%&$*)$'%;$'$=(&%)<$(<$%&(%%(&%%'$&-,F#$&$%&&#%*$&&(<%,?%&&%&'&#%+$/$,@($)&&'),A&$%)$&*)>$&$%&&&,>\
+item_a_bloodstained_journal_page_page1:1,2,22,55,114,165,205,206 !,!,!+/$,B)&(&&(%%,I%:/%-%)')&*%(&&,I#)*+'&&)$%+&&-,E$+#(+-%;%%*$%,),!\
+item_a_careworn_note_page1:48,81,156,205,222,270,299,337,405,445,491,519 !+++$&''%&)$%%&%,E:$+%%%,M%*'%&%*$$(=&)$%(&$)$$=&'&$&,=%&:))+%&$%)(&+,>$&$,H.*:%$+$)*%*,C#')$&-%,G.$''&$&&*',G%()#&&(&&&=$(%%-'$.%&,I%+*&('$-(&',>%&$'&&&$&%;%%)&,H'&-&'$',A\
+item_a_clue_the_golden_chalice_page1:30 $(%/-,I+.$$)$$+=%$-/&'\
+item_a_clue_to_sanders_treasure_page1:16,39,67,107 !&',D'&&$(',A'%$.'$$,H&%$'*+&%'$$,L&''$')%&)\
+item_a_crumpled_missive_page1:46,92,145,192,228,340 !>$/(-*&*%$,@$<.'%;$&;,C&-)'$(+=(+$'(,A''$('%)+&;%&,H'-*$'$&)%,F)-&=&$&-$(H'%%)):&$(+>)-&)'(,?\
+item_a_decrypted_letter_from_ashvane_page1:66,104,153,197,205 &'B$%&'&*$$&)>%(,O%=)'&*,N)($**$($$/$-,M$&-/&)$&#(&$-,A&%',&')\
+item_a_dusty_unsent_letter_page1:84,159,225 $%$.:=&(E$'%'%%%''%&.%'($,@)($'.%)$(&*$+'-*$)%%-,J&+&%$'/&$%-%'%.)$%)($,G$:)$/&'-$%+\
+item_a_dusty_unsent_letter_page2:65,142,208 !('$&'$&)%'+-$)+%%+,O%)'''%%)(+%$'#/%;%*%#)&,Q';%B%'.&%%$*$%&&&%,L*:=\
+item_a_faded_journal_page_page1:1,2,31,56,113,210,211,212 !,!,%*.%=,C'%$($&$&,C'-+&%):+&-)%$),B&#&($';%(#+:$&'>%)%'$&$(%&'=$%$&+'&,),!,!\
+item_a_history_of_the_veiled_stair_page1:104,157,206,257,306 #+&%-($..$$(%(.$%*+%.A$*-%*$;,>$&=';/)%)*,I%$'%%<&(%)%')-*,<$++&$%'*$-%($+%&,B&&&;&*&&''%)%#/,>%(&(\
+item_a_letter_to_grelin_whitebeard_page1:83,182 !.&($*&(*)$'?%%&&&=$$*&&&%$,B.$&(&&&(.%(%%*$++&(@'($&&&%)$;,E(\
+item_a_letter_to_kasim_sharim_page1:15 #=#&,+/**\
+item_a_message_from_kulamara_page1:34,96,115,178,221,258,282,300,348 !&'$(''-%%,F=B$)&+)$$+$-+,F$)&,DD&)%.)?$$$'.#%',C'$(&&%%):&&.,B%'*$&(%$,V*%&&'(,?%%'*,=%&'$-%+&$&&%+-$,C\
+item_a_missive_from_lorewalker_cho_page1:99,133,191,239,271,296 $B(/&*%)&$*%*%'%$*$+='$<+,L$($&%'+&*,E%*%-&''$%)*%$'/&.,C%&%$&'*%(=%+,L/%&*&$&,G$&(%$++,<;\
+item_a_most_famous_bill_of_sale_page1:77,342,395,416,471 )$&-(/**<B#-/%%),F%-%(/<';('$*%$'.)=*%&%+$&?&/()))'-%;=&)$*:(+$*:)(%(=%*%@%/&E'*)%+%-$,D;+%:+&&+'(&%,B%-)$&,><$*')'B#&&%&*',?%**&%>+#%''%/*&*&-\
+item_a_mysterious_message_page1:27,48,89,108,145,162,200,213 #=%'-,?%&&+&%,>)<(.<(,B&(,J#+%'(.'',I'(%%,?''-:%$+&,E&'%,;\
+item_a_mysterious_note_page1:34,97,124 %%>/$(,E$&*$.)$))$%/$)%).$$,H(%$(%$+,C*'$*\
+item_a_partial_fourth_clue_page1:0 &\
+item_a_proclamation_from_sire_denathrius_page1:24,73,171,213,259 #$$&)$,L$$&-&$)%>'&%+,E;%)$&%((%&$'*%)++$'?-%)'/&+,H$-%--$<*&,A%*)+$)--&%%+,>$$&&+'&%%)(&-*&-%-%;%$\
+item_a_proclamation_from_sire_denathrius_page2:52,107,167,205,226 %C$'$'$'<*&-,A&$$=>$)*;$$.,E'-%+&)&;%%&)%*$&/,@.%'&'&/#%,H&$&%%%%,@%$(*$%)%')<%#()%'%#'$(()&<%$(\
+item_a_proclamation_from_sire_denathrius_page3:78,154 $;$%*%+#.$<%=&%'%)*$()%,@$'+%%&%)+&%(***%'$($'%';&(&(,(.%+($++%%\
+item_a_proclamation_from_sire_denathrius_page4:54,89,157 $'+$%&&-%+)&+$-$,D&'):+%&,F%(-%$(%%$$(%-(>%*:-,B(+$-!*$&%$%&%%%$)\
+item_a_ragged_page_page1:57,114,177,214,314,414 #:$&)%'/*'/'(),E&&&)&$*$(($.$%):,K&*%.&$/''/$&;&$*,G$&''/$$+,L('%&(('&%)%&*)+C)*%&&&)$'&''$)$,J&$&'+&&=((&'+$*--%&*<*&*''+,F('&<&(&$*\
+item_a_short_note_page1:41,76,100 #@$%&*+%*,F$''$*($%-&,C*-$$&,C'+/*\
+item_a_skull_on_a_sign_page1:20,51,64,94,111,151,167,177,184,198,234,261 $.*,@&*('%')',@',B&+('&%*,B&$&),>((*>%%+(,C+%,@&,?&,+',C'*(('%&*$',B$&($%(*,E&%%*\
+item_a_smudged_document_page1:64,102,120,168,186,271,306 %&=+$&$)$@%$'%%$%(($&%,@%)%<%($-$',A%(&),<&'/%($%&%=%(),C%'&,D'&:$'+(.$)(/*%*%)'-$)(&%%%,=#%'#&$&-$$%'(%,A\
+item_a_steamy_romance_novel_big_brass_bombs_page2:81,100,176,205,214,245,281 !$((+)/&%/<*'.$#(+$&+%,G($*,B&(;(&--&$(*$(&-&';,O$*(+)&$,B,=&)()'&(,E.''++$%,H&&%&&\
+item_a_steamy_romance_novel_big_brass_bombs_page3:50,60,74,80,102,128,163,201,268,333,365,400 $)&)&%=+)&(,K%%(,*)'&,/$%,)&%$(*,D)/,M(')%&*%&)%,@*'-''$($(,I*;*&')&&-B$%-'&,F%%$(/%-**$$A$($%)'&,C&/-'+%,C))**(+,E''+#\
+item_a_steamy_romance_novel_big_brass_bombs_page4:17,50,130,140,175,206,231,278,368,389,463,480,487,538,562,611 %*,C$&%'$+$.,J+(*D*/)&$'<+%*&%+,F&,>)*%-;%-,;.'-$,O$?%%,E)%L()+$*$,A(%)*%*%)'%%;%+&-.>&A--,..,L'#($D+-(&..%.*,S'',E,:&'$%''%'%.%'/<,D&'.%,E)*F$'*'$+$$,D)$\
+item_a_steamy_romance_novel_big_brass_bombs_page5:21,41,59,97,142,154,206,249,255,287,345 !)(&&,B$'$%:',-*&,D&&''%*&&(,N()$'$+(/))#=%,)&$,@%%%%)%&'$#'%*.+%),D*(&$(%+%(*,L',+<)$''&,G%)+)%+'<&&$$-*%,E);;$&$*(&#((.\
+item_a_steamy_romance_novel_big_brass_bombs_page6:15,46,106,124,149 #),D%&''&$((&%,A%:.*%%(''&$)%%/,M$'&$'%,:$*(&%,I).&&&($%)$)&$$\
+item_a_steamy_romance_novel_blue_moon_page1:119,174,207,234,285,308,356,386 %*/%)/%)(*/)$+'%(*$%?+*$%>%(+($%$$,D))('$.%#+**:'&,A&&$(&'$%)'&,@%()#.-,=)/%*'%+**%%('%,A%/%+%*,)&#*:%)&%)&'%$),H%+;%'&,A/(%(&#*\
+item_a_steamy_romance_novel_blue_moon_page2:61,70,87,159,175,187,206,230,266,318,377 $%'%(&%%;:(%(%*$+,K,>+%(,=%()%&&$@')($/%&<%&-,E),G(,@$%&((,=$%'('&,C%$'*+/*&,B%-*-%./*(%%*,A*($(%<-=$*()&',@$&)$&&%/'%%\
+item_a_steamy_romance_novel_blue_moon_page3:36,100,180,285,310,347 #+%/&))$&$,A++/$%*%'@+%'&'-,C+/%'&.>$$>*%$:*&&*%,G)*<&%-+%.&.-%%.>:*&$'+&*%%,D$)/-,?'%<''%%$(,H$+*%&*+%%\
+item_a_steamy_romance_novel_devouring_love_page1:69,76,122,162,221,259,316,351,367 #.()(%<:%)%$()%''-,E,;$'&%%&%(?/,M($)&&:>%,E$%$-D&+*)&'&*,J.$*$$*-$$($,C'*=.%%+'&%($%,P$&%$-)&%*&%%,?,M($)*'<%#+('*%%$%)(%$(\
+item_a_steamy_romance_novel_devouring_love_page2:39,147,247,368 %&$&((%%%(&%%%,F:$**'$.$&(%%-:%/''*'*$%-)$+&*,P&&()%%F.$/%)&$*;#&/%%%(&-%%',I&;-=*---%)#(%%($$;$%%%$-$-/<$%)$)',F$%''&*%'\
+item_a_steamy_romance_novel_devouring_love_page3:16,55,92,137,207,236,279 %&&,B/('+#)(%$&,C$&*$%)&-%%%%&,@.%*&+%%&&$$/$',?&'$$'$$*%$)'?%%%%'$$%&.$''%,B%(*($/,B*%-$%/$'$)%(',@%(%$&%+%.%'&+*)=%)$%(%/*)%$+%'&\
+item_a_steamy_romance_novel_devouring_love_page4:19,71,141,234,277,326,335,344 $%&$%,F:'%%%&.;'$$%.,E+.%'&+:'+&(&$+%*:%%,?%$'*%(%:(((&'B&$(A(*&'+#',E(/>(<($$,B-''$+%&%'-$%%.(,<,?,A\
+item_a_steamy_romance_novel_devouring_love_page5:13,36,99,123 ',A?(,C%'(+%;$%&-;-*%)&,C&$''$+,B+%?'-&*%%<=)$-&&%\
+item_a_steamy_romance_novel_forbidden_love_page1:79,128,164,216,259 &+(-&$*-?-)&%+%;$$)(,@($;%).+*$))),=&&*:$$*'%%,@$)*($$)?$')'$%(%,B%(.)$(&$($;,C$$(+%)$%:%.&$-\
+item_a_steamy_romance_novel_forbidden_love_page2:57,72,100,163,200,215 $):%*%*'$++/%%*,?*,C$%%%+&)(%,?(+'.('.+%;%.$%$*,>&(&';&%$)',@%%',B$'&''&)$%<*$-+$%)#%&\
+item_a_steamy_romance_novel_got_milk_page2:81,111,126,155,177,205,225,233,248,264,311,326,335,365,407,443,477,493,521 %&&%<+&$'$*C$>'>-$$*,?%)/.$,E&%%$,@%(%$.+(&,;%%&$&&%,A*($*+$%,A$'%%,F,>%'$,A&%',A)/(%$/''$''$$(,A*,C,>)$$.)-$%,>)%$&$&)%$&#''%(&$,@*):+%-,E%&$$&$*$&%'%-,<'*%,<%)+A,@(-/\
+item_a_steamy_romance_novel_got_milk_page3:32,52,75,114,155,248,302,312,339,390,407 %.(%*&$$,F/$&,D%%%%'-,>%)*(/()),C%.'+(%)+$%,E)%'&)%?+)*$%'.-&(/+'%%)%($',B&%%&(&%;$'*$%+)(&%,?',;)B),A('$%'%+'*($$(*%*,A%$&#',?(+(&)&(&?&&$%.%$%\
+item_a_steamy_romance_novel_got_milk_page4:42,98,156,220,272,300,415,476,504 %+*%';(%''$,A*$($%)%&%*':*)$/,B)($'++%*$;'$%$:',A%)%&#/%%$*(%.?-(-,@%*-'%'%<%$%(+$$(,?)%:)$,E$+++($&$)($&?)(($?)%&('$=%($'('$--,@'$&':*'%(&&&)%(%(&.,A$&%(-),C(''$\
+item_a_steamy_romance_novel_got_milk_page5:43,88,136 $*)%:%'$;$&%,A''*$$()$%*+*',A$$&*%(/$;.-,B?&&)+\
+item_a_steamy_romance_novel_hot_and_misty_page2:80,146,177,216,263,287 %+)$$.*$)=)%)=)$%#%+*$%,C$;%(%*%%.F)%'$%*(,B;%$+%',G-/*&-$(,F('(-%..<$,F%'%*&&&$,;*&&$+.)'%)$$'>%'&$&%%\
+item_a_steamy_romance_novel_hot_and_misty_page3:76,123,165,193,272 $$*#%*%.>$$(%'($;&%(#%+$$),B$-*(%?-$$&$&%,@*-%-$&'+$%)%,?(;$*$%,B%'$$*>)&$(*$$&-&$(*&(&%+$,H%(%?((*-%)$A')%)&$*;**:$)*)%-\
+item_a_steamy_romance_novel_hot_and_misty_page4:39,68,124,167,194,207,305,346,378,443,462 %':&$(%$?,C&(&*(%',B*%&&&+$&/&%'+'(%,I&&&&;$%*%()(,A$&#&/&$%%$$&,/+,>&$*.*&/#)>%'%+=(*=$+:),F&*$&$&$%-*,O%%'*+$-,G-**=$&&+(%/*&*,H'%&(,@&&:$*'))%$*$%-\
+item_a_steamy_romance_novel_hot_and_misty_page5:56,118,190,238,295,375,399,419,464 $($$'#%(&&)$&:%$'+$$),C%&()($($$*>$%'&&))),B')(*%./=$;(.$$(&$'$$,@%+&):)$)'$&.,A'(&*)(?<$%')$&&,@%'%($$&$$:*%&).$&($'$-'(%)($%,C$&)$(%',A#&$'',C+'%:/)%*)(,=%)(+$%'$(;*)%(%#\
+item_a_steamy_romance_novel_hot_and_misty_page6:11,20,61,129,198,245,307,331,352,367,380,432,473 %,A,?#&%:%%)=%*,B$/&/*$)@*%*%*+$%',@&$)<$(-%%-(:*(&(*%,C%-.'))/%+)%,>$.*&;/)'%.$.%$$(,C<'(,C%%%-',@.$,>$&',<#%'%%)$&+/%$:+$(,@%)'%*&*/(%$&,?%))&\
+item_a_steamy_romance_novel_nightborne_of_the_living_dead_page1:0 $.-*\
+item_a_steamy_romance_novel_nightborne_of_the_living_dead_page2:42,66,90,127,146,186,198,219,271,294 #%-%+%*%$($&),C$()',I%'&(,M.&(:%-,G$&=+,(%'&'&)%&/(),B&,B%&%)&,A(&$*$$=+&*$$+$/,>?&,D$%&%&\
+item_a_steamy_romance_novel_nightborne_of_the_living_dead_page3:83,115,146,195,265,325,363,392 #&)%&('()%)'%?&(&-%%'%($&*,J&'&(&($),G%**'$(,J-;)$&)/*($,I'&+%'.&%@%)%*&$+%;,C%.%.?))%.&*$%,J(')+?$',F&$&$)$*(,C&<&)=+$*+)\
+item_a_steamy_romance_novel_nightborne_of_the_living_dead_page4:56,93,133,153,172,214,268,301 %$'%%)&&&;%:)%&$(%,B)%&&-:&%,H#**+))-,L(*%&,?%(,K#%'.(*&.%%,I>%@+%)%+%($,H%&(($'@,B:'%(#&$<'(%('&$&*&%\
+item_a_steamy_romance_novel_nightborne_of_the_living_dead_page5:17,35,85 %'*,?/,F$'..+$+-%&,N*&(%.&$%).%$\
+item_a_steamy_romance_novel_northern_exposure_page1:45,69,86,153,179,204,254 %$(*)&$+&$..,A%'%$-%,D&%$',B':*$**.)$$')$%+-%),B%)*$&,J$&(#%'%&),:+*%%)*&$)))&$*,B%'$'%.%%*>:(&=$-%*+%%;\
+item_a_steamy_romance_novel_northern_exposure_page2:97,141,146,163,194,260,267,315 %-$&'>%:$%*+&$-*@*'%$'%)$$'+),<'()&./$$+%,F,.$%%',B=('$&&%,C$*()(:*&$.%$*.$$:,D,;/&%&$*%;$%+%(,F%)&%'%\
+item_a_steamy_romance_novel_northern_exposure_page3:51,68,152 %(''$)%$$*$$/;',E%$%,G%')+'+%*+$--*($)'=)%%%(%,A.\
+item_a_steamy_romance_novel_northern_exposure_page4:52,101,146,192,220 $(%=**$)*'*.%,>(+-$%($%'/-%$$,D%($(;)#)%**(,?&(*$%*%(;(-,D%-'%(&,E%-**$%=&/&$&#%\
+item_a_steamy_romance_novel_of_elven_bondage_page1:0 #--;\
+item_a_steamy_romance_novel_of_elven_bondage_page2:52,139,220,302,351,373 !$(#&-*&%($&()%$),J$+*-%#)'#;'(&%.)*&$()':,M%/+%%(*+$<%%)$&+.&&%((,K$)+'&'%+%+&C'((/*-%$,L-)%&/')%.$$)%&,>%%-&,E$('*&&($\
+item_a_steamy_romance_novel_of_elven_bondage_page3:57,101,150,194,255,306 #&-#:-$&''%+&(-&,C').($')<',F%)'-()(&'/$$/,@$+-&/(+.,F%+'&*(&@%*+'%%*,E&'%;/$(%.$&+,H$;$)+&*&&-&$.%-:*&+%-:&*+$')%&\
+item_a_steamy_romance_novel_of_elven_bondage_page4:64,87,153,209,239,261,298,345,380,407,439 #+''<(/&$&()*&&-%&,@&+$&#,G*%'''%*-$%$%-*$&&*%%-,D%(*+'%+$&*(;%#-,B$&%&&$(%)',A%-'%,D#-+)%)%',J#*%%*&%-&&$.&$',C#&%&'%)$(%%&,E$***(%,@%(#&*&&*,G$'%($&/('((%&\
+item_a_steamy_romance_novel_of_elven_bondage_page5:46,80,127 $%++*-&*#:,F*'B&.-$,*%'F'.*'),E&-'($+<-&%:*$%\
+item_a_steamy_romance_novel_page1:53,89,134,157,220 &%*.:$*+'&#*,J$*&&%'$*%(',D((*(%$*=$',I&-%%$*%,:&)&&A/&%)&%-;$%,F$&%*\
+item_a_steamy_romance_novel_page2:44,70,130,190 #***)-%$)%*',>%+%',M%*%$)'*&;%)-*&:,C&((?-&+'+%$*$.,C*$'*($'/'/''+%\
+item_a_steamy_romance_novel_page3:51,76,140,200 !+***-&#*%*',L$+$',L%+%#)'+&-%)+*&:,M&))?+&*(+%$-%.,A($&).$':&=('-&\
+item_a_steamy_romance_novel_savage_passions_page2:80,128,157,226,285,348,387,410 $$)%+*%./$%+'%-=*-$%,M:%*:*$$*)%,J(=&&,I+--'&%*)$(/)'&$$)*,H%&&/'*.%:$%:*.,?(/$$)<+-%>%-,L('';'$'$%%),@+)',H&&'%\
+item_a_steamy_romance_novel_savage_passions_page3:17,31,75,156,235,262,280 !/,C%,F%(&*%(:&$&+,F-/#%($-*&((<+%;%/**,D%:+/(%=.+%+$/*-$,K&%;%&($,?%%%*&)&,&+(&#)\
+item_a_steamy_romance_novel_savage_passions_page4:22,66,134,198,256,292,304 $+)),@%'%%*$)B&$%%,F('-.%%'*+/*%+'&,O&)/+:+)#&(*$:,N**%*)('<*%)%)$,H+')%((,O%''),'+&%(&\
+item_a_steamy_romance_novel_savage_passions_page5:21,40,72,97,142,156 %*&',B*-%$,=%&$)$&;%',B(%&)%&,BD+*(-)-,?),B&&($'\
+item_a_steamy_romance_novel_stormy_seas_page1:49,107,133,147,174,225,255,291,338,368 !+*%#;-$(%%(+*,<%%*$$**/$(%&+%%'%#),F%)-'%,D%%&'$,.)&%&)%,G$++*&#.**++,E+'('%+&,A%*$--&-,G$$('$)A($*+$%**,%?%%$:$(%,+E*&%)+;%)\
+item_a_steamy_romance_novel_stormy_seas_page2:67,128,151,176,222,233,243 !&$$*$&%'(&<%/+-&&%#($,FD(//+%$++(>$',)&%.%$,E&$#'%,N$))$;*$*%:,G,D%$,;%;E&*%$:-*$'(%%%\
+item_a_steamy_romance_novel_stormy_seas_page3:82,140,207 !++%;)('%)'$<C($)'$%,M$(>+&'))$$.-$&,I%')%$**$I&&($&$%),P&*#*($)'$\
+item_a_steamy_romance_novel_stormy_seas_page4:31,52,132,157,185,211,298,353,384 #+)$*&&,I$&&(*(,-%($*)%'&.+$)&&+*%&).$&,R$%&&*+,B%'&)&),H$()%%,K$.)%/:&%($%(+-<$$.-%$,S+:-%$-($%(+%*&,B%?)H,*&&)(%%\
+item_a_steamy_romance_novel_stormy_seas_page5:0 !%'#%(($'+&&/)$\
+item_a_steamy_romance_novel_stormy_seas_page6:74 #(&+(;&+.%)&)=%&/&,E$)&.$$'%+E%%()$%%)*&*$(\
+item_a_steamy_romance_novel_the_lusty_draconian_mage_page1:100,154,191,246,265,321 %-%'*&+>%)*-'*$$<'%/.%)+),F*%%++%&;%)*&%$),A+)+$'$'$%&$%,B)%/%<-<'#%($*,A'&%,F'$&(&'$&/%(+'+(%+,@$$).$%.<*')+;;$$)%\
+item_a_steamy_romance_novel_the_lusty_draconian_mage_page2:53,111,220,274,403 #%)%)*%#++-*$*$%,B;%'*+&#*$.$%*/$&,A)%#.'(&(*$&:%*&$%>$/(+>%+&%&+%*,C$)$%**('%)%%'<$+,C&%&;*&$&:(&+'%++$%+;$%-(#)%%&)%$);%$:%%(,F$&$**(+%&/&&'$%'(%*%\
+item_a_steamy_romance_novel_the_lusty_draconian_mage_page3:88,147,192,312,373,394 %$($)%''%*.;&$-$'<%B%)+,G&)':+&.'%;%$%%&&,E%*)$')($(%%-,I$&%.%%A%%&$.$%$%;%;++*)'(%?$%)%''(&$(,C=&+=$%)'*:#%)$&,C;%,F$'&$*B$=&)$**&))$+)$%?%'--'%\
+item_a_steamy_romance_novel_the_lusty_draconian_mage_page4:86,173,216,262,298,324,399,452 %**$%;&(%'<&#(.()#*%++&*%,C<)'%%)($%>&$.:-$$)%)((&),A$(&<.%+$*(,B'=&?-'%&'$,A$($$'.%'($)%(,/%'&*%%),@#%@*+$%'*(/(%>$(/'&,A)*&&)($/%'%&$%),J'&&'%(+%\
+item_a_steamy_romance_novel_the_lusty_draconian_mage_page5:0 #%'(<&$+*&)$&-%''\
+item_a_steamy_romance_novel_the_lusty_draconian_mage_page6:57 %'&)(.&).%(%)-&,E$(%-$$'%-?%%()$%$'*%)$\
+item_a_steamy_romance_novel_waves_of_desire_page2:88,131,188,218,312,362,399 !(=+&'$<)$++%+&+$')&/&,M&&%&'&-'$$)$&-,C$'%(&$&-)(B.&,I$*$***,E&+$$>:)'%($&-++%%+.'&+/,K&$'%=(++$$+$%(,C$'*;%&)'$%,A%(%&'/.$%*%'%\
+item_a_steamy_romance_novel_waves_of_desire_page3:35,70,145,189,239,279,290 $''$')'),M%(&%+-&,M$$*$&%<)%/=&*-'(%=$,A&)&.(%**($',G$&&;(('=',R$&&<%)%%('',C)(,-'*'&%&$.&&(-$+%\
+item_a_steamy_romance_novel_waves_of_desire_page4:50 %&(E'.)((,H%-$+$&-$%+'(%(.+&'\
+item_a_torn_journal_page_page1:1,2,44,86,125,153,193,211,297 !,!,!:$()#&;$&$$*&,@*'(-;(<,A%''%%*&<*%,B&%%$*$.,C:$)&*&)&(,G&$,K&($%-$+$'(=&&/**';)$%&',M$'$()'\
+item_a_torn_letter_page1:91,186,272,319,341,381,412,491,542,561,593 $+$'&*)$&((%$)(-:+%$--*$/,K%/%/%/<$&<%$%&+&.$C(>,H%(&-$$*?$'%..'&)%&='&%#*$%,B'%)(>($*$.%,E'&%)',A)*$**%$'+%%,C%%&+%%%+&,A&($(*%&+%F%-)':%)$&&$&,G$+)&C+(%($*&,@(*%,C$&'*(&%+,C&;\
+item_a_treatise_on_military_ranks_page1:96,189 %$;$-@'*$%*)$%?.''<%$($%*$$,B(%.%'@%:%&%A%$*$(-$:''*%,H(&%\
+item_a_treatise_on_military_ranks_page2:0 '.-%&<+(++:.---\
+item_a_treatise_on_military_ranks_page3:0 &-+$'+)<C@?\
+item_a_treatise_on_military_ranks_page4:0 %;+$'++<+/-.\
+item_a_treatise_on_military_ranks_page5:0 #-+$$+.&(/-?.*\
+item_a_treatise_on_military_ranks_page6:0 %-*$%/((=;(-)\
+item_a_treatise_on_military_ranks_page7:0 &=/$%:*/-:-*\
+item_a_weathered_tome_page1:65,157,210,249,323,440,463 !%($&$&*-%'-%(%%*=%$(%&,<.'*C->#:%#*$%(%-;'('',H%(%($.('A+%,L%'$(%'#+%*$,M&&*$%)$*'?%%$&'(&$&/%.,I%&+%=%$%+$%-.&&=$*)+$*&A&$$+&)&%:,E&/$&,D&/%&\
+item_a_worn_down_book_page1:71,120,156,184,194,226,248,316,372,386 %**$+#%&%=%'&%'''*)$&#%',F%(()%*<$%%%*%#),A$%*#%*'$$(%&),@$%(%+(,G%,>%%&%+*(),A&&%%$*,B%$'%)&').$&$$*$'$.'%-'%,E$%%(%?$$-%&:$%()%,C$$%.$%,(;+\
+item_a_zombies_guide_to_proper_nutrition_page1:14,44\
+item_abandoned_tablet_page1:0 #(%:)%;:%H%%.$-%<%%&:&)>*%%-%$<'?.'*-)\
+item_abandoned_tablet_page2:0 $%&(('.%+($%<($/(A%%'-%)&)B&/#&+&&*$C%.)&#'&'.%\
+item_abandoned_telescope_page1:54,121,190,218 #&-/($)%&*#$+$%),G$%%&&$%;%-.%$$)(%)/*%%,A%+$$*$)%$*(%*:$$($*)%-,B*)'$*(&,>&*%$&$%%$$*$&?)#%&.$'\
+item_absolons_letter_page1:42,82,95,137,173,198,234,290,327,336 $)B$&%&$&$$(,F%*$$'+(&)%$-,?&&,@-$>).$%&(,C&)-%*%(*%,A))-%,D#)%%&&/&%$)%,@&%$-*'&$=%$%)$*'$(,B#((-%=&'$,A'),(.\
+item_account_of_the_raising_of_a_frost_wyrm_page1:116,168,218 #*$$+%$*=%+*&(*&$?%%%&;$)*&+/-%+,H%>-)$.)$(($-,D%()%$+$%)/&%*%,I'%*\
+item_account_of_the_raising_of_a_frost_wyrm_page2:102 $+(-=-&%)$%+-+'%(';($*%++%),F%$-'-=@$*.%-'$.;-&\
+item_account_of_the_raising_of_a_frost_wyrm_page3:65,128,168 #$=A.$&*+.'$*,L-=*$*%$..)*%*,J$*--)'$$(&,F'()/(&+--'&-%+');%$-$*\
+item_account_of_the_raising_of_a_frost_wyrm_page4:29,67 #$).'+$,A%((%''%(&%)$,D%&%%:.$>*/($-%%>-'$=%-%-)\
+item_account_of_the_raising_of_a_frost_wyrm_page5:43,63 #$)+-'%(%(-%,C$.%,D*)%*&+'#($-*$\
+item_admiral_barean_westwind_page1:0 %*->*-$$-(>%E(&$+)%\
+item_admiral_proudmoores_orders_page1:72,109,145 %+(%$&*/-)>'&$()&%($,F*-&$)%*$&,E&+&**(&$)&,>%$$%('%;'(()<+*&&%)($'%\
+item_admiral_proudmoores_orders_page2:62,114,161,187,246,285 %/#$)..%$=*($.$,H&+%$*%;%&(%-$;,A$$;&-++&+'',@%%((+%,D%&&/*.%A--%+$,@%%)('*'%:%,B*\
+item_admiral_taylor_page1:56,113,218 $%(&*=**%%)+$%,L&-<$%:*%*''%,N&-)%%.$/;(&?%)%.?%&')%'%()&,I&$(%\
+item_adventuring_journal_page1:80,189,247 #&&%&(I>&%%+&%(%.(''(,F$%'%$*.%#(:>%%**&*)%%.%)'%/$'%'%$($,I$*$@&&&'))-%&&,M$(%'$)&%.)().$&$)'$$)%;**)'&\
+item_adventuring_journal_page2:64 !*-)++D=*(&&,E/()/('&\
+item_aegwynn_and_the_dragon_hunt_page1:92,164 %$%.%/%$))/-%@$)%:(&.*-,E%%&.&$*&)&&($+)$=%&),N$$%).$'(/+%#)+)%\
+item_aegwynn_and_the_dragon_hunt_page2:62 #-$*))(%:$%+$%($)%,K-:'%()%:-*%)?%&)+%-$%>-%\
+item_aegwynn_and_the_dragon_hunt_page3:114 #&*%&.*$&)'&.%%-%()$&-%&;(%&$:&%$.),M/'*.%=&*%(+*%&*&E%%$--*-&-$+\
+item_aegwynn_and_the_dragon_hunt_page4:104,151 $$'.&%+)$;;-)+$$(&-.'+'*+.%,E-%$++*)%+&%,H*%(%%)%+$$%)/D&-%++#()\
+item_aegwynn_and_the_dragon_hunt_page5:95,152 #$).%&)&'=(%)D(+'***$)-%$,C-/$A$&(%%(/<,A:%$*)&+&$)<$)--+$\
+item_aegwynn_and_the_dragon_hunt_page6:42,115 #$/***$%*),F>%+'%($$*<)-)&*&*,I&-%'-&%($;%(%&%%:%$%(&)+)&-$$\
+item_aegwynn_and_the_dragon_hunt_page7:82,156 #$*-*-$&$)%$-=+%+*?,L'A.**%:%%=$:%*%-,A+%=*&*/*-$+*$')*%$&**%B&%'.$$)$%)&$(%/\
+item_aegwynn_and_the_dragon_hunt_page8:46,150 %+&'(&%%(-%/&,B%'?+$($$**%:$$($&/=%:%-(++,L/%$'>:&)*($+:$&*&''\
+item_aftermath_of_the_second_war_page1:73,193 $%:)))'(?&%-$<$$'%)$,E$<)&%$(?*A&')&''#:)$(@%$*'$:*/$,A%:/&/$/&(*(%/(%.&*\
+item_aftermath_of_the_second_war_page2:124,198 %$*(&&&)=)$?%)):'&'*&%*($+-&')%((%)+,C$*)&&*)$(/*%$<%'&&:)$,D+)+&(--%-;$()%%\
+item_aftermath_of_the_second_war_page3:95,159 %$$/:.%$?+$*)%$>%)%+.$%)$$),B-$-*&%#.)&)))/+%,C&.*.%-=$((+%&&&(%+&(\
+item_aftermath_of_the_second_war_page4:89 $<-(*?'$-/;%)&;+&#*,G&%'-$(:%A./*$'$/+-%#?&.\
+item_aftermath_of_the_second_war_page5:82,165 $%$(($%*+'@$&'%$(-.&)))$),B-%$-($-'&$-)%<%'$--*%%(*,A($$&$$.=%)+$$(-+$%&$$;-)$$)\
+item_aftermath_of_the_second_war_page6:67 &-$)(%$(#&?&(/'(%'$%,F.%)+%-$/&%*)&*)%)')'%\
+item_age_of_a_hundred_kings_page1:77,113,138,162,227,281,306 #)&%&$$:&$-&(%*%-&&=%)&%,G-:(&-%,H$%'&%#*,E'%')$(,A*$=%'$*)$&=-(%/,G$)&#-*%&)%')%$'-%,E%/&*,C'+&%'-%)&\
+item_albrecks_findings_page1:66,174,199,293 #=*D%&&('%%;.$%,F&-($=%+%'&G'$-$&&%$'$%.%#(($.&-&&,F$&-$$,L/@$%%.*:$-&-)&$(*)$=$.,F%$*<%$)$%-(($@$*%\
+item_albrecks_findings_page2:91,148,203,249 #%%/%./$((&**%(%&'&+)&$()()&%$),<#(($.B''%*%;,H$&-&*%*)=&&&%%)%,B%&*')'**':,G/-:\
+item_alexstraszas_welcome_page1:26,76,122,188,217,223,245 &+($$,K$&+$$+'&&>/%,F&%)((-$/')$%*%.,%;*'(&./#&.$%'%*&&,I'.'*$%)&-,%,.&<$',@I%D($%\
+item_alicias_poem_page1:54,120,171,227,292,346,397,449 #%&)$%)%B$$&C$$',@#$$%-+&F)/?%+,H$$$**%A%;.%+,=$$#%*B$@?*&,E$$#%A*&F&/+),M$$%:+I'D.,:$$%$+'A$%&*-,M&'+$'-'P$%&,A$&&\
+item_allerias_diary_page1:40,86,102,128,181,241,275,299 %%()&&%+&*&,F'(%)(/$*(,Q&(,C''/&(%,>;&?'%$''-'$)&,C':&?%'&$)%*$&(&&,K$)&'()%&(,C$'&&%,M$%&.$;')&&%:($\
+item_alliance_military_ranks_page1:0 $;--:(+-*>+-*I=H-C++*/+-\
+item_alliance_orders_page1:75,157 $'($(*')$$%+'&*($(*$*$+%,L'.%$%+%&.+#&.#%'%&-%(++$'),A%+$&(.*$(*+&$()<$%%%-&*'(&\
+item_altar_of_zanza_page1:28,54,93,111,119,146 #%''&-%,F)'&&%%)),/('$')%$?,K(&$')%,-&%,)&%$)%)(%,A&%$(&'&*$(\
+item_always_remember_page1:50,95,164,202,249,298 %'&+>)/&$+',C&*+'//&$-,E)%.'%%%*&%%*;&*$)%)$%),A&%$&%)$(/((,C(%&:%%&$%-%$($(&,@$#($<%'$--%$&=,?%*)-%*<%&)%-*%)\
+item_always_remember_page2:88,162 $%**&%*$)*($($$B%(.%%./&($,D&#'$)%/)(%*$$+;%')($%($),C(%&+$($%'&&=%$&&+&&+%.$&(%'$:\
+item_alyxs_lost_found_notes_page1:42,57,107,122,148,176,200,230,260,292,334,362,402,456,492,526 $%**&%+&&'&#&%,C%'',>)'&'$%#%&$)+$*%&%',D'(%(%%,&-%)()%'&,)-%))&(-,+-$)(&'&,-)$).)%)-,(:$.*%)+,((*+'(-%$),*:)()$('&&-)$',).+)($&%+,(-(/(*/$&($$,+<-:%$($%(''+/$-,'-)+$%*)%(+,+/(&*((%'-,(*&'(++$-\
+item_amani_exiles_words_page1:29,72,111,166 %%-%%%,N&+$*$;&+/,B%)($'&((%&+,D*()$(&/-$(**'&,D&()#)+&'+$*%*\
+item_amani_exiles_words_page2:23,46,77,103,148,179,219 $$%.&-&,-;(%&,?.%--,J$&&%'&&,G$'+$$:%$(**$$,G%)%*'&(*,?&%))%;$%.,G'+)%++%$'\
+item_amani_exiles_words_page3:25,49,75 #%&)-,E&(&+$%,A&/$&*%,A%&;&'%(&+'-%%-($$+&&)\
+item_amani_missive_page1:26,50,74,85 $)$'+$$&,@%&%&$%'(,?%'%+(&,@&$,;\
+item_amber_page1:37,85,159,199,319,420 %($%:%+,O(&&/$(<*'%%,J-%-%+'*'$%''(&+%($'-,P$''&%'%:'*,H((%<*%++G&').')/$'/%&(()$)&)($,L'*%%+$//%)*$/*'%/&%)*%'()$'-,H+($%%:'/($$@%$-'%&*$&:)*%+\
+item_an_annotated_recipe_page1:107,134,194,223,256,328,359,384,406,438 %>'&.+;;-<(%<&;*/)*),I/(<(,<+%+=)-/.''%),D(/*)$$,B*#AD,<'&%*'*;$)-')(&$%:%(&,E&(=&/,B+%$$(,H%),O'%&($')(,G\
+item_an_exotic_cookbook_page1:10,29,49,64,82 &,>'&$&),<')+,@&'),<&'%),=&\
+item_an_undelivered_letter_page1:103,188,233 !)+.($''&$)%&-&*%%'%@'$(%.:$$-+,D&%%<(%*$%=#'(%-'*&<$$-,Q(+&;&(%)%',J/+$%.&($)%%:%\
+item_an_undelivered_letter_page2:74 %#'*%&%%<%%()B%$)$+%+',D)//:$\
+item_an_unopened_tome_of_advice_page1:0 #($=.%*%?$'*&(:#+<+(<*'%)$):+$;<+($/B*(+%\
+item_ancient_dragonforged_blades_page1:57,111,171,241 ()-$$.+*$%+&$%(,K'$*$&:%$*)%<%,M$%-%))@)$$$)%%$&)*$,C;&$%)&#+.=&:%+%$.,D'*:#%'$&<)&-$&-\
+item_ancient_highborne_tome_page1:61,171,225 &&+$+:-'*%+/%&,H$$/+%+?%-%:$<%%((+$)%(+'&$-%&,R''(%($*&&+%/%*%,H'+%%+$*$(G&(%%-+\
+item_ancient_inscription_page1:0 #$*$@&$(%**'')?%/$)$$:%$'&*\
+item_ancient_korune_tablet_page1:80,148,188,253,302,373 #$&A($%))<%-='&'+%&*,F$**&$*.*&-?%(%$($-,C'+(=&($*%($$,-)$I%)=/)%*%'*,D%('*&**&+$$)$,K$*-***%)&$*$%*@)&+$&,;'&&;%)(-&/'$(%$@&(%>%.\
+item_ancient_runestone_page1:54,107,152 $').%$+%):+$$.,C%&)%('$.+#)&./,B$'$)%'=%$*(&(,C'*(%*$)($-?(&%()$%:&%'($*%\
+item_ancient_tablet_page1:104,163 &%*$B%*$*$C&(**%%)$=%)%++&$(,G/%('%*)$%*(%$))$,N(%+*$&)&+%&>$:%'$+$\
+item_ancient_troll_skeleton_page1:41 $'+'&%*&)$$-,B*+($-&%%\
+item_annals_of_darrowshire_page1:90,167,194 #&)%:>)&$/(%%>$#*)'$).%,O'&-';A/($$.$:/($*,A.%()',D%-%\
+item_annals_of_darrowshire_page2:89 #%)$D%(%.'($$'$%).'-./*,J:&(&&$($+@%%(&+&$*%/#:$/$%)<%#+(%*<(&-*\
+item_annals_of_darrowshire_page3:40,100,194 #$;)-%;%,F*)%/:%=)%.$$)$&,C%$+%'-&%-?%/%=)'%))%<#*),D-?-$$((?-'%$=&*%/.\
+item_annals_of_darrowshire_page4:58,93,172,208 #$//&%+&?:$$),G'+).&#+$,D$(%+%$*%%)#&+@%*%%.%(&%+$,E'*/($*&&%,B%')'*%)-A&%*#**$+)(-$)\
+item_annals_of_darrowshire_page5:48,113 !%(:%-/&&-,L%$&%'+%%;''.%%(-.$,I$$(#%)-(%%A$&)+&().;*%&&)*$$)\
+item_annals_of_darrowshire_page6:82,132 !$++.()&()($-$@%*'-%+,F&(*%$'$<&-&%'$',D$--*(%%-*$*@'($-*$<%)'A($$*%(%$*\
+item_another_clue_to_sanders_treasure_page1:36,107 $'''(<((,B*%$(:'%+&%&%):'%$(/$%',D$&'(&:''))%')\
+item_apothecary_furrows_notes_page1:48,76,114,198 #(;=++(((,C-/'((,@+++%%&-;$,/?&/;%.&+$%%=;$&-/,G'&:&/'\
+item_aquatic_wonders_page1:64,77,134,188,226 $*+F'$+))%**%.&$(,*&$,A*+%'%%-/)%($$*(,I&*%':%&&-<%&&*,A($(;*$&,N().%$:&*&+%-$$-&\
+item_arathor_and_the_troll_wars_page1:107 $%$))(%'*)$--?%..*%@(%:&'*,K%+%';+&(/%)*&.@%\
+item_arathor_and_the_troll_wars_page10:76 #$*)/%#-&)<)'%)$$-%&$*(,D%..-$(&=&/$('+-%&:\
+item_arathor_and_the_troll_wars_page11:81,160,272 $%%*))$+%/;)'&)&.'*%$',K%+&')*%%B%-(('$+-'%*,J)%/&)&F(*&$)%-%.$%)%A%$$/$&?,K.&('.-:(+%\
+item_arathor_and_the_troll_wars_page2:65 #*%:($%>&%%*%*&'$(&,G%-'$'&$%+&&)&%%&*%.))%)\
+item_arathor_and_the_troll_wars_page3:68,153 &%%'%(/%*-E&/%+,H'(<%+(-%-%$+A)%($-$(%%,H/%**'%)).>$$)$&)(\
+item_arathor_and_the_troll_wars_page4:120,180 #:%%&''&)$(/%'$/)%(<$+;-%.$)+*$$)+%,F$?):)$.$$+<,L%+;+'&&$*:*+%$/$+%\
+item_arathor_and_the_troll_wars_page5:60,178,234 #-'&<%)-+$:;,G=%'%.)%$=)$%.&'.+%%>%+$)$+$%+$-$.,F(*+%*$&.+.*(%%,A$%&'+:&>+-&--((%)*)\
+item_arathor_and_the_troll_wars_page6:103 %').?%$+(&=$&&%)&-A%&*%%)%,Q%/*&*)$/:-*&+*+-%*=%.%&()$\
+item_arathor_and_the_troll_wars_page7:53 %;:%&-*&%&)&$,H*=*/-%/$)%-$'$.$$(%\
+item_arathor_and_the_troll_wars_page8:85,174 !&)'')*&+/$&+%;'+$/+-',F&*(%'%'/$&(*F&'&(<:%.$,F.&&*-%'&($$A&(*-%*+:$+)%(\
+item_arathor_and_the_troll_wars_page9:72,160 !%/&%***)'<*;$$'#&+,F%)+%'A%&:(%-)-%'$&%)(%+,N&*+(&$(&&%*%)#'*'%\
+item_archbishop_alonsus_faol_page1:44,112,212 %.:*:+%$(%,>&%)&'(%<@.)%$('$$(%,E$$)*'%)/&($.$-$@$)++%./*,P'.+(&%#-$$(=&%$+/&&)*-%\
+item_archimondes_return_and_the_flight_to_kalimdor_page1:58,135,190 &(<&(=*'%/*%,G)$)')%-/%?'&$%*<''%,K&'+---&*$.*,J('%-$$*+&*.-'+->%(=&&&)%+%\
+item_archimondes_return_and_the_flight_to_kalimdor_page10:83,127 !'+%&$%:?='%*)*$&%%)%.,K-&+'&&)%<+'&,*&-&'%&$>%-)%)&&\
+item_archimondes_return_and_the_flight_to_kalimdor_page11:50,137 #$())-%($**'(,J%*&'*$&+$$'%?)%($+$$*($*%'$$(&,D%')+%$'&B$*&-)$(\
+item_archimondes_return_and_the_flight_to_kalimdor_page2:77,109 %'&+*%*=?%&*/')&%'%,G'.%&'(,K((&:C-%%.)%*.%=)$:@%+\
+item_archimondes_return_and_the_flight_to_kalimdor_page3:63,159 ##$($&:$.<**%($*-,E&+($%''&>%)@>.&$;$+.%-,G*'%+%$-$$*&;'(&%'\
+item_archimondes_return_and_the_flight_to_kalimdor_page4:52,136 %-&<%<('%+&&&%,=+&'%(&')A'-%+$(&)%(%%-($,G((%;'-%/?$%\
+item_archimondes_return_and_the_flight_to_kalimdor_page5:59,153 !'-'&.($*$.%%*)/,C%%/(/%&)+@)'(%-$%-/&%(%%,M--:)?(+$)&(-&$&*\
+item_archimondes_return_and_the_flight_to_kalimdor_page6:87,176 $&:%&(-.+&$*%D&)&$+-),I*%((%+$&.A%.:(*%)<%'(,G'/%')+&<)%>+%):$*&*\
+item_archimondes_return_and_the_flight_to_kalimdor_page7:97 %//+%('))*A$*)'*)'(&%.$)%,E&/:');&+(%%\
+item_archimondes_return_and_the_flight_to_kalimdor_page8:89,198 #&.($+&($-$%(%%A%)*(%*$(&.,I-?&-'-$%)&C+/%'$/%-(/$.$,O*.%&)(&%)%&+%(&=&&=\
+item_archimondes_return_and_the_flight_to_kalimdor_page9:92 #*(&*/=G..%=%/%+$*,G&;-*/($&-%.%&-\
+item_archive_of_the_tirisgarde_page1:0 %+$$:-&;:\
+item_archive_of_the_tirisgarde_page10:93,141,213,315,363 %/):'%).&*$<%%'*$(&:%%($+$),@%/-$'%.%%-%-,C(-$-'%'#&.('%)/.+&+,B%.&+.&%=%($$/<$$';C%#*%#.,L&).+'+<'%'&,A&-&%)($+($%.*&>($(%/\
+item_archive_of_the_tirisgarde_page11:105,161,220,252,333,383,425 %;)-*&%+%?$;*&/=%+&:.%%),C''-$(/(&+&*%&,N)%?%%-&*(-'*%%',D)%)/)(,C&+%.&.$'&%-+/''+.&$&/,D().%+$A%)-&*&,(*-$+%-:(&,A%..$@%&.-%&(($(&$+\
+item_archive_of_the_tirisgarde_page12:77,162,210,267,299,358 %<)*/+)%'&.%$/**$),J)+/$&&)(&%-B%%'$)'.%)%&%,E=*-'*&$&&)%,F$)--)$-/.%.&,F+*$%-$+,B''B++)%*%%:,M%-$-.&=%#&($-*&)-%\
+item_archive_of_the_tirisgarde_page13:140,196,259 $;*)%+')#%?$+-)%<&$/:$&%-)<$&$)%<)-,O$$+-$A$./%*$$*,B&&&;%%'='$--$)$%,L('--&-)\
+item_archive_of_the_tirisgarde_page14:70,83,126,193,253 #;++=%)'$-&+*%/,H),@&))%*+-&,P$&+%+&)'<;*$+*)$,H@+'-?%)&#'.,H%*B#+.+&+$@%+&-*\
+item_archive_of_the_tirisgarde_page15:60,122,139,241,303,377,452,497 &:(('*-B%)*&,E:%$=%.)&/#*$%+'',B+-,<$%)?%';$$+$B''%-&&+%&>%($%*$,I%-+&$//(+%)$+,R)$/%.'+'*)C$/.&,I%-%'/$-B%--%+*,U-(*&#(+'*%&,H$%)'&\
+item_archive_of_the_tirisgarde_page16:58,121,176,231,273,323 #-(;&A//%-',@&:$-+')$..-%,S+/((%#('-%&($(,N%*)($-+&&<%'&&(,@%*%:&)&;$,F'('+$*+-$&/,I='*$&%+)*+/$'(%$\
+item_archive_of_the_tirisgarde_page17:101,173,216 %=).%-%%($:&%:A%*)$/:&.,F)%-+%()$&-'''$$*$&+/,J'&+%%;*'&),D&'*.%.%$-\
+item_archive_of_the_tirisgarde_page18:43,112,185,246 %*&(/&(**(,B%%:&&%)$&/$?&%&:)%,K%$.*.';$&;:%$+*%,M%++'..:%))*$<,B$/$&-%%/<'$;'%'\
+item_archive_of_the_tirisgarde_page19:19,28,45,64,93,145,192 #>,@,A($,E)%,J&-+(&$,E$+%$(%.*%-;%,J)%%+<&-(&*&,B&%$%\
+item_archive_of_the_tirisgarde_page2:65,135,168,227,283,321 %-/$*&.+&G&'*&,@&*$-.:''=%--&$*,L%'+$'&('*,@%-&..-('.&+%$,I/'+*$&+-..%,I'+-%(($.,D;&&*+\
+item_archive_of_the_tirisgarde_page20:139,220 #A+-&%$''&**&%)''C*&$':<&'%'+($$)>*$$*,F%'+&-)-'%)$.&**'$.#?(%,B/%)>%;$$).%$*;E$%-$-$'-\
+item_archive_of_the_tirisgarde_page21:128,187,277,324 %?()%$--$/@)(-($($%A<.>A&((,C$&$<*&':%/(*&,O%*$%+(%+$)%$*$;)>$%:)&)&(',D&$*&-/(-%*,G%(*&&&'-?%)&((%&*(/&(&(&*&&))&\
+item_archive_of_the_tirisgarde_page22:106,255 $>(=$$)%=E=$%(')D;)#.,D'%.-+$$;..)*?&'%)$':&($&?&(&((/-&-;&&,I)(-'(--&-)&->&*+(''$-/&)%*%;$<)$(\
+item_archive_of_the_tirisgarde_page23:148,173,250,296 $?)?$)$$)(%'**&<<'%)%D&$+-$$*-G'-'%#,I/(&$,I$*&#</%%)*=*$++<$#(&,?$*)#?).$$((,C<$==%-+#(--('';%*%;\
+item_archive_of_the_tirisgarde_page24:47,99,176,261,321,353 #$)$&+-?=%,C-):+$('%&)-,I'$<(%%-+&++.&++$$)*,H+*;''%=-$%$(*=;%'(&,M$())&+?>)*(',E$)($%))&,G%%'&%(-%*&%-*%\
+item_archive_of_the_tirisgarde_page25:198,247,336 #E(--&%*$.A.(<-#%+)$=E%*)<'&$)$$*:&*+:+'&=%&.,L%'%)%%($'+$$)%%'*,C/(%%*)%&&*&$>.%$%&($-&;)$%,G$%'*&>&.-%<$%.)&&:'+%?&\
+item_archive_of_the_tirisgarde_page26:112,273 #<)*$$)*%;+*%@)/+%(&:%D$),I&%*&#($))-$)*$)+<)%/+D$&)&;'%*$&+=B%$/%&<,J.*$)<)(*%&$'*')%#(%/%'&*('$$(%;?$)('&%\
+item_archive_of_the_tirisgarde_page27:82,145,262 $?(:%-).</&(%-$)+$,F%$)%%(&:'+%>%#*'%,J&%'%:%%)$)%$/$I%=%.+$*$&/+-)$($&,H'-&((;\
+item_archive_of_the_tirisgarde_page28:131,181,206,213,253,295,331,372,436 &>)-%*%/>*%%(*A%%-+%D$()-'-<),B$)%';%$%)>%+,F$%&%%+%,B,<@<'+',H%*&-+&%'*,J&$%(<+*,G$.&()$%/,P%.-%%'%*(/$%-($'&,N%%'&/%(&&$&($+&$\
+item_archive_of_the_tirisgarde_page29:50,83,156 !.-&*&'%--%/)*,'A+/%,C%$)&*$''%'%>$''*&;&&$*,H)&+:$\
+item_archive_of_the_tirisgarde_page3:79,165,226 %;-)%*&-':&$*.'-&.,F)=$)%>&)')(%:%'-&$/-,L$'/)/:&.'$-$&,M%$&:(:A%&*%+'$*&*\
+item_archive_of_the_tirisgarde_page30:121,221,282,327 $A))%%)$-D+-$'G+$-&(&)%-%&>%),>%$''(%%&%($&A@C.($():&-,O%%(%$(%)('(%+%$+-,Q$.#'.')$%<,H$&)&D&#'-&\
+item_archive_of_the_tirisgarde_page31:106,213,230,238,273,319,353,381,422,435,448,467 %C())**$-B++%&I.?%(',C+(-$(&)'#..$)A)$*$-(-+&$($%&$$*,G&*&,@,<G+'$,I$+%'%&/%)%$<,E$D?+,>$$)***,A$*$&')*&$()&,E%,B$%,B+(*,>$.*\
+item_archive_of_the_tirisgarde_page32:124 %@(:-%#*((*F&=$$)'%:.&$*<%%+&),C%%%(%$'%%:G$.)$+(+%-C$$-%#-<\
+item_archive_of_the_tirisgarde_page33:93,106,173,264,312 #&*''%#<($&*=%$&'&%$.%)&+)$;,H,G$%'*%*$)*%%('?&'%(*$,G+%-&$('$%($=$%&)&+%)/'/(%&%,L+:*?/&%$,G&:&$;%-&+<'%*\
+item_archive_of_the_tirisgarde_page34:67,145,187,261,325 #:%/--/(&(*$%)-$,F%-%:&&=?$%)$-$+$)(&)%,B%-$)'+;,P'%:-A(-%'*%+$*-*,D&$-*;%.&$(&*&:&&%$,C-$(/$;(&(-%-%/\
+item_archive_of_the_tirisgarde_page35:64,115,149,207,274,328,375,405,416 %?-+$(%.*%$<+(,D&%&&*$-&'$'%.*&%,C-((&),O'/$&*%&.&--.$,L&'-%%.(>&&%(%$(%%-%$%,D&.=%+;&(/&,E).+:&)*%&,K'%*%')%,F%%,=%.'(&)%)-$F%$$&--$''\
+item_archive_of_the_tirisgarde_page36:65,117,153,191,242,305,358,408,435,473 %<)*.)/$$(*%$+$,O'+($-&-$*.&,M%'+%+/$',F'#:'B*,C%-=:%+$-+%(,?B)+$%=-&-$*$,M$*@%+%::'.,A'#/=&:&#'*',G$%%'%(*%,A?&&)%$*+,B%/+&:)$%.%*&&$*%)\
+item_archive_of_the_tirisgarde_page37:79,131,214,288,320,396 &;(*&''*%$/C-$(;&*,C&&(%)$'(=-),N%%+-)%&).$>%A)%$-$&+,K+'**;%)&-%)+&+/%'&,D$.)/$,K)%%:&-;$$+%E%.'((%$,E:-&$*%-=&'(&&&(-&&($\
+item_archive_of_the_tirisgarde_page38:96,212,278,329 %<))*.-$;&(/%'-)*&+%*%,N'-($'*(-'.'-&>&/$-.%*)')*-%&$,N&%&%;%))$+%?%(%.%%,G%&.%-((-$$)$',L%$)$+&%%'=$&)&&$&'*$\
+item_archive_of_the_tirisgarde_page39:47,73,115,185 #*-%(';&%$(*,F$&&)$&,I(-%+&;-%,F('F%.%<$&:%)-(,G&*#-$:/$&*&\
+item_archive_of_the_tirisgarde_page4:49,122,187 #.:($$/'$'+)%,A&*-..);$*%/)+(,N$*%(((&%@$/&--,Q(*$--;$@%(-:'@%&&*'%&%\
+item_archive_of_the_tirisgarde_page40:68,97,160,219,258,336,388 $<)>&&(%%+$?'%)$.,>$+*'/$&,>%*%%+&+&)&<%.$*,M$%($(&)(%?%.%()%,I-=/)%.,@%)$F$(&-.+&++$:%-,I($;&$.'-(=*,B&)-&'(.B$%%$%-$-&.&(%%\
+item_archive_of_the_tirisgarde_page41:33,77,111 #.(.$*$,E&.&(=%()%,K%-*''(%(,A&$&$$.;'*+)-&*E&+%-%;-$\
+item_archive_of_the_tirisgarde_page42:92,141,212,268,325,404 #C)@(&+)%.%#*B..')%,E%*%%'A$%%/$),J--/&&(<)((%)%-$&,M&+%/%$<%(%*&=,E&$/$/(/<-($',G')-(-/-%&C$%&(&%$-$&,J%$&:%&.A.)&%%('&:&'(D'.+%-'&($%\
+item_archive_of_the_tirisgarde_page43:90,118,155,247 &:):%+&$+(%$-$D%&+%/.$$*,>'%%.%&,F.<*%>,B%)$$-&%$'=%)&+&%$$*%%'+($;$%.,K'$%)%$$\
+item_archive_of_the_tirisgarde_page44:60,134,197,253 #+):%;;..'*,D%%+%+*+%>$/'$-)%&%#,Q$*%*.+&=.&%#*$>,@)%&)$$=*&*-*%&(,B#':(&(&-&*:&&+\
+item_archive_of_the_tirisgarde_page45:79,145,217,241,310,376 #=*<%*%/.%:;-$/&&,@%%)B%-$*&%*&+%/,M($':&/%+-&A%&$*(,N.&#(%,D%)&'$&'-%%:?*(*-&,F&/*&.%-%)%=(&(%%,K/')$*-%)\
+item_archive_of_the_tirisgarde_page46:119 %'&B.-%%'+@$$/&(*B%<&+'$-&$:,E&-&*%+@'&)%/'*%+\
+item_archive_of_the_tirisgarde_page47:76,120,173,231,274,362,448 $D((?'$$)%.%/%$*$,Q$)+&*;%%&$(&,C&&.-%*%>%-'%,H/%$+%$'$$;$**-$+,D<($$*+&-%,G&$>E++$*%')?$*+$'&&-&,B$*%*%;&-$&A$./.='%%,J*+)(':&\
+item_archive_of_the_tirisgarde_page48:118,160,213,302,364,458,513,539 $@(/%)$&A:*%.:%.$+)'.@%)$,O$+&(($.%-(,E%-'+'</*/$%,C:$&.=&&+.-@-%;$*+,L$.-&-*-$+$')$(&,M%/'.&)&+:%'><$+-&+&%,R((*$$+$;::/',?&./,F;-*&&&\
+item_archive_of_the_tirisgarde_page49:69,103,187,236,308 %?):'%(&)&*)(&(',L%.&.%+$,F(-(%%.-<&%$&-;+.%-%:,A)%-%$(&/-*,L'**%%=-#)-%+&*'.,O%(&&'$%$>'$&<\
+item_archive_of_the_tirisgarde_page5:133,163,253 %.)(&*>%*?$&%*%*:%+*&%&%$)$$.)>$$)$&.,J'/%%*,J))/*/%*%*>'&-$-;'$-,O&%%%*&)%*$$\
+item_archive_of_the_tirisgarde_page50:85,141,223,255 %%$.)'/(?)$+*/$$($A$.,A<&&#&+')'$/$&'(,H$.-%)%*=$+$+(&%*>%+&%%,C$*&'&%+'$,C$'/%$+$%)@$&)+%*%;'-%?);=&&+\
+item_archive_of_the_tirisgarde_page51:31,69,98,147 &(%&'+)+,<'&:%%-$',K&&'%%'%(%,C(*((*&&/%#'-&+',)<&/\
+item_archive_of_the_tirisgarde_page6:75,122,243,306 %.-($($%)'?$$&%$&+(-,Q$%)*%)-/$(&($,C&/.(%&-&'.(@&))-$/$&-(*/$&:*'$,J%:)/B*&'(+&/%,@'*'#&%()&%@/'&+&*&&\
+item_archive_of_the_tirisgarde_page7:175,195,240 #:)*&)+%)>%&%-%*/$.-%+/*.%A(::*%$*='&&*$($-*$,C+&,H%)%)&<&(%*$,I$%)&**&*.&.&\
+item_archive_of_the_tirisgarde_page8:72,112,189,267 #&%+&%$'$(&/'./%';(%,J(&;&-%&-,F%*%:.&)%)?)&<%%&-&,I&(%#*%&).+%'''-%:$'+%(,L(+%)$()&)&*$&\
+item_archive_of_the_tirisgarde_page9:144,221,251,288,340,373 #;(*&):&(+%%%*%*-$<.%.#$($&B)'*&$.%(*+&&%+,?%+%%/'&(*%&-&'''%)/&%'$%,E@&''%,G)'''+%+',E%.-$$)%)%-%+$%-,@*%);$&&,F)%>--'<%*$\
+item_archmage_antonidas_page1:113,150 ':?++$%)@%)(%:-'(.$.%%?%($'-,;&>&%%'$*+,@'(%**\
+item_archmage_khadgar_of_the_kirin_tor_page1:49,107,126,175,193,203 %:>$$--+.$,?+-$%-/&*''&/%,K+,K((&':+&$))$*$,D%&&)),-+*,$+:'.%\
+item_arellas_fireleaf_page1:0 $+.()$$+--$>*%**%$G\
+item_arthorns_research_page1:91,159,207,279,312 %&&.%%>&+%+#%%$$<%%-&<$&&%)%),B(%)&(&$;&$)%&*&&.#%'($*,@%$()$<$%%.$$%&%,H&&=>%%*%&='%&.%)'&%,B%$):%%+$%,B&*%#*$%(&'(\
+item_arthorns_research_page2:99 %$+:$*$$+$+&/+%=).'$@%%*),H$%&%#*$%*%>%*:$%+%*%$=\
+item_arthorns_research_page3:82,145 $&'*--+%&'*%&$*$%)=%)%)($$,B&'-(&$*'%/$%%$=/&*$&$,*\
+item_arthorns_research_page4:63,122 $$(:%*))#%;#&$&&&&%($%,E%).(%<%(*%(*&)$,F'#=)%*%=&&%%)$%<+(%&'%\
+item_artificer_maatuns_journal_page1:67,126,215,278,361 #$(($*$(&=&%'%.$%&(('($%,>%%$+$(;-$/%-*%%+,A()&$%#)+$&%*&%-)%-').$+%&+&+,C(=%%*=($*%&+%%'%$&,B%*%$:%%'/)&-&&$$+.)$%'*%,O$.%'$)%/(%((%(%(&(&&E$&$:+'&$%-&%($\
+item_assassination_note_page1:0 %'*%%***%$*.$''/(%:&$/:\
+item_assorted_scrolls_page1:163,220,263,293 #@@(</&):@)-)&$:D%+$&;+--*&(?()&$,K)$(#<$-%)&$:*&,J(('=%(&&$*,G.)()#(,C'%':'*\
+item_attention_geists_page1:72,123 #$'$'$&%%(/$'$'')*&)&*/(',@(++$:*%)%)'&,G.\
+item_attention_immediate_evacuation_page1:74,142,256,310,336,363,391,441 !('$%B'(+'/<%&.'.',@$&+&*?'E+''#%+/,?-$+%.$)$$;$&C$&&&(%D%.+%&(+$%(-$,G$%&)$+%)&%=&%(%,L%'(&+,F:$&&%,I&$%:$%,J$%&*%%&:%'%&.,P(&:%.\
+item_avarice_page1:15,60,131 %,G'/-$*/%$:,F(%(+%&*&*))((%(&*%&%,N&&'($%;%*$').&*)'+(%\
+item_bad_poetry_page1:26,68,84,116,128,145,171,193 %%($&$*$$,B#'$%)$%<$)('$,C-,D$&+(%#+%#(,A%$,@%$%(,A%%(/)&,=:$%'$,@*$*>(\
+item_baelogs_journal_page1:35,62,114,153,192,225 %$$'$)%'$*$,I'$.%)&%,B)%(+$%*)$'*$+$)%,A'$-$$*'$*$,L&$)$$''%(%(%$*#,B&'<$%)&$,D\
+item_baneshadows_ledger_page1:95,146,193,220,258 #*F#%+%)'(*'G&-.(:%(%$,F%*$:&((*$*+&%,F%*&(&'/((()$(,A$*$%&&%,J$)%/*$(&(%$,A%$&+%<%)&%\
+item_baneshadows_ledger_page2:53,110,131,210,241,321,358 %*@<%+&%)*$$,C'%$.+&$;&*&($$*,K$+')$$,=/'.&>$'/)-D$%(&%*(,?($%&+<,E'+$'%-&$&(&('$**A&(&+%,K&%+%$/*$(,F%$%''+\
+item_baneshadows_ledger_page3:85,147,192,242,334,387 !);*&*$&/$'?%--%.'$+*,E.%-'.>'%'&*&&&',H&'$&=%/&*%',D;&%A&%-&))<%,);*+(;=(/''@'*$**$%,N&(&%F&#(&&)&*%,E#'*%.&%&&@%.*&*&**&''\
+item_baneshadows_ledger_page4:51,83,149,206,250 #(@;-&-'.,B&.(-*&,D$&&(*$&.&$)=&$*$/(,H'*.$-)&%(%+&;%,G*(*$$($&.),L$%'(%('%'$+'(($\
+item_baneshadows_ledger_page5:47,110 !)?$(%-'+%.,A$%(%'.%)+-.$.)$',I&&$/%?%$.?&+)&*&%')+\
+item_barely_readable_diary_page1:30,61,122 #+'%('$&',B$%$((%&$'$%,D$&&($$(&%$'#%'.$%&&&%$%%(+&,=#&&&%&\
+item_bathrahs_parchment_page1:55,71 #*%&'&'%)%'*%)%(,P(.'&,'-%\
+item_bathrahs_parchment_page2:63 &<&&$)&$:$*&$-*$:,C&*&$/&($)+$=$&\
+item_bathrahs_parchment_page3:73 %;>$-%$:.%<;%$(,I$=$$<%>$&@%$+')&*+&&\
+item_bathrahs_parchment_page4:85,145 $)$'@(*$)&$-$%(+$%/.$%+,O*/*%--&%A'('%'$',.&$.%+$&-'\
+item_bear_witness_the_watchers_code_page1:69,103,171 #(+%**)?%(+&'-%%.$,C<%';)%(,=$))=%&?'&&&#)%/&$+&',<+*/%(-%$'\
+item_beginnings_of_the_undead_threat_page1:83 !%+-(/&'*+%$.%)C+'*',G%+%):%;&*'$+)&=$*%$)$'*.%$+\
+item_beginnings_of_the_undead_threat_page10:20,132,208,276 $'#-,D'&)%)*'&**%(/%%)$$+$A&%-%+#)-'&+,L'&&%.&'%B%()(%)$)&=$,I+(((%-'/+*'*$;$,M&-*&($\
+item_beginnings_of_the_undead_threat_page11:63,144,214 #$()-%&(=+&#)+$+,K)&&&=G%&$+*$$*(%;%+,J&-%'*%.:%))>**),F=-$*;&&'*%;=$)%+%'$%(&$(\
+item_beginnings_of_the_undead_threat_page12:26,89,157 $$)&*)$,A<&-=$-.%+&:%$(,@<)+%(&'-&.$>%)$($$,B$)*/%+(&&&<$'$&*%&%E%)$%($$\
+item_beginnings_of_the_undead_threat_page13:67,121 $/'+.%&+$)%)($)@$,E$'%$H%'%*$(&)$,I&(-%$)&.%%\
+item_beginnings_of_the_undead_threat_page14:60,138 $'$)%()%('%)$+&+,T%?/$(*)(=%%)).').$$,C'(*($%B%%'+&%+/&&$\
+item_beginnings_of_the_undead_threat_page2:61,102,141 #'($<$-&&.(+&-%,J&%.;-%)%,I$&$(-&$--((,>?$*$(*&%=(%-')='%&$(()%+%*+%'%\
+item_beginnings_of_the_undead_threat_page3:52,140 #;&%$)$$=$+/+,B%+:.+)$/$%&$)&$:&&.$+$%*,K'**(&':%($&*\
+item_beginnings_of_the_undead_threat_page4:84 %%(+/-$'$$-$%($$)=$''+)$-,G%/)':(%$/&?A$%(&/&\
+item_beginnings_of_the_undead_threat_page5:55,105,156,200 $$%:%%;$%*%:+$,K%)%)$.((*(&)&',B&;:-*%=$$,K(*(+*:.,I%$/%*(&&<''&('.$\
+item_beginnings_of_the_undead_threat_page6:96,157,223,255 #&&;%-;'%*&@;*$=$*&+'-,F:--$-%/++.$$,K(/)$<:.-%'+(&),C<)'*'',@:(&&+++)#%(%'$%+\
+item_beginnings_of_the_undead_threat_page7:54,97 $;)-+(#(&'+&$-,@&$%)''($/(''(,?%)$&=$%:%'/;%%/*%.\
+item_beginnings_of_the_undead_threat_page8:94,147 #<)$&(&'='&.'$*#%-$=:&))'%,C.&)>$'*&$*)(%,B&'/+*%(%./)\
+item_beginnings_of_the_undead_threat_page9:96 #)<&&)$(<%(&(+%'&%=&.%%'(*&,J$.-'&-<(%&<%*$$)-%$-:$#--\
+item_belamoores_research_journal_page1:91,198 !*:)$$)(%+%(&%$($-&&>.%).)&,B%)&&+%*&&))*'&A%&'(-$)$((%&;-&',G+&$$/)(/$.$-'+$$+)\
+item_belamoores_research_journal_page10:103 $%(%&+&$:-%+))$'%A%%-&-(-*$,T$(%)%-'%D%$(*$%+/%$+)$'\
+item_belamoores_research_journal_page11:139,187,242,269,282 %'()&''/+&&+:%$&&+$%'&'>$*($%.'&&F.%$$/,P$(*%&&'+%(/,N.$/('&//%.&*,B'<),F'$*,.'$-\
+item_belamoores_research_journal_page12:26,40,45,57,65,148,174 %&%:&$,C%%''(,(,.$'$&,-(,.$)/$$($'+;$(&&*&(*%-&%)%',J'%$+%'',@&%&\
+item_belamoores_research_journal_page13:46,102,163 #+:)'$'+(&&,H'*$&&<:/&*$&,K)*&+*G%$&$')$',L$)&'($:%$&';%('<$'*&(:+$\
+item_belamoores_research_journal_page14:49,183 #$*%-'&//-)$,C:-.$;%)&$?&)$(%:%*(+%->&(/'&--*',I&&'.$'*''/%:\
+item_belamoores_research_journal_page15:122 !%&((:(-$<'%-$$?%&(&%/.)**$D&%-%$,G($($;*%$*%;&/:$&%*.%%&*&)\
+item_belamoores_research_journal_page16:48,127 #%$)$$-$'/#(%(+$,C($;)%%&$&(C%''%'&%%'%&%'%&,I$%&'(*$&)($($%%/$C&$%'$)'(&\
+item_belamoores_research_journal_page17:71,128 !%*%('%)&&/:&()%%;)&,F%()('%&)/&&%$'*%,N&*.%*'%/%%(%&(\
+item_belamoores_research_journal_page18:87,146 !&')$'+&-?%))+%:$)%$:()&,E&+&+*$$+$$:-%)',I'$+-&(*$%*('.;%'%&F%&$+'((:\
+item_belamoores_research_journal_page19:88 #$%')-%B$&&(&%%.$%>$%+/%.,E$&'&&&\
+item_belamoores_research_journal_page2:20,186 #$&%$+,@$'($'-$'$$)%:%'*(&-/%%%&(%&-)()'>'(%+&%?;$%'+)+$$(+$$,C'.(%+()>%)%/&%$+*)(\
+item_belamoores_research_journal_page3:85,144,246,270,294 !'$'+*$%*%/-&*$%';%)/$)($%',B&%%+&&)'?%%:%'%$,J;)'&'%'-$')&$-*&(*)%?%$%*/''+,A&$($*(,A$**+,A'&-%\
+item_belamoores_research_journal_page4:0 !(&-$/%+%)$<&-%&+(&;+;$(=%)$;$&G%;$-+%$*%:\
+item_belamoores_research_journal_page5:154 !&)&$-%&-%&($+'*+C%%&+$.&&&%+$)$D$'$%*(&:(&)'&(%%-,=$&&*\
+item_belamoores_research_journal_page6:63,184 %$*&+%$-%/%$(%<&-&,D&$)%*$:%.'+&+(B'+&*%*&)%?%'/)&*(,C%$/+%&<%')$%;%':\
+item_belamoores_research_journal_page7:56,94,122,200 $%/%))%/&+/%,P%%*&$%+&;*&,;'$%.&,L-&&>$+&+$+&%+'&:%+#&#),C&-%\
+item_belamoores_research_journal_page8:54,106,143,220 #&$&&.(%)&:$&*$,O$$)&'*$*%'.&(*',D%$%($%'%*&$.&,@%*+*#+*)''=*$.-+(',C&$(&)*+=$&$'&@&'-$%\
+item_belamoores_research_journal_page9:39,98 #$(%&+%:),J(#&'')*$$@$&'$&(%*%%,A&%$%*%'&;$-$:\
+item_beldugurs_note_page1:111 #%+$/&*%;/%A%$*(($&/+%+&'%%+$-&',D.(&/+$*&:$%-A+$*%*&&\
+item_beldugurs_note_page2:71,122,173,192 !%'%@.%$)$$'B+&.%.,B&*$%%*&#+(<:%&,?'%=)'.<&)$%$.,.+&'%$&$,.#'&\
+item_beldugurs_note_page3:61,132 $%**&-(&&&.$+(('$,J*&&;%&'$%=%+;%(()&,G$;$%<<(*%=#%+$\
+item_beldugurs_note_page4:57 $'%)*$+%($$)%$&%&#($$-,A$\
+item_beledar_the_emperors_vision_page1:67,90,149,212,279 %+:(%+**%*+%+(%;,B$+'&,G($+$=&$*+/*%(,K&++'&:&.'$*+.,L&-:&+.+$%;$-+$,M+'+&\
+item_beledar_the_emperors_vision_page2:56,115,207,258,280,341,402 !$)$C#.+)$-)&%,E%-)'=$%**=*'*,@%)&C$$*(-/$'>%%E%+'+,K:?%(%%;.&*,?-%&%,F.(&+:$*)$($%)&(,L$*$$-+:%&:-?%),@%(%+%:&(+\
+item_beledar_the_emperors_vision_page3:36,75,128 !(-%&$/+&,B.:-)&$+(,='+%B$<&-,S*$*+-%.$@.$*-'%\
+item_beledar_the_emperors_vision_page4:32,67,88,134,177,211,256 #&%(%-(,L&$%%/+.%,D%(*,E&$&-.?&$)+,D'(.$-A%'$*&,-%))(%*-,C%*'&/$$*'%',N%'*$%-%'*&%+&$+%%-\
+item_beledar_the_emperors_vision_page5:29 $+**%,H%*(/%\
+item_berards_journal_page1:77,96,114 $'*$+/+$%*&%)*%*+)&%*$',D&),H%&',F$%'$=)$%--(%)>%+@)%(\
+item_berards_journal_page2:75,143,198 #&%)%)%.#%(&*$+$$+%(%*$*(%',B$*/&'-&)/&*'*$%)%&,I&$$*&)%%%/(;%'$$,L'.'$%()$%;$%&&.\
+item_berards_journal_page3:52,107,154,219,287 #'(%((.$'($($#),O%)(*$/&&'+&#/(%,F%')(%-:*$,R&$)#++:$+#+++.%%,I%%)$*$*$)<$))-$$*#&,Q=#&'&'*+'\
+item_beyond_the_dark_portal_page1:80,148 %'#&*'.C%*$$).@$($$&*%,C%+%+%%+$%(+B+)'.&,B-%)$'%*.%%+.=&((%'$&+$:%%(%%*&*&)\
+item_beyond_the_dark_portal_page2:99,167 %*&-%)$%-(%?'-#?&&*(*&$&)-'$),>&%<%+A$*+)%&(*$),F&&%&$%(*<$)?$$*)<.%)%*.'(%+%&\
+item_beyond_the_dark_portal_page3:65,154 $$.*-($%+-/(%)$*(,C/)'&%'*>)%)'$$$/%.(.%)%+%,D-%$&$($%*=/$$::-$*$):$&+%&$*%+)\
+item_beyond_the_dark_portal_page4:0 #%%-%)%/%+%-%*+.%'$'&*$()$+*$%\
+item_bingo_card_page1:84,121,242 #))?%.$$($$++%%(+&$>'%*&*'$,+</'&&%(&,C():&-(*/.'(*&$(%)$$*&/$)$<%%&%('$(<&+&,'=/%&&&(%\
+item_blackened_pamphlet_page1:33,54,74,105,172,214,289 #$)*.&(%,D%<&,A%:$,D;)%'%&',B&$'')%&'(%&=%&$..-$%,F%/$;$(&$(%,J$&%+%)*&+(*'--$'')(&,N%$%$&+&-&&\
+item_blackrock_invasion_plans_page1:0 %/-%.($)%$*-$*\
+item_blood_elf_plans_page1:30,50,70 $*%*$%)$+,<?$&&,/&&(%,F\
+item_blood_oath_of_the_horde_page1:17,59,104,136,165,189 $.,B*%(*%$()&(%$%,D%$%$')%/%-%&-$$,@$'&(%))%$,G$$%+%%-,E$%$($%+,B%'*'$&$*$&%'(%$\
+item_bloodsail_orders_page1:73,115,166,225 #/*&+%'')<'=%$&(&'%),B&)&+*$$)$'$%'$%,@%*(&(*&$).&-$,I);$(;$$&%()$()&%*,B&':&=&$%'$\
+item_bloodsail_orders_page2:43,72,106,137,167 $#'*.$&$+$&(%$,E&&%'%&&%$)$,>''(<%'$'%,A$%$'(($.%,D&$&$$'$%(&'$,?&-$/%.)%&%%&&$'+%.$$\
+item_bloodsail_orders_page3:31,79,154,240 #%%&'&-$'%,B&**&&&/(&+%)%,B'$+'&-%=&&%.$-$<%*-%,B&-$%'&'%/&%(%$=%'($%%($')%%(*%&,A=\
+item_bloodscalp_lore_tablet_page1:0 %-&$\
+item_bloodscalp_lore_tablet_page10:75,126,208 !;.%&*)%*$&+B%%+%$%-,E$*/(/-))%-$,D-'$-%$*)/%$+*@*+%*-$%,A/*&-)&+&)%(\
+item_bloodscalp_lore_tablet_page11:29,62,111,134,164,206 !%$:)*),>&)%%''))&$,A%*%&&(*$%%+(%(%,G&)')&,@&''$%((,J%&-)&.$'$+',C%&$\
+item_bloodscalp_lore_tablet_page12:38,90,149,202,239 #$($($<&%/,E&&*&#+(&>$$**&,C$&&)$:$.?%'-&)&,C#*%)$)+)&$)%*)$,J$&)-&*$+$%,D%(&-%%*=\
+item_bloodscalp_lore_tablet_page13:41,89,143,170,209,262 !$)=.%)%$&,H:-$$-$$;+%,J%)$&.%-%%-(&)*',D.(($*,@%.%)%.&)*,B%+(''*(?%%*(+,?%#%&\
+item_bloodscalp_lore_tablet_page14:45,89,150,185,237 #$&$+&'$++*&&,H.$-*&$%+/$+,<(<)&&*+;%%'-$&,J%-%$+($.',?/&.))$<$&'$'%,H%<%'++/%;-%\
+item_bloodscalp_lore_tablet_page15:83,123 #$%)>)($/$E(%$%<%($*($&,D$%A&&*%-&,D$(*.%+\
+item_bloodscalp_lore_tablet_page16:0 #&.\
+item_bloodscalp_lore_tablet_page17:50 !&'%)')$*+%)+%,H('*&&(*)+-%&*\
+item_bloodscalp_lore_tablet_page2:95 $#*&$*+.%)&%:').)$*%-%-%+,R#)&$)+*)$*%:')$/%*%-\
+item_bloodscalp_lore_tablet_page3:65,141 #$&&-+'+($:%=.))$,@$&%-+&$+-%'*&+>-'$(',E$'%+)$*&$)\
+item_bloodscalp_lore_tablet_page4:0 #-$\
+item_bloodscalp_lore_tablet_page5:56,75,98,145,187,241 #*$.$C%*$%*%+%,H%&'%,D.+&%,A%&'-%'*;$%%))%,='-&)$%:$%)),C%*&*/)-%)')*&,A&-+%&/%$&&\
+item_bloodscalp_lore_tablet_page6:23,44,74,147,163 #$&%-$%,B%'&)($,=$%&*%)%$,I&+&'*)'''%%@$$'.$&%)%%,H+',>.%B\
+item_bloodscalp_lore_tablet_page7:0 #)%\
+item_bloodscalp_lore_tablet_page8:64,136,199 #+%&-$*$?;&%(+&*,C()%&*&-$**'&<%;*(,J%++&)''<$*%'$*-*(,?$&*+\
+item_bloodscalp_lore_tablet_page9:53,91,156,237 !%+/%&/+'%).(,C;+?)'&,?%+(&++%(%'?$&*%*,L+(('.+*%>&$))(&+%*.,H&&)()$\
+item_bloodstained_journal_page1:35,73,122,162,189,210,261,300 #'.$$+%+'$,A/'.$(*&+$,>$%>%%)<-%$/,C&+);+%$,L%)'+),F$'*(,A'*A%+$)(%&%&,J)$%--''$&&,G#'):*&%*%\
+item_bloodstained_journal_page2:141,193 %.(D((*.(*/%%$$'-+$&&:&:(#*.*%$*%%(.&$,M%-$$$;.*$.<,F$-$/'-.*\
+item_bloodstained_journal_page3:87,138,158,179,209,273 %*'.%:(*%.&'*?)'$**&%'$$,B'%'%-%$+@()$'$$,A%&),G($&%,H&;($+,G)&%%%%$(%:(%&+&%)*%&+,A($&$**/$\
+item_bloodstained_journal_page4:36,82 %>(;)),@#$&$/$&-*'%$$*$&,B$+$*((&$*+(%($&.\
+item_bloodstained_journal_page5:47,101,159,199,230 $-'=)+$/%&,D%($)$%$);($-()$,L&-&(%%+$%(.&&-+,H$&$(&'*+%($-,A.%'&#*%'%,?+#(+%%+$%(\
+item_bloodstained_message_page1:35,73,115,156,166,206,234,266,288 #.%$''('%$,H/'$%(&%&%)&,E%:%')&(&%&$,I/%$&)%%&$&%$',J,B#'#&%'($;)&%*,=$&%$('&-(,;%&%)%:*,E&&*$'%$%,.*\
+item_bloodvalors_notes_page1:104,152 $>%.#$::+$/$)$/D-$$+)%:,L$%($/&+(+%'+&,C&&)%$'(*&'(@(%/&$?%$+.&\
+item_bloodvalors_notes_page2:75,155,227,302,347,398 $)$$.*%&%-)%)$&=%&%-$$($%,D&$(%(-)$:(%>*)$&.%$+#&,K/;%$.%<&*=$/#+$%,H&+):)/<)&(*%$'%('($',B$%'&&%+&&-)+/%,/F?&%%&+&+,D%$')&')&*'$+\
+item_bloodvalors_notes_page3:76,141,225,309,380,466 #($<*+$''+%#(>%#+)(&&,I=*/$.;-%#/'$$/,B)((&&*(($*%)$)+C'%:%*',E%*@:$C$$/&((&$-&*);,A#-*&$'%-:'+(&*$($-&%,H%$'(&:)%>'%.)&%)$((.$%(,Q&&($&:%*%\
+item_bloodvalors_notes_page4:113,192,304 #$:*(.%:.+%(*%'&'*A%'*%&D)((,B(/+$$)%%.'&.H&$')&&,L$$+%;/*>'+).%''*B/&$#'&''+'&$&,A(&<(%&+%(&'\
+item_bloodvalors_notes_page5:79,123,191,244,286 #%:%%%)$%*%)*&$-%-(+%%:,K&/+%#'(%&%($&,H():'#='<-$$+/%,K&**&%+)%-&%-,N(*=$*&.%,G(-&'(%+%-$'')'\
+item_bloody_trail_page1:46 #$*$+**$*$#(%*,E)*$-&*$%)$$\
+item_bobby_carlisles_thinking_cap_notes_page1:106,190,264,305 #*(:$);:&//$/*!#($*;)+<((#',?**%*&:/#($**D)*$$;(,G**.&*.!&)%)+*)#&'/(,D**)@)($$*,>&'&%'&%)')'&%)&\
+item_bolvars_decree_page1:63,114,212 $<%-#&-$&**-%$)*%,G%&&$%)($$&;-%$/,E&'(%;'*'*''%$%@$'($&(&&%+-*(&&,E=+-\
+item_bonegrips_note_page1:41,123 %$)$+:%+(%,G%%$-(%*&*$&.?%$*&>+%,P&$&-%>(')$)%.'.\
+item_bonegrips_note_page2:115,138,221,255,284 %&)$.)+(&*$--$:%&&'&>&.%&-'-$($%&,L%)&$&,G-($$((&&/-$%@&$)%/;%:,B)-)%&$/',@$%&)+''$,A)(%$$.+%+&\
+item_bonegrips_note_page3:51,113,142 !%***%/%$*;%,K%%/$+:'%)')%(&(*%,E&&**$$+$,@*&$%?%('%+\
+item_bonegrips_note_page4:64 $&%()+$+%)$%**/.&$,H\
+item_book_from_svens_farm_page1:86 %$)$')%*%)&%$&>+$&%%))&%'*$&)%,E%$&.%$$%'*$&&)\
+item_book_from_svens_farm_page2:41,85 %$)%$*$&-*%+,A(%.%)$&('%*$+,@%%'$'$*#%))&&($($$:&)*'%:*)($)$*\
+item_book_from_svens_farm_page3:89,120,149 &'$(&<%(%%(>+&(($%-%))%'+*,B(%)&$'**,B$(+/'%,@%$'$(%(#%)(&(%<'%'-'*$+%\
+item_book_from_svens_farm_page4:28,81,101,137,167,209,270 %$$'(&%*&,A$$'&;('&(&+%(&%,I%*&%&,@()$$&&(&+&),=$+$%%+$(%%,@$'%$(>%$($'&*,?&%$(%&&$)%@(*$**%$',D(\
+item_book_from_svens_farm_page5:60,127,177,233,259 &&-$(&+;$%($+'%$((,C$&$%(#$:%')*&%&$(&&)(&+$%,C%%%%'%%*;$&')&(*,?%$'%%.$;%%%(&/&)$'%,>))&&($$,@%$*\
+item_book_from_svens_farm_page6:0 %$&$$'%\
+item_boulderfist_plans_page1:23,37,55,76,96,104,126 $>(,B(+,::&%,>'('%,C('*'-,(,<'+$(&,?\
+item_brazier_of_invocation_users_manual_page1:141,253,294 $:&B).&%)-+F-('/$%:$$-%--%+-$$(;+,C'%'-*'*:$:$&%':&;+$'(''+'-(+$'+,C)&$/*%';,H<%/&''$)*'D(%.--&%+%)\
+item_brazier_of_invocation_users_manual_page10:21,85,207,265,358 #<,F+'$($%.-*/$$=)%,K>$*).%.%+'@%&#-*%/.%-(&.+%=&%%&,B'%*B--#%:%)%,K%-;)*%$-&'@$)'((%'$&&?.,I')(<>%$$+<&$-&%<\
+item_brazier_of_invocation_users_manual_page11:111,200,285,340,422 &*///&*+%.?(*D%&(?#..$+,@%$-%$.#%*%)B%;'(%%%$'#*$%-*%,G&&-&$-?&$)<-G%)>,F%'($%(%+&$(%%?%$)(,A'(=$%&;%(*$.@%*(<%&,F(&$)(\
+item_brazier_of_invocation_users_manual_page12:28,132,174,244,328 &+A,E$&&+$$+$=-*(D&C$&-&'%)$$)$$(,I%($%+%$)$%$*'&&',=)*(;%)%@-'%+*'',I&-%*%%&)%$/&*-'$*-%+$.($,I$(($$)%'+++$(*$;?%''%.(%%\
+item_brazier_of_invocation_users_manual_page13:27,112,174,214,266,322 %->,E+&+'C%)%%(()$<$<'(%-,I%$'%(*&&*&*$($%+-,R)&$$'%%$.%&%%,I&'%$/;(&-%&%(&&,A%*-((-''@$'%&*),.$&&:&((:/'&)$..%.=%+$$+\
+item_brazier_of_invocation_users_manual_page2:24,68,136,238,303 &>,H%-..)%$-%-,@(*$*)&&%%)*B%$&+$-$$,B%#)/($'%'&:%>%)%<&&(%*-$%-%.,L%&%)-$&+$*&(''$'#:%',H)%'%+*\
+item_brazier_of_invocation_users_manual_page3:143,231,292 %.)*.$$*&/-$'&)$%;&&(%%-$)$/%).%/:))<&(',F/(*$-$(<$:%$*(%(&%&'%'(%),M%%-'-*'%&.%+:%*,E$&$*%%&(#')%+\
+item_brazier_of_invocation_users_manual_page4:15,114,146,255 &/,;@&(%&.?:(*$@%%+(*%>%%,J(%<($*,E*&%%$)*.*-&*=&&(+'':)*.#*$&+%&,E&-+(*.&%$(*\
+item_brazier_of_invocation_users_manual_page5:85,134,205,250,313 #).+-%(%*(/''$/$*/($),N%$:&$&$($(%';(,G$&(&>%&'.&#:'$%-:%,M%)&.-&<%'$,G='%:*+(%-'%+%$&,G%&)%((%$%/%$)*%$\
+item_brazier_of_invocation_users_manual_page6:26,69,131,216 #*>,F+%-&*&*-%,H%&$$&'*)%''>$$)+&$*$,E&)-%$%(+&(*>$'$=;*&%)$,H&&'%'&+$):C'+--%$*\
+item_brazier_of_invocation_users_manual_page7:85,176,235 #/&-/&**$%+--$.%&$$'/)'%,B&'*%/&D$%'&''$*$(-$*$%)<'(,C%+.'-*&$/$;$$+,G%&):#+-%<($%+%%')%%@%#%/%'+'+%%\
+item_brazier_of_invocation_users_manual_page8:24,84,159,206,279,345 !-%/,E&$($&'-*$*&$+$)%'%'%,E%/*%(&$+$+)%@)%+&--,B(%%)-&.**%*,D+&&'$=%%'<&.%%%'%(&*$,I&&%&+*/;(%)($%*$$'$&,D)%&&*$'+=%%.--$+.%\
+item_brazier_of_invocation_users_manual_page9:54,111,171,270,315,399 #=;(C'&&'),E%%$;)$$->%*%$%&',G%&(&&&$+$)%$.%(('-%+,=%(-=$*$%&%$$*:&''(=%%%*%%$$%-.,K%&&(%($%-**$%',D%&):$'#(@&&&'>?$&%*('%),@'$-\
+item_brazies_dictionary_of_devilish_draenei_damsels_page1:20,47,79 #$%)&,C$$+(#'%$&,A%'%*&*$&&&%,>'$%\
+item_brazies_dictionary_of_devilish_draenei_damsels_page2:75,102,179,270,324,362 %&&*&$&$@%$(#'%:*)%'''%,K%%/$'$),B'-'#$/%%'+$(&+<;+#($'$&,@%'#'/$**%+<''%'$*$=($'&;%%$',C'+%%+$'%.**%+$%,F$&)(%%()%%($,E&-(/*&&*.*$&)&*)&\
+item_brazies_dictionary_of_devilish_draenei_damsels_page3:81,141,218,250,325,344,400 $%&*$&(-:'(%($%)'&%+%-'%.,F%&&%%*%=&%/%&$%(*(%',>$&%'$**)$%?&$$@'$'++$&#(,C$%%%.%($-&,>)-$+(#%)>%%)$;$%$&/&%%$,E&%),F$%(+'&&+*(%&%((%-$,?(%$&-<#)*$%)<('#($&)$%#'\
+item_brazies_dictionary_of_devilish_draenei_damsels_page4:0 $%)D-#&@..$+(+)%$)<)\
+item_brazies_document_on_dwarven_dates_in_dun_morogh_page1:32 %%%*$-<,A&&$&&#\
+item_brazies_guide_to_getting_good_with_gnomish_girls_page1:32,65,194,228,250,284,312,345 %-&-*%,G&+)('$+,E+%')$%+@=%$'<%''%C&%(&$'$;%'$&%$*)&$+$-,B<')#%-),A$';$,A(&#*'-%$-,A$(&%':,D%%))?$%-,//&'&+/\
+item_brazies_guide_to_getting_good_with_gnomish_girls_page2:47,75,132,151,240,287,323 $@+$%&$)&$#*$$+,@$;%%(%&,A)&#))-&%%)((%'*)%&,@'(#%&,@$&'<%+%'('*#$'#$)>$&&%(%(.$$/,C$$'')&=+;&%%,A.;))%%&#&,A*$($&($$'$.)%\
+item_brazies_handbook_to_handling_human_hunnies_page1:32,112,236,271,306 #&(&*%($$),B+<++%;/))$%%.%++*&,D&(=).$$&%';;/&.&*$'(&&'>*$$'&%'%)$'$&,G%&%)%*-%'%,B%((%($:%%+',-.'(#*%%$*%%#\
+item_brazies_handbook_to_handling_human_hunnies_page2:50,59,71,96,117,152,209,263 #&)#*&&%)%($$%)$(+,B,>),?%$&*'$%,C&'&)&,?$$%$$$-.%$-,D&&%$%&*:%:%%%%+:&,?&&*&%'#)-&)$'+<,B&$;)$)$&-'\
+item_brazies_handbook_to_handling_human_hunnies_page3:118,173,262,334,346,373,432,473,501 $%$+%'*'):$&'):***&)%?.*$')+&&)(%&',=%'&$.(%&.%'='&',E:%&$%)%'%:%%%%((&=&*$*$&/:,G%&'%/$%%%$<&(&(*.%%&'&'$,D%$,@'%&*'&,F(%'@&%'>%*=&$&,?*%%&%%'%$'&(&%$',B$$''$$&+),>$%(%%(&/&$$+%#+\
+item_brazies_handbook_to_handling_human_hunnies_page4:123,181,204,243 $&$)%%&&%&*&$<)%'&$'>&'(*(+(&?$&'%$)%+%%(,F<&%$<%&<)'$$)$*$,A=&$',@&+%=$&%&%&%,D%&%%('$%;%%')$%)$&--'%')&&)&%+&&(-'&'**$+.:$'*)%=&/$$%'(&(%-%\
+item_brazies_handbook_to_handling_human_hunnies_page5:61,101,203,261 #=%('(&$$%?&%'':%,C/&$%'$&$$''$*%,C&%'+''('&$(*&%'$(%*;'&(&$&(&(''&$&&)%',>''*&''%'$&+:%%$'((',?'(%(&.$(('\
+item_brazies_notes_on_naughty_night_elves_page1:15,58,99,149,223,299,346,395,430,456 #(%,@(%%%$))*)*&(&,@$'&+'$&(*''$&,C#%&%+$($%)')&'$'$-,@*(&($+$('-+%<&.%'%/,F(%*#%%%((**)$&#=&'&/-&,J+&')%&)%'&$(&,J)%&.%&<%'%'$*,G&&(.$+&$$,G&%)&%%$(,A&(*&)%((&$<&$(%--&A*>&%*%)$&.;($)$&\
+item_brocks_list_page1:0 #)$%&$-&)$+()%)($*$A(&$*+<*<+='/(;-\
+item_broken_tablet_page1:0 !$-)%#'(%.&?+$+$%A*%)&*(+%$+\
+item_broken_telemancy_beacon_page1:33,74,125 $%.*)%),E$))/+&$++,D+)%)'$<$$'%&/%(,=)-&+-%&''+%$*\
+item_brubakers_report_page1:38,70,110,127,154,193,231 !.$&((<',I*%'+&,O(%+;:)&,E*-,=&&-&$,K#%&($&)'%$'$+,F'&)$'%%$(&$*,F;*.&&'\
+item_bundle_of_writings_page1:87,127,166,268 &'$(:$$/$&:#$%($%%$&-(*+):*$,B-&)/)-&%%,A$%#)&)&$-%$;,>(+%%)($*%$<$$$*)$$'&+**%++%.%/*&,A/\
+item_call_to_arms_announcement_page1:68,114,163,183 $'&:'%>$)%+$%%&)%-%(',@%)(%''($&$)('%*,B($%(%)%+$'(*$%(,G-%',C($%)%)\
+item_calors_note_page1:143,248 #*>%($''&(+%%:$$<-%+%+%-&)$*%A%(%($/*$()%,O#%*/%%'&-$%+)@&;%$$C&$&.%*%&*$$,B*-\
+item_cantrips_of_the_void_page1:61,143 %+%$$$(($$(A&(%$%%(&+%,=%&/&($(%(#'?%*%$/&#'($((($$),@:%$(&)%(/%%.)$-\
+item_captains_documents_page1:33,65,110,145,179,212 #$)?.)+,-?<+*,<A;-/-(,?;.)/-,=;:*),G?:-,F?\
+item_captains_documents_page2:29,73,142,179,205,254,290 #/%''.$',:C-%'*$)-,D&%('-%$+$$I?&(($,H$*%('*&':,@'&)($+$,>/+%)%.%-%%-,F*.&(%)&',E\
+item_care_and_feeding_of_the_imperial_lynx_page1:82,130,169,217,257 %)&%-$$+:%+-(.$$=$&-/,E$%'*)%'%)%)%(/,D.>))%&),A)(&-:%&)&%$-$%,A)=$)&($*%',A(*$+%:%&$\
+item_carelessly_dropped_note_page1:17,45,69,102,165,224,270,292 %++&,*$%%'&.(,E$*%+/,/$&*&.*$,I$'&*%)%%%+)()'&)/,L$%+&(*$)*%-&-&*',F$++).-&*,L%$'%'',D&%;%>$(&(&)'&&\
+item_caution_page1:39 !$&&'+*(%&)%',@'*&-*%*-#%)(\
+item_certificate_of_thievery_page1:0 #%-%&>%.%$.%-'&)(:&)\
+item_charge_of_the_dragonflights_page1:68,164 %-%%*)$'.$$&'&=%*)%(,E*(%>&)$**$$+&$)$)&D('(&*&*,G$(*%$(\
+item_charge_of_the_dragonflights_page2:35,80,134 $%%%)*%&-%%,C$$((-&$-)%*$),A%**$%-)$)$&)(%$%),E(..$*:*($%';$%*\
+item_charge_of_the_dragonflights_page3:81,152 %;%/$$?+#*#%+)'$**@,J$.->%))<$)%./%(%,C$-+>))%$/\
+item_charge_of_the_dragonflights_page4:68,138 %@%**%%/&$)#%)$%&=,H():%$'$%F$$&'%.%(*(%,B&$&+*%+.&$(@<&($;$'+&%\
+item_charge_of_the_dragonflights_page5:78,126 %/)):*.&((.=%$)%*,J+'&$-/)$%*(%,F'$$:%%(&$)*$$+%%-+%*\
+item_charge_of_the_dragonflights_page6:76 %@%*(*$E*$'+:$)$%+,A%(--%$'$$=$+%+%(\
+item_charge_of_the_dragonflights_page7:78,152 %;$**&*$$/+&$%(+&%*):,F$/=(-$$C%'-&%'$%(+$$,B%+$)#%)%)$<*\
+item_charge_of_the_dragonflights_page8:51,111 #(;$()&*%$(+$$+,C%#+*%-&@$**--,D?$%&$'%()/($$+(\
+item_chipped_sinstone_page1:129,177,248 !($'/%%--%:E*$&-*$?+'%)';%'&+)&+)%*%&,)/+&+$)$*&&-%+$$,)>-&=#)$+%($*-%%:&&('%,);+&)&)%$+%:$%)$%\
+item_civil_war_in_the_plaguelands_page1:35,97,169 &.$((&%%(&,A-(%+?$-'/&'&)%+,?$))&+-&)%*@+%''&(%),C*%'<%(%-)*%%:%'+)\
+item_civil_war_in_the_plaguelands_page2:67,143 $&%*%*$%&(C)$&.%#(($,H($$-)-'%$+/?*$'%/%%*,C+(%$&/%)$&$+#%)$%@E%$)/*$\
+item_civil_war_in_the_plaguelands_page3:74 &=.%%(.'$$@($)*(#/$',>-%&+)$(;%-'$)%+%)<%%)%%\
+item_civil_war_in_the_plaguelands_page4:76 $<$-$'%<*(:%%(+-$(()%,='$%.)()+-$'%-*%(%*\
+item_cliffwatcher_longhorn_report_page1:34,101,144,192,261 %@&%'%-,C$+.$('&G?';$$(,A=%%'#%&)$.+,C%(*$)$$+-)'$%,K$&%$(%'-$$=(&-$(*&=&$',>:\
+item_cloth_request_page1:23,52,77,122,152 $%$<',A$(*$$(-$,@$%*&$$+,B$%$'$));%%+%&%,D''%*($&$%%,?&/$$%%(*)+:*\
+item_collected_concordances_page1:0 %$*%<$$:$%*\
+item_commendation_elwynn_forest_page1:69,150,197 $(-((.$*:$%%%&*$%#(%'#+,A%:%%&*/%%+)&$$'#%*('$&%&*#*:,=$-#'$$*>%%'%)$%,B)++..\
+item_compass_page1:27 #%)&&$((,B$($%<*$*)$/).$)+$(\
+item_compendium_of_fallen_heroes_page1:19,58,114,170,263 #-$,F%#%&+=%)&&,E-&(-$;%*%(%#)$.,C-=)&%;<(*',E%.*%+&+%)(&).'$&/++%()(-%,F%$++%<&&$)=.(\
+item_compendium_of_fallen_heroes_page2:24,92,153,256 &?%,D+?+$$-$B%:*$.%,C)($%)')-;%%$=(+,D)$<.)$)%'$?+)'$%';$&/#$=$$)$%&,E$&''(&/''%($)%>$\
+item_compendium_of_fallen_heroes_page3:19,85,158 %/$,B+C$$$(*$$($%:%.*$$),@/&#/$+%=($($)+=(-,D($*'%-&).=&$/.&+-;&%)(%&*\
+item_compendium_of_fallen_heroes_page4:19,60,150,208 #>%,>.+%+.$$'',F#.)%+/./&'%*$%@$$$/++%(',A*:-%(%);%%+)*,D++)$**&(*A%#&)&%($;\
+item_compendium_of_the_fallen_page1:83 !'?-%?%()&%)<%&**),Q+&*-(#)$.;(+A<)>$/$.%<&&%$((-=\
+item_compendium_of_the_fallen_page2:113,141,188 !$:+&$(@&'(%)>)%**&)&=;%*%*,P%'))*,H'%;)-&?*,G*%%B&.%:%+-%.$%()*\
+item_compendium_of_the_fallen_page3:67,104,152 #$<'=&'%*%%(+$'*),L'.$$-%<),A$$*-($(*-*$%,J=''%()-;$($%/-&($&('$($A+/%%($$\
+item_consecrated_letter_page1:25,121,212,251,287 %$&&('&),<%&'&(<(&(&+'->&*&%&&&$'*%.,O(-)%-%%(*$&%))(&'$+%:$(/(%,N$%&(.%&*$%),E&$%)(%&+-,E(//\
+item_consecrated_rune_page1:30,64,92,112,152,203,241,284,315 $(*%+&%,F)(%'%$(+,I'+%)%,I))%&,?(%'+&$&(&&%,L%'':$&'$'*/&&%,I%(((%-%'$%.,>#&%&(%&)-%%),M'%/<($,@/..\
+item_conspicuous_crate_page1:0 $/*%*#%($&\
+item_conspicuous_note_page1:23,83,115,131 !&:%,G(+%'&*'*>'++%+,B&($%))$(,F%'$'$*$,'%%>\
+item_control_console_operating_manual_page1:77,133,172,212,268 !$:--%&&&;.$($..-$-,E'+=%'.%''))%),G(*%--:&'%;,$()(&*.-%,H$+.'&:<%%)%'$%&,C%&\
+item_control_console_operating_manual_page2:74,165,197,258 !)$-.$')#&'-%$&=+$%/$*,C:=%(**&&%>%%'-+$&):%',Q'.&%(%&',F$-%%(-+&%%(#%($$*-,K?%)+*%$(%$)-'\
+item_control_console_operating_manual_page4:6,42,93 &,*)..%+$(,D'%;/&$>+,P;.-.%.-$%*$\
+item_copy_of_a_damaged_apprentice_journal_page1:45 #$.$$(.%+%+),D$'%&(-%%(.:%(\
+item_copy_of_a_damaged_apprentice_journal_page10:55,100 #$&)-$$%*($'%$('/$%,G$$&&.:%%*&%%)$,A$%%'$&&')($;%=&\
+item_copy_of_a_damaged_apprentice_journal_page11:41,76,133,208,271 '*((%+'.$,I$&$%+%%)%$&,G'#&*'$*&)&)*+:,J'/).-/%*+$/$%&-$%,Q%&*;*%$$/-$)%'%&.,E&*+'&%.+\
+item_copy_of_a_damaged_apprentice_journal_page12:15,74,136,173,250 !%%*,>#'$$:&'E&&$**%+,E++*.%-.$%';%%,M$($(%%+'$&%'),>$%%('(%*%%:&)(**%+'-+$,J$''**\
+item_copy_of_a_damaged_apprentice_journal_page13:86,95 %(#%'%&+$%(%'$;%''&($%(&$-:&$&'%,B'$*,&%$((\
+item_copy_of_a_damaged_apprentice_journal_page14:43,80,137,187 $.')$$&(%%/(,D#%<%%'$'($,K$($*$*%+#($%&<%$*$&,D(-$%'%(&($/$(,O%+%;*-$+%C$&:'.$.$&.\
+item_copy_of_a_damaged_apprentice_journal_page15:50 #%%'($/>$/(,K%'%+;%$+$%(.$)%.\
+item_copy_of_a_damaged_apprentice_journal_page16:66 !/(($/%'<%%:%*(%(%,D%>/'-%'+&')&$-&.%&$')$?&*'\
+item_copy_of_a_damaged_apprentice_journal_page17:35,77,121,152 !%%-%)%'''%,D(%')&%($$*(&,H%+&)%(*/&&&$,C%%-'%&%$$,I%&%%(>-)&(-&('(&*%%&*\
+item_copy_of_a_damaged_apprentice_journal_page18:0 !%*$'*+%()&\
+item_copy_of_a_damaged_apprentice_journal_page2:6,56,120 !,/&$%*:%(('%&<,I$'%%(&'*%*&&<%-))&&,C%-(%$&?&$').&%\
+item_copy_of_a_damaged_apprentice_journal_page3:92,158 $#)(%-&%.+)<%)%&/%)$%:)$+,L$%&''(((('%.%$&.'-%,L%'$.)&&%&$+%'%\
+item_copy_of_a_damaged_apprentice_journal_page4:29,92 $&(.',L%$$--%'$&%)%%($&)%':,I$)$&(%$';$(')$&($'\
+item_copy_of_a_damaged_apprentice_journal_page5:57,103,154,222 %((?&$(*%$%($.%$&,E%)/%@.$&(),@&%./-+)-$%,L$%*$'/-&&$$(-*%=.$$,D&&%'..(%'&\
+item_copy_of_a_damaged_apprentice_journal_page6:43,98,126,199 #'(*$.&*(&$,J'$$/$()%.();,M&&#'&:$',@%(&%--*-%<.&.*$&,O&$$.$($++$)\
+item_copy_of_a_damaged_apprentice_journal_page7:45,122 $%+%($+$%*$(,P+%)'%;%'+&%+%A%+&(%)%,B'$%&<%$%%*&%%.%.>&(%%-%=%-$;%-\
+item_copy_of_a_damaged_apprentice_journal_page8:56,107,181 #%.*%'#+'%%$%/%)&,I$&%%'.%&%$()'$%%'(,F'*%(%'*%'(&)%)%/%*.$,R$'&$%&-(\
+item_copy_of_a_damaged_apprentice_journal_page9:28,72,106,147,178,219,251 #*(+*),>%-%*+/&(&',D$.*%%&%('%,A&*%'$-$$-&,M$&('$)&'&,E$'&%$&)%&('('&,C'%&*$('%,J%(%'&&(&\
+item_copy_of_blinking_rules_regulations_page1:87 #(..++C'.)$:'&%*&$&,S&($#.&**$&).$*%*%:\
+item_copy_of_blinking_rules_regulations_page2:43,126 #)%()'*-&+,F+%$%'/.'&%-%%.+@$%--,L$./%<'%)%$+>$(.$$)%%*$-(&-$%($%/%'%$-%($(+$%\
+item_copy_of_blinking_rules_regulations_page3:52,288,350 !$(%*(%=%))(#%,M+*);$()%+%=)-=%%*'.+()&*&$%)>%-.%=%*.%>%)-$)@-#*=%($)'$.&-&',M$$%'%.$$'(A(%-$&(.,B&)$\
+item_copy_of_blinking_rules_regulations_page4:24,137,192 #/*'&',/(#.(%=%%%*%):<<%**'('*%&%+/-&%,D$-'.?&':$&&*,D-B''*))&)\
+item_copy_of_blinking_rules_regulations_page5:42,136,201,291 %;/()&)&),A'$$;$.*&-*>&$%)&')$&&(++%,Q'/'%&)-+%.*+'&&,K'-*%/(%('.'*<&&+.$$-(%'&,F$)))'*(\
+item_copy_of_blinking_rules_regulations_page6:52,130,215 $)*$.&-.(&(($,E-&$+'%'*:%@$(%*(:&$,N%***.%(&<-+:-.$--*,A:(=%))%'+\
+item_copy_of_blinking_rules_regulations_page7:78,100,185,218,254,326,356 &V;&(+')%-=(,L/-,CY-&)++/&&%*+(:,H)(*%.$-,A:+(($/,E`.$*+&($*(+,J.-'=,?-(-%()$()'%)%\
+item_copy_of_blinking_rules_regulations_page8:86,113,204,283,308 $U-$+-&+$+;(=)(,G/+,O'+':'+)--%*'+%+/%&;+%,F]<%./=&.$-,J/-,H(.;$;%+\
+item_copy_of_bundle_of_romantic_correspondences_page1:36,80 !.$%-'%*$',D&&+)+%&+')*,@%%-$(%%;&*'&%'$++--()%.$*\
+item_copy_of_bundle_of_romantic_correspondences_page2:120 #.%+)A%&;+&?$$($$';&(+-$*$%(-%)%*,E$%;--%$*%(/\
+item_copy_of_bundle_of_romantic_correspondences_page3:49,145 #/&&&+$%*)(&&,J%).*+)$%)&%'@'(*+$&$+%%)$('$,M%&%'(&$('&%&\
+item_copy_of_bundle_of_romantic_correspondences_page4:54,78,161 %;+&.#%-/$(&(%,@+&%#,L+'/&%:*&'$'$&(B%$%'(*'*,D$&*&('+$%*($-&&'%)&:&\
+item_copy_of_bundle_of_romantic_correspondences_page5:83,115 $'*(-&.;&&>$'('('(',V'%.($-',C/)*'-&*%%%.+):/;(C&%+%&'&%\
+item_copy_of_common_orcish_dictionary_page1:37,50,73,126,132,165,176 !'(%:-+,H&&$)(,%/)(,B$'$-)>+%.&$)&,F&%,&>&&(*$,F)*,(+&\
+item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page1:31,90,204 $.**%,K$&.A)$%*)*:%,K%%.+-&$)>%'(&((%/+#&B&%:)$$-+)&,C&$)\
+item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page2:57,147,222 $)>/>;&*,N$&.$(*=%$-/+.$=-:$),N&(;:+&%++%/$+&%+-$',B+=(/$'$D'&$.%&&%\
+item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page3:50,116,201 %)B'#%+*%(',K-%@-%%(%*-&&$'%<,D<+-&).-&)*'*.$%+)+&,H$%%&$+&%$(%(\
+item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page4:54,137 $.E(;&<),E%*)%$++&>%.*:%)%(%)&,Q%.$-'*$%$*-%$+*&;&*&.%%\
+item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page5:38,62,144 &'U&',>:+/%,.-='*)'-&=/-->%&'%(,:'*#/*$%?&)$%\
+item_copy_of_excerpts_from_the_journal_of_archmage_vargoth_page6:76,120,152 $'B++&%.&D$&)%$;,I&+-)$'+-%,K$%*&%(%.&$&',-'***%&<%<%(&%-;*\
+item_copy_of_kirin_tor_monthly_march_issue_page1:0 #&&&%%?/'.&.\
+item_copy_of_kirin_tor_monthly_march_issue_page2:38,55,86,142 #*&((-%+&,F%'%,D%%&%+%,Q$&'**$*%%&'+(*$($,H);%-&-\
+item_copy_of_kirin_tor_monthly_march_issue_page3:26,65,76,105,131,166 $+%)(,E$()$#(*/%%%&,C,B(')+$,J&$'(%#&+,@'+'''+%',E(+%$'*+&&\
+item_copy_of_kirin_tor_monthly_march_issue_page4:62,81,114,140,177,223 #-%+$&*-$%''$&+''(*&%,>&&&,F&($%'$/,M$'%&$&*,D&%&&&&%'&&&,M&/&*'&'*&$(&*,@%/'%&\
+item_copy_of_kirin_tor_monthly_march_issue_page5:44,77,103,155,209 #<&/&&$$''+'$,?&%$($%&(('#,E(&'%(,H%&%&($'('+.+%#',I$&((()$-#'+''$()(%,>%&&*%\
+item_copy_of_kirin_tor_monthly_may_issue_page1:17,92,104 %&%,D?%(&$&*)$)$(&%%--&-%$,M%$,A./\
+item_copy_of_kirin_tor_monthly_may_issue_page2:21,88,160,240 &'(',C%($)%$+:&+$$)$$&**&(',G$$++$+'+<&')(%*:$)#&,D'($$*)'(/$$-+;%*%'-)%(,D%&(&&'\
+item_copy_of_kirin_tor_monthly_may_issue_page3:49,103,124,135,177,244 %A%)$&-$&*$($,F&&%*($;%)%(**',G$%%$%'%,B$%,?**.%*/%,K%%&*$+(%))%>%$%'%&)+&,D+%*&/*%-%\
+item_copy_of_kirin_tor_monthly_may_issue_page4:60,109,134 $<$&***%>$&'%)()$,>%&&$'%('$%*($*$$-%,B$&((.,B+->.)&$'%(\
+item_copy_of_kirin_tor_monthly_november_issue_page1:117,193 #**)%(.(#*++&$(D*%*/)%$&%))%'%(&$('$,B)%.*%-$%(((:&&%$*%%%(=,D$(%&*('$%;\
+item_copy_of_kirin_tor_monthly_november_issue_page2:57,131 #%+($$(-<&%)*&%$($,B&)(&$'%)$)'*&)B%#/<,F%*$.-+#&A%(%((#%'#%.*(&.%(*$&\
+item_copy_of_kirin_tor_monthly_november_issue_page3:56,125,215 $#%$(%$)#+%&(;&')%%),@%)*$+%.A+$&)&:%/,C$)-(<%*A$#%'%'%.+(%-$%%)+,E#(/\
+item_copy_of_losses_of_the_third_war_page1:125 #*<')(A'*//%/+&//'$-&*=%+*&$,I$*$+)&-*&*>&%-(*-$\
+item_copy_of_losses_of_the_third_war_page2:63,97 #+.;*(%)$%)-$'%$,N*%)$-$&+,C'&+*.$%%(+&$\
+item_copy_of_losses_of_the_third_war_page3:45 #.;+'%)$%(,J/%'%&*%$+$$E$'$+%$*$$*&%\
+item_copy_of_on_the_virtues_of_magic_page1:41,77,143,165 #'&*-$($.=,=$&&&$&&&'%&(&$,A+$+='/+$*%;%*$',F%&:(,@&&(\
+item_copy_of_on_the_virtues_of_magic_page2:30,64,85,102,126,186,208,243,295 %/%#)-,E.(-$'-%,B&#&*&%,?*,G%%((*(,='&*'%)#+*$%$'$'%)%)$,K)'$,I>$$+%$%,M**&+'/+'$-)+,>;\
+item_copy_of_on_the_virtues_of_magic_page3:31,65,104,127 $#($$*&-&,E**&&;,J'$-*%$'%%&(',B%')$<,<+)$(*($-%%+&%(&&$+%+\
+item_copy_of_on_the_virtues_of_magic_page4:58,133,191 #'%*)-)('.*-&,L...)(-/&**+$%*%.,H%(:%*&&>$+$($),J(-&+%*\
+item_copy_of_polymorphic_rules_regulations_page1:87,177 #.:&$)-&+%A&$%*$$('%.$%),L;)&'&--$($-&=&'/%'<-,O$'$&)%+$$A)/'$'$(%<%.($@+/&\
+item_copy_of_polymorphic_rules_regulations_page2:68,129,204 $=*%'($*%*;'$*%*,Q:(-*:$#F%.$,H.-'%/%>'&&'..*&#),J%):&)++/)O>L%+&/\
+item_copy_of_polymorphic_rules_regulations_page3:44,164,282,362 #;;&:+&,J))+/+--;<&$$+)&(+(.*&$+%+'(%,R)&/-%'G%&%*')**&&I($++$*(+%&/,?;&+':=A%(%&<%.,N'*%\
+item_copy_of_polymorphic_rules_regulations_page4:68,121,163 &+/<>%$%/%%$-%.,I$*'&'+$$/=)&#+,?.?$$**/,D+)*%*&$?;;>+.H.=%&.=:&&'#)\
+item_copy_of_polymorphic_rules_regulations_page5:59 $;<&'-%-')&-,I'&(((*;%);%)/+*.-W-**;<'++*.:*\
+item_copy_of_polymorphic_rules_regulations_page6:52,86 #.<&);+&%+'$,A&'*&))%,K('))%)&?$<%*.\
+item_copy_of_polymorphic_rules_regulations_page7:47 %/:&(:/,M$()%*)$-+$<&&$-()$.$$)(++*-+E&)&#:&%'%)?'#*'%%)'#\
+item_copy_of_remedial_magic_101_tips_from_the_pros_page1:25,84,99,113,141,220,238,260,315,350 !%**',F'($.*$.&$.(&%&.)(,=&$$,C%*(+,%+)&,O*(&.%&+$&/%(&.%'%)==,B%&.&(,+)&',I%(+&*&&'$.*A&%,A&$)&$&-'*%,A'(\
+item_copy_of_remedial_magic_101_tips_from_the_pros_page2:15,49,92,110,159,200,253,275,370 !%*,@''*%%'%)&,E')$%;'*.+'&',+:'#,?$(&%''+%&'($&'&(&,A&$/&'*$(%$'*%,?/%%%()'%-&%+$*&%%$(,-/%*,B%%%'''-*$:$<)/+*-$$)#&'%+&,N'&%$;&).*%)'@'/+%<$'''\
+item_copy_of_the_archmage_antonidas_part_i_page1:60,116 $;&&$(*&%)$.%%$$+,O%&#:/+'*$%+.%,J(&$'(*$/'$?:'/&+'('C%'%%-$&\
+item_copy_of_the_archmage_antonidas_part_i_page2:150 #$%&$/><$?%/+():'=-?'&%*)*$+@%-($+%,H*:$*>(%+/$$-:..%>@*%/%+$+\
+item_copy_of_the_archmage_antonidas_part_i_page3:48,160,231 #%%))<%-$*$)&,D'-+%/*$-)%=(:%-/%#-$%+%<%%-,O;-&(*&/&/;&)$)',J%**%$$+-$\
+item_copy_of_the_archmage_antonidas_part_i_page4:75,160,256 !'%)+*%&$&:.(%:%-%)$'&,G+;+%*$*$%*%@*-%%.$:,K&)+%.$%)&-=)D%%*%-;(%),J$&.$$*::-;&$('A%(%$$+%:&$;&'%)-&<\
+item_copy_of_the_archmage_antonidas_part_i_page5:50,131,202 %'%*.:>%.#',@'/-*.$&?$<$.$<-(',F%.%&=>$=/&*&'$*,H/+$$<%)$'-(A%&-$''\
+item_copy_of_the_archmage_antonidas_part_i_page6:46,120 #$?$'$':%.,K:/&'%-&+$(%$+$''&$%+<,B&+;&%&)'*%#*/&$$;\
+item_copy_of_the_archmage_antonidas_part_ii_page1:98 #.%$.<-*%)-&&/:?$%+%%)%+,F$'$$**&&$&+%')$:$*.'&+%:@)'(.'-(%)\
+item_copy_of_the_archmage_antonidas_part_ii_page2:43,169 %%*$-$*%-$%,L)>$/<.&G$($$*+%&/H$/%%($%(&.%,I)&'@%*%<:<$/\
+item_copy_of_the_archmage_antonidas_part_ii_page3:58,104,149 %+$$/$%A&/)%($',F$%%'+&$*'%%*-,F%*$$=)/'+&,C%+-:%%'&$(&*'$&>%$.%\
+item_copy_of_the_archmage_antonidas_part_ii_page4:30,70 !&:&'$&,H%%/&);+%,G&&&:))A*$-(=$/+&G:.$-+%($$\
+item_copy_of_the_archmage_antonidas_part_ii_page5:74,119,152 #&;.+%.&(%:$)$$*%%*$%,I)$+%:<%%.$$,C.&(*$/%,?&%$$.'+/\
+item_copy_of_the_archmage_antonidas_part_iii_page1:97 #'/:(%(%>)&)'>*.%)%<%&$-,D(%(+%&$?=+%$'<%%*/*('/$?-($&(%)$'(%%\
+item_copy_of_the_archmage_antonidas_part_iii_page2:86,141 &+%&$:=($*:%&$'$/%&&'%(%*,H/')*%%*/+$&$$*$%,A(&<+$-;.'$$+*%&+(*%)+%()#%++&\
+item_copy_of_the_archmage_antonidas_part_iii_page3:53,98,158,240 %;%%&>&)'#&%+$,G%)(&/%*/%*,F<&+'$+=&$&$.%),H$$*(&$($($&>.*%>)%--*$$,D:.&-%$.&%\
+item_copy_of_the_archmage_antonidas_part_iii_page4:78,144 %-'*%(-$&'%>:++$%$-%&%),=%<*&=$$/$%-$%&/&%&,C#&($++$-)$$&>$%$)$%*%/%$%:+)%+\
+item_copy_of_the_dangers_of_magic_abuse_page1:24,42 #&..,B&'$',A%+*)'%\
+item_copy_of_the_dangers_of_magic_abuse_page2:47,78,111,184,216,267,295 %).)$$.)%(%$)&+%,(-+)%),I$%'.:&(/%,';)***&'*%;$%'$*&+%*,F#%':%%'$%+%(,(@+'(/&'.*%%'#&,).(*%%%+$,::*(%&\
+item_copy_of_the_dangers_of_magic_abuse_page3:90,130,169 $'&&)%**.A:+&*)=&%-$*,E%*$%'$+%&*%%),A$%('=%&-$,G'&'\
+item_copy_of_the_dangers_of_magic_abuse_page4:55,138,191 %$/$*(-*):-&,F$$('($%?%+&:#();%%+$/$$/,A'=%/$)%&%%$$*%$*,D;%'''$&%&\
+item_copy_of_the_dangers_of_magic_abuse_page5:70,102,152 #-+%&%)/%'$(+$-%-&/,F&$$&%''+.,A(%)%*.&$;+,M&%$%\
+item_copy_of_the_fluffy_bunny_page1:0 !$*/&:;\
+item_copy_of_the_fluffy_bunny_page2:27 $&'$'&$$,I&&%\
+item_copy_of_the_fluffy_bunny_page3:27,44 $&&'&-$,D+(,@)&'%\
+item_copy_of_the_fluffy_bunny_page4:20 !%*'&,A+&#\
+item_copy_of_the_fluffy_bunny_page5:0 !*'%)*($**&\
+item_copy_of_the_fluffy_bunny_page6:0 $%='*&*&&)?(')$&'%&\
+item_copy_of_the_fluffy_bunny_page7:18 '--,.*\
+item_copy_of_the_fluffy_bunny_page8:0 #$)$$=&%)&\
+item_copy_of_the_journal_of_archmage_antonidas_page1:18,140 $+,E&$%'.$$*::&%;)/$**$?$$/(%)&.%&%'%),M;:-$&/-($($/.F+;-\
+item_copy_of_the_journal_of_archmage_antonidas_page10:20,82,158,218 )+,E$%-$(%'-:)=$:%($%,@($&/$*'&)+.%%&%)%*/&('%,A%&'&*$($&/%&'-.+$,G*#&'$-(&*'$)+$&+\
+item_copy_of_the_journal_of_archmage_antonidas_page11:77,117,147,188,241 $$&)$&:%B%.')%&:-$&,O$%.&$+%%/$,J('+$'(%,F>$&&+)%+,F%'(%)&&&%'?$)+,G\
+item_copy_of_the_journal_of_archmage_antonidas_page2:100 ##*$(&%(($&&';%.?()+&$(*$*%)')$,H$*%'(:$&:$'%/*&%I&$+')&#*I'-&)%$/;$=&&(*?-&/\
+item_copy_of_the_journal_of_archmage_antonidas_page3:99,216 #$'(%)%-*%(.%<;&%'+';&/&&,R$*$*('':(-*$)=%(;':&'*'$.%+&+,P)&.%--&'-%*(%*+$%(%$@%'%+&()&-%.$$)$&\
+item_copy_of_the_journal_of_archmage_antonidas_page4:14,62,110,152,222,296 $*,@&+*&+%-$%)&.%,?&+'$%.%*%.$&+,B&)/&+#-$%/,C:$%(.&?&&:%'+/,N%$&C&<:%&:&'''')%,K$'+$$&)#/&&*)&\
+item_copy_of_the_journal_of_archmage_antonidas_page5:15,82,136,206 %+,?)*$$+&-.F&''/,K+.($(&(*+%/,L-)&<:+%)H&).&,A%(*/$.)>%&>D+\
+item_copy_of_the_journal_of_archmage_antonidas_page6:73,205,239 #$&$*%)&($.).'))$(:%#,P'%+-%&&:&C%.$/'/**%($'>&%''%/+)%'&,M'-&$''$-,E$%*%$'%;%&*%#)A''(\
+item_copy_of_the_journal_of_archmage_antonidas_page7:10,166,226,278,324 $),.%*'$'*$&?&&*+%%A%&(%)/A&%:%%%+*%(*@%&/&$$)$$:,>)(-$&/-$+=%.$$,F'.$(*$*%%=%%$*,E='**;',P$*(=&&&'/%@%*&)%\
+item_copy_of_the_journal_of_archmage_antonidas_page8:61,118,195 #$'*$%&&&*&)+&%.%)(/,<&&&+)$=&.)-$$,L$%*%&';$(%>'&*%:&/*%%,F*&.%%*%($+\
+item_copy_of_the_journal_of_archmage_antonidas_page9:51,149,240 #$%&/%;$&*%%(%**,>%#&&&+*/-%%:&'-%)&:.&*-%(,P&'%('(&'+&'++$'@-'/%<&+,F$)%%>&$*%-%\
+item_copy_of_the_old_wizards_almanac_page1:124,179 #&&;>%=%$;AJ%&(%%*('&'$//%-,Q$'%%+%')%$&(+&'-(+),)+\
+item_copy_of_the_old_wizards_almanac_page10:95,173,229 #*&(*$&*$)>+/&/;+$)%)'($&,G$&$)&'*(;&;$$$'/=$/,O/-&$'-.*%%/%,K:*&-$&>'):&(\
+item_copy_of_the_old_wizards_almanac_page11:104,171,246,290 '(%($(<&/*%$)$$/$$?%#):($(&.&,O=%$%*.&%.+;%*$*(,C+*)-+&++%($)()--,O/$*=-&/,G-+%-&-\
+item_copy_of_the_old_wizards_almanac_page12:63,138,223 $'.#&)*$;%'%-/'+,E*($%:;&*%$++(-&&--,HE+*&$*-&''+%(..&&,W%+%&;&.\
+item_copy_of_the_old_wizards_almanac_page13:105,164 #%&.?%-@%+&/$&+;)@'$(/,N&$'-'%%=**:%$'?,/>\
+item_copy_of_the_old_wizards_almanac_page14:82,129,162,250,307 !.)%)-%*%=%)%-F$*($,J*+-.')%.'%,E($/%$+,K%'*$'%+$#))%-&-$*+-%*)%/,Q&#)$&%)+(%)'(%)%+%,F<&%&$)%&+';+'%+'/\
+item_copy_of_the_old_wizards_almanac_page15:64,110,168 #/-:.&'%$/.($,R-&(.*$%&)%),F.('@-&)-)),L)'*-&)(.\
+item_copy_of_the_old_wizards_almanac_page16:74,136,187,231 #+#'%%%**$$C&-'$%$+;-,B))$(&<%'+*$***-,E-$(=%*(.'*,G:%&'*'$/-,G=)./%'*$*D'&$(\
+item_copy_of_the_old_wizards_almanac_page17:61,143,219 !%&-<+$$(=(&'>,D'%.*/--&)&(%)@%(*%),I(&*-'&$)*$$-*%)$$+($+$$+$$*,.<\
+item_copy_of_the_old_wizards_almanac_page18:75,118,166 #.%$>+#'&*(%&-%<)$,T$+%&'.%*$$:,E/%)(+%'+%+(,E(/%#*(%&#'$%'/#)*G&')\
+item_copy_of_the_old_wizards_almanac_page19:77,143,201 #/*(*+''(*&?/(?%'#,A(-.*%/.;+$'$%),H+&$-<%-&-/+,J)%('%($&?&&&*.%?+)&-'()')@%*(&-$(#(\
+item_copy_of_the_old_wizards_almanac_page2:71,121,160,239 !*'%:#)$%&&B-&%&$%&*+,F&*$$'-+$*&':&,E+':&%)-%#,C+';*$++?%($&/$$*/$,L&%'$*(%.;$(($&&%+(/&<\
+item_copy_of_the_old_wizards_almanac_page20:66,100,170 #+#%(+(/**$$-%'$'-,J'&&.&'>,@%.&(-%.+'$*/$&)%)*&$,A/%%;)$@'+*$&;&%*:%*\
+item_copy_of_the_old_wizards_almanac_page21:47,127,189,254 !%&+=<**(&,A%>*$$+%.%:$')@%(+%$*,F'/(+/)-%*+%)%',F%*;$&+/%&-$&%'--*&*',%/\
+item_copy_of_the_old_wizards_almanac_page22:73,139,200 !+(.'%%;$<-$*+%=,J)'+>'(%/&:$/&,N&()&%&%%+&/&=*/,E)*'+++(%<:&\
+item_copy_of_the_old_wizards_almanac_page23:49,122,208,302 #/-%-/&'&(-,C/.%(<%'$%)$.(%%-)',L$%&%:*&%'&(*$?$'(-%:+$%'/,?+=':@/'(&&@&&&*%=&$(,F$&*')%(*%(>&$%&(%%;%/':.%\
+item_copy_of_the_old_wizards_almanac_page3:40,124 #)*-%:+,J*%='&&$$'*/$)&%<$&)%$+$%*,H)&+()((%--/'$%%D&-+$*%\
+item_copy_of_the_old_wizards_almanac_page4:75,136,183,240 !.'+**%(%.).+&/-$%,I&:$;&-=(&-%,P*%.%*$%(*%-,L((*$-+&*($&*&$,N&$%++$%(%'/&%*(\
+item_copy_of_the_old_wizards_almanac_page5:110,203 !&%-:%*%'%('<'$&:$%(%&E&+&&'=%)*,=?$$)(&+-$&++%<D$($:$$)$&*&,.;\
+item_copy_of_the_old_wizards_almanac_page6:60,169,235,292 &%(+'(-:&*$*+,M('$'*A'.&$.%+C+%$&*.%$**$/$,L*/'/%%;'%.%(*$$+$&,B%%$)&'??(($(%$,I.'(*.'*&/%=%\
+item_copy_of_the_old_wizards_almanac_page7:70,234,298 !*)#.-%%+'-$+:=$,K'.$%;'$*.$=?%/+&+#/:$*E+&'/%*-%#+)*&(+.,H*)%+&%'+)$&$.%').%',A=;$A*.%$/*$\
+item_copy_of_the_old_wizards_almanac_page8:72,132,207 #.&($+%..%-*&'$/)$$(,E).@<'$'(&&+*&,B'.$(&&($$)$%(<&%%+/%$(%,L+)'%'*B-'$*%+*&&\
+item_copy_of_the_old_wizards_almanac_page9:83,129 !%&/?-B++%&+*$%+$$*%$,F'$$*%(+'*%-$?,-+\
+item_copy_of_the_schools_of_arcane_magic_abjuration_page1:0 $+%%*(&:/\
+item_copy_of_the_schools_of_arcane_magic_abjuration_page2:76,175,277 &=%%*%.A%$$$'+-%#(*%,J$(=;.%%)@#*&;(*'#*&*$*&,R-G&*&)%(*&%'/$+.%$()$)-%$*%,K$()#*)%-&(-#*(@%:&+;\
+item_copy_of_the_schools_of_arcane_magic_abjuration_page3:79,182,257 &%*%:'-&-%&%++#%;)&%%'($,B(/-(()*%-&#).%$((:'>&(%(.$$),C)&+$+C$+'*))+$;#&,K$'.'+*'.&&/$-)'.+/$?%/+))\
+item_copy_of_the_schools_of_arcane_magic_abjuration_page4:103,138,265 !=$%-(%*@%%+(.%<(*&((-*$,S&&%'*&$*-,D)-%+-?%)%>*$)%/*//%%))&$+.$$%'+$,O&$'/=)$'\
+item_copy_of_the_schools_of_arcane_magic_abjuration_page5:62,175,298 #$$%':=(<*%+;,H'$)%'/&&+$/.'-#<$(='%;>%'%/$,K)-%'./&&.#*&/<&B%).%$).'.#:A,B&>*.+&#+$*A%$*'?''-&$:%)%\
+item_copy_of_the_schools_of_arcane_magic_conjuration_page1:0 #+%%)(%//\
+item_copy_of_the_schools_of_arcane_magic_conjuration_page2:42,92,122,179 !>%$)%*#(+',E'+))$)($*)%&$$&$,C=&($',G&#(%.%#+'*#)(%)$$)$,I((&&\
+item_copy_of_the_schools_of_arcane_magic_conjuration_page3:75,173,203,237 #&.=%=&)++$)';%*&$,E$'-*%.+$)*)-$+;%*(&%+):&,M*;%$*),A.%)%(-(,A$.;%$;)%.$'=$')*\
+item_copy_of_the_schools_of_arcane_magic_conjuration_page4:53,119,185,272,319 !%%)+%%*$*$/)$,R*-;$$)-$#*%%*$*<)%,A)%'*-%&)<($.//,H(%(&*$(&%)*:'/%).$.&.:,D$&)%*&..&'*,H(&*$&\
+item_copy_of_the_schools_of_arcane_magic_divination_page1:0 %*&%+)%.-\
+item_copy_of_the_schools_of_arcane_magic_divination_page2:44,125 !:$$)%+:$-,I-;&(%)%&.%$'@%''&'+&,P%#%&+($/*%A&$&&$))%%%((+*(%)'%\
+item_copy_of_the_schools_of_arcane_magic_divination_page3:52,120 #%%%'&(%)&;&-*$&$,C%&;&%&&%.-$%*-%#''(,L+)&)\
+item_copy_of_the_schools_of_arcane_magic_divination_page4:61,132 #$:/(%?%+$-'+$,G&+.(%%)&$)$/'%'&-)%*&,D$&&;$%)*$$*%/'\
+item_copy_of_the_schools_of_arcane_magic_enchantment_page1:0 $)%%*(%.-\
+item_copy_of_the_schools_of_arcane_magic_enchantment_page2:46,90,149 #.$$*%*%($%)%&+,@&.$>&(%'-,H-$$)$=%%$%#%&:*(%(%,B$(-$($>%$%%$$(%/&$))%-$&%\
+item_copy_of_the_schools_of_arcane_magic_enchantment_page3:37,121,159,229 #/$$-$.$-,B$*)+$&$'.%#+?$$&.*%/+$$.,C$$)*%/:#-,?&-$)'%/)%%&&$$+%**&&),I%%&%@%%'%#$((%$&*$)%.\
+item_copy_of_the_schools_of_arcane_magic_enchantment_page4:101,193,264 $&#&*/%+$%)%D'.@%(+%#%+-$.%%,D$$%'+$-&-+=%%&&('$.')@)&%'$&,>%&('%'%*%#%%-%*)?'%$$.%,F#++\
+item_copy_of_the_schools_of_arcane_magic_illusion_page1:0 %+%%)*&-+\
+item_copy_of_the_schools_of_arcane_magic_illusion_page2:34,117,195 $-$%&$.-,E$*$-&'#)/%-%$@%''&$$-'(.,F*%%&%/$E$;*$..*$$/,F$$&-$&%**%/\
+item_copy_of_the_schools_of_arcane_magic_illusion_page3:55,156,226 %.%*;.%(&&(-,G%'$=$'$(-%$(*>$#&&'*%+;%$'%$'*%#/,B+&(&'$*&.&($%%=$''&)&)&,>&$%(;%%-:%))')*$($'&)'\
+item_copy_of_the_schools_of_arcane_magic_illusion_page4:75,144,208,228 %$+/-*%&&((%(-%%*+$$-,G$-%*#(&-*)$%(%%)>&%(,G'*:%*%(B(#(.&%(%',=$%),I&(%%()**$(&&\
+item_copy_of_the_schools_of_arcane_magic_introduction_page1:0 !+%%*(&;:\
+item_copy_of_the_schools_of_arcane_magic_introduction_page2:37,132,228,289 #$-(%*%%(%',E&%*&)&%&-$+&+((&(@%'%*-%<$+,A&#':$(%$+$>%&$)+=%-.(%<%&*&,A'+*%.&*$>&(&*'*,B)')%&-'/*$+%'$'*\
+item_copy_of_the_schools_of_arcane_magic_introduction_page3:72,186,221,258 $'+%*%%-$*/.&/-+$,L&$'+-%-)$&*$C&<..*%*%%./*+%,L&%%'$+(&-$,C'+&-&&$&,N%'.*)$.\
+item_copy_of_the_schools_of_arcane_magic_necromancy_page1:0 $+&$+(&/:\
+item_copy_of_the_schools_of_arcane_magic_necromancy_page2:38,77,203,246 '>%$)%++%,@$%*-#'$+&&,J%-=*()%&&:%&#+;#%*+'&)@$'&.&;$=$(,E=$&+$&*&%),I'.'$/&&\
+item_copy_of_the_schools_of_arcane_magic_necromancy_page3:46,158 #<+&(-+)+$,@.%'-(%+&*/F+$-'*%;>%)%(&$(%,I<&)''%:$*%*B*&%+*''$*+%&\
+item_copy_of_the_schools_of_arcane_magic_necromancy_page4:63,116,166 !%*/=$*%'--$$),R%*<$%+*$$.$%($,L)=*%#+%%++%,J'.;-%**&&\
+item_copy_of_the_schools_of_arcane_magic_transmutation_page1:0 !*&%*'&;>\
+item_copy_of_the_schools_of_arcane_magic_transmutation_page2:39,111,199,240 !%+%*)%+&,M%%'$&.&*%%$%=*#)%;)%,O+$(->)%@&*#*%)*%%*$'-,M;%($%/%)$',F&(&'(-/(&$//$*%'(&%+\
+item_copy_of_the_schools_of_arcane_magic_transmutation_page3:49,110,175,235 $%*'.&&@+$,L%&+?)&=%%*'%),M)%&&$**$''$($*%';*%#,K%&+%')%+)$&)).,T&%$'%'%%'+\
+item_copy_of_the_schools_of_arcane_magic_transmutation_page4:53,189 #(:-&&&=(+%,J&$(%&'<+&/%*<.*%)#='$>**'&)(**$*+&(,K$$''%#)\
+item_copy_of_the_schools_of_arcane_magic_transmutation_page5:47,144,218 $*';+*)&&,O&?-).%(.:%)$&A&('.')$',J&-<$'.:&)'$*&+%+$(,K%(*$$(&-+)%<$&''$%\
+item_copy_of_the_schools_of_arcane_magic_transmutation_page6:48,150 #**:%$*;$?,?&&-#+;$$+?=&&+%)$:.$(:'.,G&+)&&<<$%\
+item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page1:58,95,136 %&'#*&'#*%&&)<<%,F&$+:%('%,K%+%-/($/,G*&*'**%&.=%%)*$\
+item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page2:31,89 !<&&%'&',B%-(+*::-%&)%,I%&'&.&$(%)%;-(-J+*:)?$+%-*&*($$\
+item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page3:49,105,165 #$&).;''$**',F&'.-$&*.$%*%,W$**/%(:%%#*$)$&$%,N%&%(&-%+B'*+;%%(-\
+item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page4:57,117,161,212,258 $%(;&$$?-&%%(%$%$,G$'&-*>$+&*$(%.,J-%.$&&*$(&%),E%'%)$/.%+%/)*,?-&?;*-$)%,>$')-+%'$\
+item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page5:48,75,102,146,167 $&%+:%'&+&#/*,@&.%-',A$$$/-,H$*&&-%#/$&+$&,D#%#*),B&(&+'&&\
+item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page6:68 #;.%)>&%)&'.%(.'%,B$*%**/$%.&)+*%-&(%A%+*\
+item_copy_of_the_worst_mage_in_dalaran_a_childrens_book_page7:30,78,193 #$)':-$,@%%($*&(%'%=%('%,B.$&:.%()$&$/($E&--/()>'*('$',F%+$)%+B()$$.;%&.%%)*'*\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page1:70,114,158,225 #$%'&-$-+=+(%+/%,P(&-/&**%,N/''-%'%*&-,E*$++&#*$'$*&'/$'$%(%$*,E%&$)-/$:%$*.+B*@$$-$+*'-&<\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page10:51,115,175,202 #/;%'*%)*'$+,F.-*)*$+)'.%&%%$-,E%(%*/'%$?&*&&*&,I%&)(',J&(/$*/++/*K%)/)+%)I'$E\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page11:119,228 %<:++:%'<%+&$;);&='/)%D),D<-:-+).J%%-)%-&$)++$')$,L(&%)*+(:$&\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page2:17,48,118,202 #)%%,B-'*()%,C*+&$(''(.)'%A%'%<,D&)$)&(+).A%+*%)%'-%*'$,F%&+''*$'%()$/$A'$\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page3:107,197 #-%$.-*%$+(A(;($+.+')+%%'?&%,<.@.%%$*$&(**%<&+.&&('*,F(&*)$))=%&%-$$=\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page4:138 #*($-(.%'%($)).>'('.&//%E%;'*&.+),H(%$'$.=%:+\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page5:78,126,230,292 $@+''*$*'*%%=)++.,G%'.*#%+-%&+,L%.&'&#+%*#(&A+('&%.(;-(%$'%.&,I*(://(.<&%+,E)%&*++(.%&\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page6:61,94,134,160,183 $::)$*$%)>&'$$%),F%'*#+)$($,C%&+;'''%$,L%*$&#.,D$)%&$,J%'&$*&%?%&($*&$\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page7:34,84 !&%(%$$-'-+,:%''%(')$%/&%%-%%,D#*&&*=%-?$/$%/%\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page8:46 #<-)-%(*$&'$,A'(%'$$('%(*B&(:A':\
+item_copy_of_thinking_with_portals_a_memorandum_on_proper_portal_usage_page9:47,81 #::&%'(%%<'$,C%'(%')%,O&%*)%<(&\
+item_copy_of_weathered_diary_dates_from_the_third_war_page1:50,119,183,219,260,291,306,328 $*%(#&+&$?$<%),<%-.%&(+&&).&.&%)',N$)+$&*):($.D&$(,B'$&.$'$&+,J%$%'(&?%+)(,=+$-**',B%$&,@%)''$,E%/#%(\
+item_copy_of_weathered_diary_dates_from_the_third_war_page2:30,71,138,194 #()$+*&,D$%-('/)&+',@.%)))%-$''+%($$++,O%'+&$(&).&.()*&,A''+%.)*\
+item_copy_of_weathered_diary_dates_from_the_third_war_page3:36,76,130 %*+$')$$*,F%)+$/&&*&,I((&/)$&%&$*%$+,Q#&%-&%($&)&+%)(\
+item_copy_of_weathered_diary_dates_from_the_third_war_page4:38,54,75,104 $).%%&)$)%$&,A$&(%,?*'&.,:#%&'(#%*%,F&)&);%(%(%A%&*%('\
+item_copy_of_weathered_diary_dates_from_the_third_war_page5:46,89,100,141,204 &)?$(;%&'$,H$*+%*%+*&),F$&&&,)(*&%+&'&(,O#%.)%&%'*%)'(%*$.%$,L$&)#:*&''A-)#<%(+&%\
+item_corpulous_mess_hall_rules_page1:36,66,91,129,142,159,188,202,217,228,250 #;)('*&&')(,''*%()+$&,<()/(&'(,'=()':)(,<(&('$,&('),<;&&-$)%,=:&,-',G($,:-'*&,?('(\
+item_corpulous_mess_hall_rules_page2:14,49,83,107,132,150,176,190 #+(%,-;)./)'&,-?'(*&+,?.''),@)'&*%,C(&)%,=+('(,H(+$,/'&\
+item_cosmic_infuser_page1:113,219 %.;()$:($%(%?+>%B'$*$(%.%$*,M%+-&#+$&-*&-*A+'.:.'-+$$,O+.*&(/%/&;*('-('$(/\
+item_council_notice_page1:20,35,97,141,187,229,264,310,328 $-%,E$(,D%)%($'%(%&)%&':%&$(.%,B%)$)%'%%(&(%*%$,D+($+-%%(%.%%,E$$**$'*%**$%,G#%%)#-(;&,A%&+$;&&-$&&&(,C%&%)&$',*;\
+item_covert_ops_plans_alpha_beta_page1:43,63,85,108,216,238 &-&&'(;.%=,+%*%',B)%%%),B(%%/,C$&&/$%%'<*.*&$(%$*%&$%$(+(%>$&(&):,D.&%#,G((%%-)$-&'%'&%;()'+\
+item_covert_ops_plans_alpha_beta_page2:19,59,114,153,208 !%*%&&$,:(I-&)%%,B%-&$%)%)+&&'%*%,O%)&&&+&($$/,B$&'(#+-%'::&&',G%&$*=:$(&$(>'@%$)$%C)$:-$((\
+item_covert_ops_plans_alpha_beta_page3:66,159,195,225 !)$&'&%-(&<&%-&%'(%,N/)%):'#+&$&$%).&%.%&A%(.,M$+%/)%*$$(,?$)%>&%$&$$,;'%:'-%&&\
+item_covert_ops_plans_alpha_beta_page4:25,104,126,159,199 #&&*&%,H&+$**&+*$**&$<.)($+$$,H'&&%&,E'%*$$-,Q%':'.$%(%$&,D%'$($):'$'$)&$-'\
+item_covert_ops_plans_alpha_beta_page5:80,133,185 #)*.?$&%:'()$<)$$*,S$&&&$$&((%+:@,I'%&$)$$'#%>&&-%&%,G%$+'')%(%$;&+)$+('%&$'\
+item_covert_ops_plans_alpha_beta_page6:8,26,54,75,143,198 !$+,'+%*$,:$(%'*%$),A&.%,E(.()(.A&%+&+&&+&,A:(#&&&$%%&&)-<&',B(%$(\
+item_cracked_sinstone_page1:64,150,185 #$*(%'::($$*=($$-,D'%.*&'*%$($.%$;'#=%+=%*,F'$..*&,I'$</)&\
+item_craftys_shopping_list_page1:n70,202 #$%#&?&$#'$%$'%%&$(%%'>;),A&-'&(%/@=+*/(:$%$%'&;%&')'-;.&&&&'$&,>&%$%*$&$($\
+item_craftys_shopping_list_page2:23,39,67,136,165 %%+&(,B$&%,D%$+&*&&&,@%%%$&&$(%*%$*).&$&()*#'$'$&%,=#*&-$%&%%,?%$%*%$&&&$))%&\
+item_craftys_shopping_list_page3:80,122,154,171 $%:<'.(''.&%'$($$&%%)#&()$,E-%(%%)%$(%($$),@:%)$/%&',<$*((),(#&%%''$%(<%*&(\
+item_craftys_shopping_list_page4:89,119,137,183 $#+%-;'((%$#(($;%&-%)$/(&&%*,C&(+$&#-,E*&%,B$$)$%-$%)(**$$(,B'(&''.%%%$(-%&%&$\
+item_crate_of_horseshoes_page1:23,64,78,114,185,197,216 $$'%*%$,A$=)(($&+$&(,@&$$(%,.'&%-*$&*,I$$%*%$&%%+-%')>$&(($)$$*,C'',;(+%$,@:\
+item_creatures_that_owe_salsalabim_golds_page1:26,45,55,65,75,85,92 &)(%;,?%'(,E,B,A,@,@((,%$\
+item_creatures_that_owe_salsalabim_golds_page2:85,126,163,182,184 #>H''*/&?&*+%*$;%,C((-%C$(%'',:'$&<&+*(,D&$$'$,C,%$\
+item_creatures_that_owe_salsalabim_golds_page3:27,52,83 %.;,F)'+%,I;(.%&,C')/(%.'%'\
+item_crulgoroshs_orders_page1:39,80,99,126,192 %$$($-$-'&/,B%$.-$%)'*&',B&%%,I$$&$$-&&,D%-'$+)$%/&)-'.$))&,D\
+item_crumbling_tablet_page1:49,81,135,193,241 $:..C-,J=$%'&&%,H&-$)''/-&(.,L&(:/$%+&-'%*$)(,C$=&+&A%)%&,E$&%:%%%*$%%.)<\
+item_crumpled_bill_of_sale_page1:0 #<)'%.:>)/B.\
+item_crumpled_bill_of_sale_page2:59 $<&=)-'*%;$,M&.'&)<=&)>\
+item_crumpled_letter_page1:32,48,71,86 $%'&%)%&*$,E$%$,F$%$%+,H*%,?$%-%$\
+item_crumpled_note_page1:74,119 %(%$-$%(*(*#%A%$&$((%$%#'+,B$&&-&(&$)&(%%*&,@%%$(')#&(%$&'&\
+item_crumpled_pamphlet_page1:53,104,132,186,204 !:%@$-%&%)%&&($,C&*'%*$-&)#%'$$)$%,G&*(%%(,H%&$%($:%&%&&'*-$*,E''(%,>%%+/'&**%%%&&\
+item_crystal_pylon_users_manual_page1:0 !-:*/%*%-'($)/&.A--&+?*<'+>*:%-\
+item_crystal_pylon_users_manual_page10:0 #:.*\
+item_crystal_pylon_users_manual_page2:77 #./%*K%).-+(%),M%..$'*&%%/(*/%$))$\
+item_crystal_pylon_users_manual_page3:81,127,155,194 #*+@&$'+@%%&*?&%%'*,H.@/)$*,M&&+$),M+..*%*,G&&*%$$-\
+item_crystal_pylon_users_manual_page4:0 $;/*\
+item_crystal_pylon_users_manual_page5:71 #*>&*@%*--**$),I%-.$&*%&%;((.%$(($\
+item_crystal_pylon_users_manual_page6:87,135,164,202 $+*C%$'*>&+*&=&%%*$.,H.?.)%),S&')%%$+%,C+;.(%+,E&&*#+%'+%\
+item_crystal_pylon_users_manual_page7:0 '/:*\
+item_crystal_pylon_users_manual_page8:90 :*=%.I$-/./+&(,P%./$%*&%&:(':$%(($\
+item_crystal_pylon_users_manual_page9:103,141,166,206 $.+B&$'+D%&.&.'@&%%-$),O-?/(%),B&&)%%$*',:.@/*%',B*'(&(%#/\
+item_cyrce_and_the_galeorn_page1:68,132,197,310,352 #((%*%?%)/%'&-'%*%,H(;@'&-$*$)(*.,I%')=:&)$&-<&G,:&&(&&?&'+/&$--$@%$.(&B%+.%%#,M')/+$;%'$/$,--%-&--*$%*\
+item_daelin_proudmoore_page1:37,57,73 %$-))).),@+*$,B)&,C'%/'&.-%\
+item_damp_diary_page_day_4_page1:67,114,181,237 #+&(+$$'-$&)(%'-()%',I.$(D%'#)+%(,?&%$&**%.+%%.@%&*&$,E$%&$&+%$%'$%+%)%+&))&,?$*'$'$&$($*%&)/&$&(&#/%;%\
+item_damp_diary_page_day_512_page1:67,121,163,206,274 #+%(=%.%++%%%$&(#(('&,B$%*'.:$&-&/$$,K%)$'($$(>&#&,G%(+%&$%()$+$,J%%(($'*+&*&)A$&%&&,P('/&+'&\
+item_damp_diary_page_day_87_page1:56,68,79,84,91,156,174,195,239,272,323 #')%'%(%>%*(&&-$,G,E,A,.,;%*$'/'')(-%)')($-,I$(&&,A$.&',A*)$'*(&%'),L$%)%%'%.(*,<$$*&&-&$-')+%(,G&;&#&'\
+item_damp_pamphlet_page1:0 $=K/?\
+item_danath_trollbane_page1:109,128,159,221 #).+?%B:%*D(/$$*:')&&%/%,A-,H%'&).$&,I&%*%%/@$*%.&((*%%'%,+=-E*$\
+item_dark_iron_memo_page1:41,77,120,158,220 $:-*%%%.',D%)$%+&':,I(</%:+',B**%$&)+%(%,E+(%+)&%*%&'/%)&+%,F&.-$$*'-%-:%&%$%\
+item_dark_iron_memo_page2:35,96 $:%&.%%'%,C$''((%'&'(&'/=$&.,C'.<\
+item_dark_iron_script_page1:28,86,178,239,288 $*+&&($,B'*&&*($''(%+&'%&%,M.%&&($-%%-'>'&)'$'*)$'?$'%,I'%**:'($'%.%(%&',N'%/)$+&*%)*,I.&)\
+item_dark_keeper_nameplate_page1:0 $(/(%$+&*=$''+%$*+'**(+$$)%\
+item_dastardly_denizens_of_the_deep_page1:49,107,136,199,227 #%$$'.+'&'&&(($,J&'('$#+;%$(*)()%&,D$'#*%-,K($.*%-)$)$$;.%*,K$'$)$)+,D+%)*&(%+$&%%\
+item_dastardly_denizens_of_the_deep_page2:56,114,182,258,307 !$*++(-+)%(*(%,G(+-**&%'&%.+$&%,H-%+%*/'%)%%-%$):(%,G&(($+'*&$++)%(<%.)%,O$)(*&$'%+%)&),J'$*$$.B$()%%(%\
+item_deathstalker_report_page1:0 #<)-/(/(<).-<+<(*@%-(*%/$\
+item_deathstalker_report_page2:42,85,132,202,252 #*/.)/*,F.*--%+&,M++%)$$+-/$(,B'*$$*$'>&&/%)$.-++,B$%'%&>(.*&(($,C%%+&)$.$<%\
+item_deathstalker_report_page3:43,104 !.%.&)&+'+,E.&$&*%%.&+$%.$(&,O&)&@%(:%*(=%..?<+\
+item_deathstalker_report_page4:105,177 $#.-%**/&?%'*()%)E*:$<,M*%'+'+%#->(.%'&%);,C(*$$-%'\
+item_decoded_message_001003_page1:69 $=+%*<:*$++$$-,L:.\
+item_decoded_message_001107_page1:38 %'.)%+%,O+\
+item_decoded_message_001111_page1:0 #-*%?;>$>&*\
+item_decoded_message_001119_page1:56,145,181,196 $%(-&(%&C$--*,C'$)$&-%'=$)%*$<'$'%(')'/<,B&#&'&&*%*(-%,;%%,D'-\
+item_decoded_message_001159_page1:32,60 &)-#%)$)&,A/)+,G()&+-*$'$+*%&*%\
+item_decoded_message_001168_page1:39 #*/:%.,J&$(;\
+item_decoded_tablet_transcription_page1:27,62,118,148,206 !*+&/&,=&*)/&%$-,A$%'&'-$;$'%$%$<,P&$$-'%/$',=+%&*'&*$*'%&)=%,G*%&.$*\
+item_decoded_tablet_transcription_page2:52,126,177,250 #')%;$$()&&$+%),I&&$.)$&.%(-&%(+$%&/++,E%)$%.))$)'/'%,H&+&%**:%>+$&;%-%,M-%$+%:(=$(\
+item_decoded_tablet_transcription_page3:37,77,129,181,244 %'@%:&*,@'%$**%)%/%#),@$%&*&(&&%)+$+$'%$,G-$'($-/%-*+,I&.$%$(%)$<%$(/'$''&,G%*$%%')'\
+item_decorated_gravestone_page1:34 #'($)$$-),H%&%.&&\
+item_decorated_headstone_page1:0 %$)*$)\
+item_decrypted_letter_page1:39,124,165 %+/(%$%'$)&,C&)+%-%*$&<)%&%$(+).&$(($%%%%,B%#%*&+&$$%).,F$(%)%&\
+item_decrypted_letter_page2:64,118,142 %%)*($<%&%+%$&$-$'-%,F%*&&$*%-$%*%&(((,H$%$%'$)',@#*$&\
+item_decrypted_letter_page3:85,133,196 %)%+)()$'@$&&&)/$%+-.$%+,B&()$%-&)%+&)),C%<$&&%+&%%$($<$$-+,J%'%#/)%=+$%*$A%%('&*/$'''')\
+item_decrypted_letter_page4:34,95 #%%'$)$&(%%'%,A&#)$&'$$'$+$'>%%&)%&$%(,B;$))&*%+%))%$.&\
+item_decrypted_letter_page5:74,108 %$*&*%)&'#&*<+$%/$%&%+$,G%#$($'$%'$&*&,D%//A+\
+item_deepfurys_orders_page1:20,62,90,141,158,195,246,284 $.,H%+(%(-$$/,K%&%&?*,>%&&*$('&(%--$%%,I-%,D%'%*$'+%(,I%&$-)%:$+?'(&$,;*%/$&*'*,H-\
+item_defias_docket_page1:26,142,167 %%((%*,D'&/$)$)*%%((&;%'$'-)%&$%+$@%)&%%(%%')$%),@%&(%',J('%&&$-$&&&()%(%&&%\
+item_defias_docket_page2:48,105 $'(%&%=%&+&+%%,C%'#%+$.&(&(%%;%%.,D$%%&*+%:%+&%&&\
+item_defias_docket_page3:36,69,134,153 %)%($)#&*%%,G''&?&$'$,B%%'&&%($'$)%$?%$'&&&&&+,E:#',?%%*%$<%$&%$&%((/%'&)$'\
+item_defias_orders_page1:67,110,174 #/%*)%$$.$&($*&+.%&,L%$&<:%/%&*,A'%;$&<%$='%+'&&$,M$&)'$&\
+item_defias_script_page1:22,147,226,253 #$(%)%,C&):.%*.>%%(+$&'$'=&&&D%%&':&$&'-,N&)%&%-%$/%+$E$')$*-)&%,E%-&'(,G$(&\
+item_demoniac_scryer_reading_page1:68,115,191,266,332,378,459 #;+%$&&&+*-&-%+(%%,J$%).$%;%'((&&&,B'/((%.$(&&(#&%%*%*;$(,O($-$%&.$./.$+'$++(&%%,F%+&-'$()%%(()($+%);&'',($*;&'%%%%<(&,C$&%-%$$&**%;%$*A%'&%+$%'*,F('\
+item_demoniac_scryer_reading_page2:72,180,270,297,341,530,583 #(&)%&:%$&*)%-%(($)$.,L/(.(-$(.-*;'+'%:'$'%)%(+&''-,B$$&/%(+).>%%%)$-$$&)%.%%.,O''.-',?%'$&%'%)$+%)%&$,G%+$'&&.-%&&&)$(?)B&(&&*C%')$)''B%$'&')$)($&/+$%&&:@%%)&&',/$&('%)&$.&$>:&&&,;(*\
+item_demonic_pamphlet_page1:31,83,111,145,189,228 %))$+*%,E'%$)+$$;$$%&$++$$,E$'**+%&,>$(*(+.%,C)&$>#$%%%)$%)%,E%'):%-+%,G$+)$$)$)\
+item_derelict_mural_page1:60,111,137,172,226,270 #$&%)%($+%'$(&$=$($&&',D$%-(&(%+$%$%-&'%&,C%&')#%+$,@$&+&+*#&),A%$(&$=($(&*&%$)+),>%#(%(%(%%)%$%*$%,H'$$)%)$%-%)%($%/%\
+item_desire_page1:6,65,112,182,255 #,-/$++/%'+*'+,P(*&;$$&((&:,G%($($/$.$*/%$.&*&*%',G$'%*%+($..&&)*%*%+(,O&&/('.%'%+.%%=%%;'\
+item_devastation_page1:87,187,266,311 #=+$$=$*'&/*&?%+$-*%'*,?+&'%(:;(%)&'>%'(F;$')$%('(,>(%*&$*$B/*$)&*$%+(.$),C$(+%+%.%)($*,B(#)&%$(%%)+%)*:*$%&$%;$$'$+%-\
+item_diary_of_weavil_page1:81,96,112,176,187,207 !(++';+<-$*%'*+%&&)$%,H(,F%$*,?$$&'&$)$/&<)&)&&#&-($%(,/,B'($',C%%'\
+item_diary_of_weavil_page2:52,71,122,150 $)C$(&-%$.&&*,@'&',F$+%:&-/$(*(,F$'$)(&*$,C%%'\
+item_diary_of_weavil_page3:28,65,75,97,103,127,142,165 !(:+&',@%*$$&-'%*'#',?,@$''$*,C'#,(+&'(,E+&,@%';$,B%'\
+item_diary_of_weavil_page4:39,56,75,91,108,113,129,204,228,266,284 !).%&&#'$&%$'%$&,?$(),A'&)&%&,-'),@%/,B,+$(',@$%.(&%-%)%'*'$%%-$$:.%,M'%%$)&,C$&%&:=&'$,F'&%,C)>\
+item_diary_of_weavil_page5:22,69,149,212,224,242 !(.$%%+,+;))%$%(%'+%&,J-$%'(&$&$-/%.(%+'$-''%*%,H$'$&*+$**($'-:-)$,D&#,@&*,E$'%'\
+item_diary_of_weavil_page6:26,76,171,182,204,250,277,304 !(-)%&,B&$%++%*&-$)-,K$&#+)%$;$-$&$)-($-.%-%)&)'$*,N#&,>)#)+,A&&$)<%#-%'%%*,D&(*%$-,C.)(&',B-))&:\
+item_diary_of_weavil_page7:9,94,102,189 #&%&,($%)$'-''&'$'&'&+%'$$++%-$*('#(',=,?'%%$$.%('$'/;%'(;<'%%&%&.,E+\
+item_diary_of_weavil_page8:31,67,85,154,175,217,229 !%&($($)%,K#%))'+$'*,E$('(',/H($$.*)*+$'*&&<&%,;;*%-%,&=%%&&(&/%-,>,E&&)&\
+item_diary_of_weavil_page9:80,165,175 !$%()#'(&$'%))*$(%?%%*#&'&&,M$((+%%+$(($$+=%('$&<&')(/,B,@(%\
+item_dim_lunarlight_pod_page1:49,110,158,179 !'*(%*)@&%%*,D%&(&')/$$%**)%%)+$',C+-&/*(-''$,G(%%'$,D%''(&%\
+item_discarded_advertisement_page1:81,177 %$$$&&-(%%=&#+)%*%)*$$+)%/,B&$*'&(%*/')*;&-*&*)%*(&-%-,C.$';$&')%'%*%+$\
+item_discarded_advertisement_page2:49,158,223 #$(-$$)$&-)'$%#-,F&*%.+%$(+%D%/*%($&+)&$;%%+<&&$,C(-&*%*'*%*&))%$((*&,A&$)+$+%+)$;$)+)&%/+-\
+item_discarded_advertisement_page3:95,169 $$&)(&)%$<#&$($*&&*-+&+%++-),J%$&'%(&('%A#&+/$($&/((,D.\
+item_discarded_journal_page1:28,58,77,102,125,147,178,228,266 $$-$)*,F%;&&'&(,B)-,A%'&%%+&,@%(%($,G$'%%',G$$)'$%+)$$,B''$:%$.&+*&$-,C%;)('$&)%,F#&%)&;\
+item_disturbed_trap_page1:54,89 !'))$%''%%+.&)$,O+(&&'('%)$,A((&$+%($%\
+item_divined_scroll_page1:0 #%)).)&)$-(&>%-%($':&:&(?)%&-'<'()'%&\
+item_diving_log_page1:66,130,191,254,293,342,385 #/?$--(.+$'+*&,G'(%?$$''$$(%+(&-&&,K)/-.)$-+%&$/)%,F)$((%'(%+%.&').(',F';+&$'?,C(=)''&&*)#&,M*#'*<%*$#',I*+&+-($&/\
+item_diving_log_page2:33,83 #*C)-,?%.*-'%/)+)',A$-+:=&#')($$%+%-$(.&'(\
+item_diving_log_page3:83,161,193,226,257 #(?*'&(-<$$*$&)+'&*)$%),E$*$%-$$-;-$.:%&-()%,N+%&.&',H%:%(&%($+,>%(%'(%*,K'\
+item_doctor_kohlers_orders_page1:51,102,147,186,252,297 !)>$**%&((&,S+&-&%++&%(($*%%,?$(&$*$%=%&-+,A(/&%(*%-&,E+/<'-&&-%;&'(,J'+&-$()'-*%,B>+$((%\
+item_dogeared_note_page1:44,81,105,150,172,189,206,227,236,251,285,309,336,361,389 %.&.)('$:,H$%)($-#)&&'$,A%$*$&&,E$)''$'/$%*+%%$,D$&($),D)%,E%)$),<#%'%&$%%,@($,+#&,F''<$'$(,H%'-$,K&**-,C$&-/,C$%*%(''(,?$&$&($%&'\
+item_dojani_orders_page1:62,112,184,235,278 !$<'($'?$:'%-%$*%,D&'%$-&/%&'&&'%,M%(-=@(+:%%(%/'),B.'%)%$*%/$%'(%,K(-$+%$:+$&,G<=%(\
+item_dominance_page1:59,118,199,240,288,332 %&%;(='.$='(%,D((%$%(-%+?%%-(&*,A/&$+'&$*$&<$*))%'$*-$%+*%,>$;++$&*%%&&,A&#*+*&@$)%(*,=%'($(&*+)%*%+,=@&)$)%*<#*$+$&$'%.&(%)/&*'$%*%\
+item_dominion_page1:13,100,155 %,D$%$'%%'$$)(%=))%%.&))&'&<&$$)$,C%&%-$(-&%?'%$.$,D&&.'.&.%&+$%&-&'%\
+item_dorens_logs_page1:8,80,115,205,254,266,286 $,;&.$++(+%*%$+%./*%,L%)&.%$'&%$,G$'.$$*)&+%B%'%(%)%&='&);&*,=$&/%-$()*$%)),F,E%'%&%%,?&*%>$'%*&&\
+item_dorens_logs_page2:48,95,139,188,227,327,356 #(+%;&-%:%,J''&*/(&$&.%+,D#&*-($;$$(*,E&&)>%%%$/'$%.,C;'$)%:%,L%*'$'+&@$%'-')+>&*-$()&)#'$(,G)'/$''%,>&'('/$$%%&$.%*&\
+item_dorens_logs_page3:69,110,189,223,239,258 $)=%/%()$'-%?%($.#,B&(&($*$/+%$,F%-%/*%&+'%@&('&+%$*%$:,A&)%'%)-%$,C&%,H$'%%&,@%'%'&&+;\
+item_dorens_logs_page4:50,102,137,169,184,212,226,261,346,378 #(<%:$&%>%&'',@%)&)//%$(&%*%,K$('%$'*%:,E$)&&-$$+%,@%'',?%&'(*%+,?$&%,@$'%);%),J$:%)($?&%&.&./?%)$$*%%,E%(+'(&,L%()%&%'%'$%'$#\
+item_dorens_logs_page5:85,94,122,133,170,208,230,254,265,292 #(-$;.&%(%*.&$/%'&='+(,F%&$,-B$'$'$,?&+,+H&:&),@*.%*%&%:%,A$%)$(%,C.*),B$((,*$)&)$*,E&$'&\
+item_dorens_logs_page6:47,62,101,129,194,231,237,315,334,372,385 !)/((%)$/%),K$%&,A%-%%-&$;,J';%($)$%-,%)>&'))*-'.+%%,O$(+&-'.*,A#%,*$A%'*$%.;%*%-$.%&$'&,O&''+,;;(%<$.%$',=%,B&\
+item_dorens_logs_page7:48,76,91,124,146,167,179,207,224,249,296 #(/($&'%#+*&%%,J'$+)'$,G%*,?&.$+%-$,G&%%&(%,B**$$,C(&,;%)/'(%,A%$&,F*%*$&(,@%$&)$)*:&&*&,H%&.\
+item_dorgar_stoenbrow_page1:0 $+/:$$+.)$$(.))$%+$\
+item_dread_page1:11,66 #,A'/-&$+;&$*+$$*,@'(&-(%'*%:$(&*%)\
+item_dreadcaptains_saber_page1:33 %$-++%'$,C-$+?%($+%&)\
+item_durrins_archaeological_findings_page1:63,136 %*C)%&*$&'*+(%-,D'%:)%*&*>$*-$+&&.',D:%**''%%B%$&(%)$&$-.*%$$+%*\
+item_durrins_archaeological_findings_page2:37,97,154 #%)$%%/$$;%',>%($()**&(%$&&&(.',K&&?()'%(/'*&'%,E))&&$$+?&>*&'+&*+(#%\
+item_durrins_archaeological_findings_page3:53,166,216 !%)%':()&(%($&(+,D'/.>('-*$&+%$)(&($&;*)%'&)+'%-,G'&$%''%@&)%&%*&(&,:-)\
+item_dwarf_trap_page1:0 !&(*$%+;$-\
+item_ebonlockes_response_to_solomon_page1:67,115,183,208,226 %&=$(%*%$%&'%)$'%(%/$',H($%*%:%(++*$&,@%'&%&)%).$%($$*%&%+/%.,B($/%'&,A#&$&$&,@*'\
+item_edict_dark_talons_page1:84,115,160 #(+&$)#%:<$(*')&=''/&(&,C)%**%*%,D%')%%*$')(&$%(%,D'+)&$-$=B&'$$$)*%&%*&&*$$'\
+item_edict_obsidian_warders_page1:73,164 $.<&+$-%+&+$$(<%.%,G)%$-%/./%)$+.?&+$%.$&;,D>&&/%AC$-))$%$.&)*&(\
+item_edict_the_earthwarder_page1:51,103,206,308,395,422,436 $)&/'='&&.%&,G':*&'%*&%+-',F&=&B-%&*<%(%-$%'A+'%'&.%',F'&;$+%-&)%.%?)%($)&%'$&)(&*$($%,K&&*%(&'(H/%$/$$*-&$*%)*&,A(*%%*,F(,D'\
+item_elemental_fire_for_the_soul_page1:33,100,153,198 $%$)/.&%&,>$&&%%&%($%.?%%')(&'$)$,I%*%*%&%#%($=%&%*&,E$&&&)%*-$&*&($$,@'#'%'%($\
+item_elizas_tombstone_page1:0 %**+%%'&&\
+item_embossed_tablet_page1:0 #)>+&($?'%*'%**$&&'-%%\
+item_embracing_the_passions_page1:92,142,207 !'&$%&)*-%)%.%//&)$&*$*))&',M%()%+&'&**$+$&*,>%/;'%+(*+':/$,K/'+$(($*':\
+item_empires_fall_page1:80,185 %(&&.:$%(%%)''$+*'&/#%&%,O+$++%'%'.&>%('(%$++&/.*<,U+)/'*.&%>E%(''(+(&'**');+$'-+$%\
+item_empires_fall_page2:52,109,204 #%)(=:$*/$+,E$.)%)'(;/*&&,M&(+(%('(%*%<$%-+$-%).-+%,R%;%/:;)&$')\
+item_empires_fall_page3:55,106,144 #/$)(%*%&+*&%($,M&-&$*&)%+*+$$,J%-+'#%((,P&&%'.%+%%*+'*H$$*&*'))$)$$\
+item_empires_fall_page4:68,110 $$&%$(+.(($$($&*)%(%.,K$-;-$*:$,F%*#$.'/*%<)'$*(%-)\
+item_empires_fall_page5:94,185,247 #+(-%&&+%//(*$$)'*%;%I,J';.$@(?%).$*'?$?,N(*A/%$*.$%:)&%,C%.-+&.@$''&/&$&*\
+item_encrypted_letter_page1:46,89,193,229,270 !'&')$$($$(&%%$&(',E%&&:.%+&&&',B'(/%%%(:'E((#(&-&%&:+'))%,V$&&'%$&('%'$',C%%&;(&%%$-$&$&,?*/)\
+item_encrypted_memorandum_page1:47,95,127,170,191,219 $$%-&$$$+&%&)$<&,?)%&&%#&$%%%'+(%'$&%%%(,/&&)*$<&',<%')$*E%%#$+,?$&+&'$,<$%%$-*%$$,C-=)\
+item_encrypted_parchment_page1:20,61,117,207,232,262 &$'+,A$%(%(%%&$%+%$($'%,=(%%*)%+%'%->&$',E(&%('(%'((?&'('::($%($'%';,C&#%$&$'#%;,-(%'($)$$($,@=)\
+item_encrypted_rune_page1:33,88,171,189 %-%'&((&,F$)$'$)$&$&&&+;(.,F#'&/%%&%(?%$&(%+(&+''-%&%*,C&%%%%%$,>(:(\
+item_encrypted_scroll_page1:29,88,146,220,245,257 %&(&$)&),A)$%(&:$-*&C'%',F*'$/$))+#'<%-$%,G%%'%)&*>&&$($*&%?%'&%%'%,A'&%$&'%,D&(',+*.(\
+item_encrypted_sigil_page1:13,38,60,136,200,240,260 #/',+$''*(&,?$&&%'%&,B$(%%;$%('&A%$(%%)&$&'&+%$&(',-$(:-#(&+&)*%+*(*&%,@'(&&%&$+;&$,D)&&$,C/E*\
+item_encrypted_tablet_page1:15,77,130,202,236,251 $*,@%)*(%/%'%'$)$.)$)&,I'$$(%+%<%$%'%$&'*,G$$&)%+%(#&>$$&*&%%%%$($(%%(,G$%%;&(%'*$,@%$($$,<E-\
+item_envy_page1:13,48,100,150,176 %,C/%.(%'',G*-*%('%)$-')%-,?%'-&-$?)&(%,I''&'$(,E&$/&)*'./&&)++$%)$-A+*'$++&&(&\
+item_etched_letter_page1:61,130 #/*$$./+*%$;*$$,F+%)$%&-%&=&$*/%$'*%),F('%&%%+%&\
+item_etched_parchment_page1:21,84,109,153 $%&$&(&,>)&&$'$''($':$&%&&'-$%%'$,@'&%%&($,C-'&*$&%&&-''$'),/+(\
+item_etched_rune_page1:71,116,148,192,208,243,255 $*%>+B*E%%%$-$&,C%')-)&$$$:$$'&$,A$($$)&$)/&&,;$&&&$*$$&$%'$'$(*,D$&&%,?'$+;.+,B&$,>*=(\
+item_etched_sigil_page1:26,95,128,161,215,256,275 $)&&<,B$)-$%-&%)$%-((#&*%&'.%,D&&$$&.&&+&,>$&&%$)%))%%&,?'*%*%%-%&(&+($%*,D&'$$%(@$&+%%',;).&,=+;)\
+item_etched_tablet_page1:50,68,117,160,187,201,241 %$%'$&&$%++%($&)%(%,B*(($,:&%%'%%%&*&($'%;(&,?&-.%&%$$&-%(,D&'-$%($,C%&%,@%'%%$)$+-''&,C+(\
+item_evidence_against_samuelson_page1:69,167,193,206,219,243 %&=/%($$-$'@%&%&&.%$,A&$.)$/$+%$*$%)$$?*&?%/*'()%',C%)$:',A$%,B&,D%%+&'%,B\
+item_exile_of_the_high_elves_page1:90,182 $$%+.%'(&/(=$;*$)=%&($+,H($$.$/$&.($'='%<%?:%-$$,K&%+:@%('+%*%>*%=&%\
+item_exile_of_the_high_elves_page2:45,109,171 #>(#&-+.(,E(**'&(*%$;%'&$($&-,J%%+%(%-$$'%A%.$&+,H;%=<)$$B)%'%->)'/&.%)&;&%&&+'\
+item_exile_of_the_high_elves_page3:79 #;%$/.<-%)$=&(%%*%%.',>%%/':)%-%-%+';:%%/.$---(\
+item_exile_of_the_high_elves_page4:84,185 !%+&&&-$'&($&(%>%%-%*%*.%',H:$&<*$%'$&:+%=+#)$--+%()'%,M'&$&''+%(%+$%+A%&(%-&&A&%&-&+-&\
+item_exile_of_the_high_elves_page5:92,169 !%;$=&/%'&%)?%.&*&$*+&&),K%($&&&-+<%.%'):$'-%/,C.:%%*%-%$*'$%(\
+item_experiment_instructions_page1:42,131,207,276 $A%%'''#'&$%,H$(%%+))$&>()&$-():$()<,L&%-)&>%'%$--%%*-&-%'%,G#%(+(*$%'$%.D&/(&(*,='$'\
+item_extended_annals_of_darrowshire_page1:84,162,185 #%*%/<(%$/(%%?$$**&%).%,G(%*(/@.)$$.$:=)$),B*&()&,>%+%\
+item_extended_annals_of_darrowshire_page10:60,122,190 #%)%+F+-'*'$($,G%*%;%('<$&++))%,F%--&%<$/.&+-&.,I'+(-&$)$%)B&-.%(*%$*$&\
+item_extended_annals_of_darrowshire_page11:71,102,183,221 $%(%+/*%*+A.*($($,E%)++%&&,D*'%-+#'*+(-/('*%+'*,M')%%+%'%$$)(,C+$&?+($*#&*-%)($)$.*$\
+item_extended_annals_of_darrowshire_page2:86 #$)$=%'$:')$$&$%)?&+-/),J.%('%%'$+A$%(&.&$*%>$:%/$%);%$+($)-'(-+\
+item_extended_annals_of_darrowshire_page3:38,108,200 !%/)+$;&,E*)$.;%:*%/$$*$'),N%$-)%-B%.%C)'$)*$-#*),N-;+$$)(;+(&$=&-&./\
+item_extended_annals_of_darrowshire_page4:56,97,181,220 !%./%&*'<:$%),H&-*.&#+$,M$(&+%$+&%)$%-A$*%$.&((%+$,H&*-'%(%'%,L%'(&*%)-:%%)$*+%+)'.$)\
+item_extended_annals_of_darrowshire_page5:43,100 #$):%*.'&+,C%$&$&-%$+%'-&$))+$,I$$&$$--(%%@%&).%(+.<+%&$(+$%(\
+item_extended_annals_of_darrowshire_page6:84,133 !%.*.')'(*'%-$@%*'-%+,H%()$$($:&.'&($&,C$.--'%$.+$*D''%-)$;%('D(%$)%*$%*\
+item_extended_annals_of_darrowshire_page7:61,93,182,241 #%)%:%/+%.*$$(%,P%'(+'&&),C$:--+&)&$.%E+%&&%(+'$*&,D(*%)$.&+$-%+')(,F;(&*'-\
+item_extended_annals_of_darrowshire_page8:80,136,217 #$(%>%'.+$*/*(($*&&+;,@)+'<&(%)$$*'+,M#)/*%)$'/<*+$'$-$)$'%%,K/*)%''%.*($*'%?&*$);\
+item_extended_annals_of_darrowshire_page9:78,132 !%'$);*;*$$($;&&-.%++$,>&*&.;%-&-.,J$'-$$(($%*:-A(&'>($*%-\
+item_faded_journal_page1:60,130,212,274,302,336,386,458,473,486 #*&$-+%&+&.%<&-$,B<&(*'?#'(*($*%&*)',C/(&-.&>%.'$&(+$%*'*&,K$%(*&'.((:)%.$:%,@%(*)%,K$%.&%/',I(-%'=).%%&,M&%&.&$*$$*);$&+***%&),D%&&(,/%*,<%(%&'%)%-%*\
+item_faded_journal_page10:51,149,232,309,341,424,491,535 !'&(*+%-($'('*%,D$$-&-%$E%/%%--/%:&%+&$$-$/,C'*'*@/**%(%%()%-$**,O$*/-$&<*&$(.&$%+*%*,N$)&%')%(,F$&&*%&.--'$*-%&;%%%'$.$+,H.&(*-&$&%?&%&++&%*,B+%'+$/*&),I+E*$%\
+item_faded_journal_page2:118,137,211 #$&*%&%$'';&&)$+&)&$+@=/$:$'-%&($($*%&,>$((,D+&-&#&*'+(<=$*(($$,K%%(&.*%$;%*%.*'$(%\
+item_faded_journal_page3:64,148,215,260,347,408 $(:((&&$)'%*&%&*$$($$,J%(*.&)*&$B&'&):$&%*)(,L''&+&*#%)%#-=&%%*/,H#'%*'>))$&+(%-,&$D$($%++'(+$.$$*$%+$)%+&,N(*/'(%&*;$&+%*.,B(<'()$%B((%$*&$%\
+item_faded_journal_page4:34,130,229,296 !(?%&%-,E%;/(=()%-%$+&>%(-+%+%(,K(-%*%')$D-+&.?)/*$.%'&$$,E-/.&>$:&:&&*,M&'>%%*$.&(.%.*$(\
+item_faded_journal_page5:41,84,153,186,234 !+>)-$&*$,D&*)'%&'%)))%,D($&)%&%#;%.$='$''%&%(,K'(*%-)+$,<%%$+&$%'<)&%($$(,A%&%%)($\
+item_faded_journal_page6:72,145,194 #(/;&$'/%+'$+%)*%)),F(*%'+'%%%))'$;.%+%&''%,E/*&%&$)&)'$-),D&%$%&)%A-$$)%%;\
+item_faded_journal_page7:46,78,116,124,141,164,190 !';)(%$(*$+,J'$$)(/(&'%,:().)('*$,D&),)&),B$%'%(%&),</+;,=*$*)%*%*\
+item_faded_journal_page8:55,75,121,177,186,211,226,254,277 !)B)*(*<)%&,D*),G&+.):-'+,F''-%'&+&)')%+%',H$&,/.%.%,B(&,B+&.,M(+-,C&)\
+item_faded_journal_page9:83,163,231,277,328,358,453,496,539 #'@(%&%(%>%%(&$*$&*$*$',W)(*$'&)$-%%&()%))=%&$'-,J%((()$<';C$*$<,D&$&/<&%.'&,I$)%$&%*$(+$&&$+%(',B'-%(,P($&-++@$%-($$()%*$/%(;&%&&',F$&-$)($$+)%',H%%)<</%,J>+'<D&)*%/\
+item_fading_treasure_map_page1:35,58,95,115 #%&%'%)/%%'#,A'$%)(,C(%$)/&#)&$%,E+$$*,A';*%$+\
+item_father_gustavs_report_page1:83,185,236,300,321,333 #;.&<&%.($*%D%.%%)(,J$.$*&$.%&'$*/$+(**&)%/%&/%/,P%*)')A%*$:,G&%$)$$)&$'-=&$&$*(*,L%(&-,@+*,(\
+item_featherbeards_map_page1:79,191 $%*(<%%(@&#'&&.:$$/$$/,@%')$$)&#%);&%#'%$-$$(/&%)$&&$$*=%$$($$)(&$',F/)-$$%($*&/%->%$'&*$($-%)'\
+item_fel_tracker_owners_manual_page1:66,126,179,282 &$.$$.%+$.:%)&$-.,E=$--(''*%%*%')%),B$-+)'&*%%*/,O$+++&'&$?=::-=?D+,G(*\
+item_fel_tracker_owners_manual_page2:58,126,147,231 #%/$$..;'-&/,I%'$((.*&+=C%()&$',?-$+.%,)&$.*-$>$'+$%<&)%&-$%-&+,C&&%&&%*$A%&'%(*%%&&')\
+item_fel_tracker_owners_manual_page3:50,99 #$.$$+(((%)&*%%($%,=($'.%)(&&.%(%$,F()$)$$.:*)%\
+item_fellari_swiftarrow_page1:0 #-:-/$$+:.$I*$$-&\
+item_ferren_marcus_page1:0 %/*')$%-/.%=+.$+.$$)/\
+item_final_clue_to_sanders_treasure_page1:40,72,95 %&%&&%&).'($%,A'''%%)$'&%$,C%$%$%*&,A(()%%%&'&')\
+item_finding_security_and_comfort_in_a_doomed_world_page1:23,99,139,160 $%%$/,D/;%)&($B$$')$%%;%&$.,H%%%'%$)$-%)%',C&)$%%&',=%%)%*%$$$=$)$$%+%-<'\
+item_fine_boots_page1:35 #')$$:'+$(,?&&%$&&%('(%'\
+item_firim_in_exile_epilogue_page1:77,107,147 #&&*&&:$%;((>%'-+%-',D&$%*%'-$$,B)$*&'%*(%+,E%(>(%&#*&*$()$'\
+item_firim_in_exile_epilogue_page2:76 #%%'$%(%&&%$-&&($$A%)(%'.)%%,?$$'%-&'.'%-$(;<$-%&+(%\
+item_firim_in_exile_epilogue_page3:83,164 !'%+$$:%'':)'%-%$?)&%/&&,E%($%=(%$-%$(%'+*%=''-*%&,B&%%*'>'($'()'&\
+item_firim_in_exile_epilogue_page4:31,72 !($&('-$+,@%+%-%'$(-$,I%%$/$''$;(>%$'=%*$&@&%('$+)((=($*/$($&+&);-;\
+item_firim_in_exile_epilogue_page5:42,79,91,120 #%(%$*'='$,O%&%'*%-%+&),;,D)&*&''&,D$((%$;&+\
+item_firim_in_exile_part_1_page1:59,69,77,102,165,187,209 $$'*-%)'&'*$$*&&&&,K&-,**,*C%-,<'(%'-&)%*&*+%)%-$,H%:*,A%/,J%'+$'$%%*\
+item_firim_in_exile_part_1_page2:39,101,131,192,240 #&&)&-$.+$,E/'.)%?.&%+'',L%)&((%&,H%+(&<)$*$):&'$)$',C'$'-%$*&&%'&.,K$/('+%*&\
+item_firim_in_exile_part_1_page3:20,44 !$'$',H#+%'$',B&&.+''\
+item_firim_in_exile_part_2_page1:64 !$)&+&$-%+?$&&-),N*=;)$(;&)$%<)%)%)%*%\
+item_firim_in_exile_part_2_page2:74,105,150,170,217 #%*-$%)+$(?%&'((%%:&%&,E$-$$)&&'$$,D;&'-$++$+,G&+%,F$-&&?:'&&%,G'/%''%&%%(+(\
+item_firim_in_exile_part_2_page3:36,64,119 $%++$%.%-,A'&&+#&),C$'%&&&%*&$:-%&&%/,C(%&%+\
+item_firim_in_exile_part_3_page1:39,131 !&'$'*%$*$*(,E'%$)%--%+&)/%%.)%/%*&*&()%,I$&%)%\
+item_firim_in_exile_part_3_page2:23,51,83,102,136,203,244 %$%:&,C$/'%',J+&$%;%',D&*&#,A&%(&)&:%,E)&%($:%#'>)&)(*+&,J%(+.&$+,R;&+$%/%+%'<'/#&(\
+item_firim_in_exile_part_3_page3:50,78 #.$''<%#).%$&?%,+%-#'+',D$'$\
+item_firim_in_exile_part_4_page1:57,89,156,199 %'*%$--%).#((&*%,EA$<%%,A&)'B&+$/)&&%;-%,F(&)'$)?%%'$$,C#/&..$;$*%%(')\
+item_firim_in_exile_part_4_page2:41,63,87,163,202 &(&&'%%/&)%,G=$$$,C$*'-%,B%$+%/%$/%B$&$)-$%:%',L..)$%(#&*,F$$%+%)%&<+-*$?*%%($$)&&&/'+)'*\
+item_firim_in_exile_part_4_page3:12,33,73,101,148,160,169 #$&,?$$/%%,?)%%S'#%,C#**$&)$,C&&&$+?$(&/%#&,C,E,?-%'/(%+/'))$&\
+item_firim_in_exile_part_5_page1:47,124,202 #%-)*%.%-.&,C;/?$&.:%'&)%*%.$,P-%:+$'F'+))-<',L%*&%*$&/&&-%\
+item_firim_in_exile_part_5_page2:39,137,185,240 #&(&-%+%%/,E(-$$=+*+&#)$$)%B(++$%/('$&,J%&%+%'$)%+%/%',D&)$(%%-..)&.%*,C(%&-&/&%*$&.&)(\
+item_firim_in_exile_part_5_page3:31,56,65,88,127,144,168 #)$'.&$(',?%*$&+&%),-,?$%)%*%%,?$):%)&.$,J%,K%%%&*$%,E%$('$.$$%++%-&&)%+\
+item_firim_in_exile_part_6_page1:34,51,103,110,169,228 %-&<%+,D%'%,D'&:+'*.)++$,C&,/&()$'=$&$)$&%&.&$,M&%$')%&%**&<+<,J$'%\
+item_firim_in_exile_part_6_page2:26,95,107,137 !%&%)+*,>$&+%/%/$)'-$'%*%)'.&#,A%&&',+%'%*%(%(,E$-(&<%+')$'+\
+item_firim_in_exile_part_6_page3:20,37,48,64,143,158,194,230 #')&%,@%+,C,C,M%$&>'&(>%+&='/$%.*''',;'$*,;%+)%*&-&#,E'$+:&&%$$(,C%$%+.'*%+#>&(%(*'''/&%($&-\
+item_firim_in_exile_part_6_page4:60,118,165,215,254 #+&%-$&%'$<$%(*&+$$,F%)).$(?%'%'%%%(%,J)('&%.%*&$',P%+'&-%'.&'&+&$,D%*'.*&(.,C&(+&&$\
+item_firim_in_exile_part_6_page5:0 #$&>$(;&#'&*;'$&(%\
+item_firim_in_exile_part_7_page1:57,135,159,172,196,217 $)&:$++'&(%$-%$+,F$'%+&/&')%.#%)&>$&++*,G$-*',D$,D-%;)',-;,I%&(\
+item_firim_in_exile_part_7_page2:38,90,113,160 %$(-&*($=%'+,%%$'*$-'*?&&&),D&+*$%,A&$'$%+-%=$&,O%%$(&*%.&('$-%A%.')$'\
+item_firim_in_exile_part_7_page3:22,47,67,89,118,135,161,187 #$&(*&,@%')&$$)%,>%&-,D%(($',D'<')&',=%*,D%-$%)%,D&%&$/$%,D#&$.-&\
+item_firim_in_exile_part_7_page4:19,42,60,79,94 !$)&&$(',*&%)&((,=-$%&,?&$%&,D&&&,@'\
+item_first_history_scroll_page1:0 !')%%(()'*:#-+./.'*%\
+item_fishing_tournament_page1:24,53,128,194,257 %<),C*+%/%,D)*&%'$;(%(>$'%$*%:$%('$,B&&&(()$$:$$%$)*)($%*:,C$&)$')@%'%&..$((&$,D&#$#$%&($&(?$$(&%#&*#%$*&$$($.%&**\
+item_fizzle_brassbolts_letter_page1:32,74,96,127,158,186,200 $&:%$$)%%&&,?%'&$$)#;$%'(,I(%&%(,D(&)$&$'),G$%'**(,J%%&-$-&,@&(,?%$'*%&\
+item_fizzle_brassbolts_letter_page2:0 !(%$-H<C-/<-<H@&F.D.-)A:$)/@)+$*$$'%**E++++)A/+'>(\
+item_folded_letter_page1:8,56,114,177 %,:&&'$@%&$*&%'&*&,?$%&$')((#@$(+$'()&',<;%$$&&&*(%''%.?%'+,='+\
+item_fools_stout_report_page1:46,104,133,154,223 $(>%)$&%.%$),F&'$$'-)#))%<$($%$.,D%&&$%(#&),D%%*%&,A%$'$$%%*>$$'#;$&-$$&);%&,?\
+item_for_the_light_page1:32,63 %'())%;,@&-(%)%*,A$*(&(&+'%'$(%)&&\
+item_for_the_light_page2:59 #&'&((&%'%=(%$.&'&,G-%(%(&/%'&(%&%(&\
+item_for_the_light_page3:50,79 #$*)$'(*(&)&%'+,D%(*$%&%&,G**&'+%\
+item_forbidden_marks_and_inscriptions_page1:60 #(%'($))@'&$(.%.$,A%$%(:%$'<%$&%+%'\
+item_foreboding_plans_page1:52 '(&&).-*$.$$,N)%$(%:*%$/+*G%'*.%*/)*'/)*&;:';*)+()>(+;.*+/:)..+@%/-)<)(\
+item_forestlord_and_the_first_druids_page1:50,136 #%.%-@(%$+$&),A$)$'%*%%=$(+)%(*$$>*%;+$$,D'.*)&)%(-&$)'*%%'$$*%$(\
+item_forestlord_and_the_first_druids_page2:59 #;</$B%)$'$%*,C%+$&''&%<&*%'&(%%+$<$$+-$&)\
+item_forestlord_and_the_first_druids_page3:44,100 #.)$)$%'%)%$*%,E$/*.$)))$+%)%(%,D%'<$/+&<%'%**%%.&+*\
+item_forgotten_letter_page1:34,116,136,176,242,297,370,374,441 !%A;(,E'&&''%&$@&(&)$$;;'+&:%,G%*%*,?(&';:%'*,D%.++('+&$'(')'%)(',G)*/-%++'*('',C%&&(';&'%&**&)(.)&&*%,F%,&'@&)%%%'+%#&(%#%()%**$,B&'#&$$+/%&*\
+item_forgotten_missive_page1:76,118,167,203,232,264,307,326 %!$(%*%%'/$;$&B&)%+'-$&,A%*)((/%$%&),E%*(%$$%*=&&&&'$%,A%%;%'$%&'$%(#&%,/#%&$*$%*%$%,@#&*#/%$.,B$)$)%))&%('$$)'$,<$%%%$%&%,</\
+item_forgotten_statue_page1:0 !.''(&\
+item_forors_compendium_of_dragon_slaying_page1:44 $);$+-$$)(&$,C:%')$%=%'&(%\
+item_fossilized_egg_page1:73,112,168 %)$$-)$%->&:'*#-%+,K)'*&(%%%%$*),?'*)+:>&)+)$,E&*%')--'*$$\
+item_fragment_of_ulantus_log_page1:39,72,88,127,146,189,235,276,302,337,349,362,377 %&*%-$)&'%+,B(+/'$*,D$&$&,A$&&$)%+%%)%$*$,@$%%$%,F$$'**$.?%&%,A%&$$)%&/&&/*&,D&)($$/$%)%++,=$&%%)&&',A$(('&+$'%+,?&,B%$,C%&$,A$%&$\
+item_from_the_desk_of_lord_victor_nefarius_page1:36,117 #%'%&<'$'()%%,-$&&*%$%%('>%&.(-%*B+%-,=>$<&-'%+$$*$'\
+item_from_the_desk_of_lord_victor_nefarius_page2:74,185 $%&&(%.%%$?**%:.&($'.,@&%%+&%%(&&'$)&:<%$&')(%'&.)%.'('%*&,K%-)--$&&$($&+\
+item_from_the_desk_of_lord_victor_nefarius_page3:57,115 $)$:%=.&%&)$'),H*%&$&%)$')*%('$'&&*&,E:()?\
+item_funerary_inscription_page1:0 #$)%-$&''))&*B(+&(/\
+item_fur_blanket_page1:0 !$($%(%':%('\
+item_furens_instructions_page1:57,68 $$%*-(&$($$//$(?,>&',;+\
+item_furens_instructions_page2:101 %/+<%A&&%($$+'$/$.<%.%.&),D%)$&+/&*%$):%)#(*\
+item_furens_instructions_page3:127 #+/'&%.+?%)*$$.%.$$);%$=.%C*$<,H++&+?%)//$+\
+item_furens_instructions_page4:91 #;;%':*.$%.#%*'%($&@%&%''$,E$&$*%%(-;$$*\
+item_furens_instructions_page5:59,106,175 #*$>%'*$-''&*%/(,@%*$*(%<$(&$+%,D&'(*$':%$-;>%$'&%&%)$,>.-($.+%%*\
+item_furlbrows_deed_page1:46,141 #&%$)%%-&*(%($,K%-%+*&+*%$=:$&%(*.&&/')%,N$.$)-/E*\
+item_furlbrows_deed_page2:70,116,143 !$)*&-.$$'$$?%)%:%'',I'$&%*$%(%)%#(%&&,J$:'&%,H)$()%%%&&&#@)%$*\
+item_fury_of_thrayir_page1:51,98,170,227,256,309,355,396,430 $'+$$.)&&%'+$+%,E'&%-@%'%(-%,D'+)%*(&($-&$*$>.($'&&,A$-*&%.$$&/($%)$&+%,A%&+'%:,B$%);$$-(%%;-'%,B%'$'+.$.-$$.,B*)*$&**&-,D-').$$--(,&.%*%;+-$$)\
+item_galaens_journal_page1:29,76,108,150,166,185,226,255 %%/$%&%),A&+/)$$(.%%%&,J'$*+$&(+,@$$):-'&.$(&,@'$&,A$(%%,E%&#;$$C*$&$,?&&#%%+'$&,C'\
+item_galaens_journal_page2:42,68,151 &&&'%>$:),G$*%')&%,@%*%(*%%(%$&((+%(+&+/(+(%-,?&*%&\
+item_galaens_journal_page3:38,66,107,127 #$($+%'#'++%,A$&))%&&$,E$#&#%)#&&*+%&$-,@%(),F$)%<%.$'&.&%&*(%&:$-%+$$\
+item_galaens_journal_page4:0 $%%/)&+&\
+item_gatruls_logs_page1:74,128,205,226 $(+-.$%+*$%;')')(%%+,D%(&&<$%&(%)(&$)#%+,A$(%($'($$+'$''$++%-;%$*$&),A$$&'&$%,B$%(%*%$-$$(*%&$%&\
+item_gatruls_logs_page2:44,62,127,205 $'/$(&%<)'(,B&%%,G)'$%#.&*#%*&E$$$(&$*%,@'+$%(#%$:%$%-%&$)%$A<;,E$&+$($&%:&#%&$))%$\
+item_gatruls_logs_page3:70,92,134,206,254,319,343 %(-*%.<-+'%($+&.$,D%$%+,G$$&/<)/&),A%&-#&&%).$+&-$)*+-%-',@&'$(&&(.$;'(%,D$*-$.+(*$$'%::%%)%,B$'%$.$,C%*%?$%&%'\
+item_gatruls_logs_page4:68,94,182,195,227,296,354,382 %(;%&($%+%-$-$&')&$-,H%&<%#%,C$+%++)-*(%*-)$:$%'(+$&(&($',>%%$,?$/%)$&)%$,C$$%.$$'%$%>%'$%(+$&$'.$(,H&)%'=$(%%+$(+&$/,B/*$(%),@$'&%)%\
+item_gatruls_logs_page5:30,43,89,116,166,194,224,243 %'<%-%,A$&(,=$$&''*$&$;(%+$,C(&&(%''%,?#&'%:$($+/$%$&)%,E%*%%%%&%-,=#$+&-$&(%,?&%$'',@$)%((%)\
+item_gatruls_logs_page6:52,105,124,153,179,233 $'/%/'$)&'$$('&',C$'$%%(('$%*%&:%&$&&,E+&'',=$*$.$%'(,A$%&$%$%$-,A-$$&'%=&%''%*$&$($),=+$$:%$-)$)%\
+item_gatruls_logs_page7:40,62,96,120,150 %&-*/+(%$,D#&'%(%$,B#&&%$+$/*,B%&$(++,<%*$-(&',C$$\
+item_general_turalyon_page1:40,63,122,138,184,222,248 !*:)-%**,C(%$*,H(+$%/:&*''':%,L.,B-->!')$(&,L'%%()%.%-',A''%%*%%/,-/+)%:$(%%*\
+item_geologist_field_journal_page1:47,110,132,190,219 $(*/'$'%)/)$,E#%&($/$%&'-&'/*(%'&,G$:%,G%%*&%(+$%&:-.<,C&%&$)$$-,F(K;:*&)%)$*?+)'/)D=H'();/;/&'+(%))A.+%/(*C;)%:.=-%.<%;/&+-*%L)=;(\
+item_geologist_field_journal_page2:335 #&/=-.:@*/%-(=?'--:?'-<:/;)*@=?./E/+<.%+-*&(-)B*%$>/;/$B.$/),D-/(/-$'<='&./(:($-O>?:;:*-*+/$.*D-E;):/%%&$./%)\
+item_geologist_field_journal_page3:59,100,175,187,208,274,347 #%$%':&*$):$-+.',A%'$&-*%(&#'*,D':.'&)$<#%&$<-%))-$$,C,F&%(,I%(+%(>&%''*$--%/),@%*$-#%;%=*'(&$+*$*&&$$,C*'&:@%)$%%))\
+item_geologist_field_journal_page4:289,323 #';-;@*.((%(?;)%(::*A'-%()+$--:%(()D**++%+);.%/:$*:-''%(*.$F$(%#-)(,<$$*&+#&&$*,C%)%$$(($&%*\
+item_geru_strider_page1:0 #%+#%:=$+$'%-%)\
+item_give_to_the_church_and_the_light_will_provide_page1:109,191 $%$(&&(C)&'%$()%*%<'$&(=-*$('%$.%',?%&*%()($)$'&$%?.&*-$()$%+,C&$'<*)%':&*'&/%&'%)%$*':'*%/>%$'&\
+item_give_to_the_church_and_the_light_will_provide_page2:18,106,176,222,294 %'%$,C%.+''%**-$$*%%:)&?%(%$&$((%,A%%+$%)$%'=$'#$*(&%(/$$'$$),@'$')%&%';%:%$,D&:*$&;;*%$(&&+$%+%,K)$*$$/%'&)%%\
+item_glyphic_letter_page1:34,50,66,112,136,186,241,260 #&$''%<)%,C)%,C*$,E(*%-$%*)%'&(%,D()$&',F')&'&-#&($-&$)%$,C#&)&$)%;&&'%$)$*&$$'$,@%$(%%,B*/)\
+item_glyphic_memorandum_page1:125,240 #=&+$%-*&$*$)%%*&$));)'((%%$((&%&)$;;%$&,G:(D)*&**=%#+.;$%'$<+&($<$%(,D-*&*$-&$+%)\
+item_glyphic_scroll_page1:74,101,125,213,260 #%/('&*()%&A%)*$$('),K$$%)=,E%%%&%-%,?;')$&'@'+%%'%';%%%&*-$'/,E'%&$%>$&*&?%'$&,-=:(\
+item_glyphic_tablet_page1:20,83,105,161,199,232 #:$(.,(/-$-.')'-$%%('$(&,D%'*%&$,A&&%'(-%(+%%%+(()*,>+&()*%()%,C&)%((*&%,F*&'&*'*(%%.'%''\
+item_gnoll_attack_orders_page1:22,51,79 &*%'%,B%$$(+'&'%,A%$'(%%(#%,D\
+item_gnoll_battle_plans_page1:29 $**)(;,;':/*-\
+item_gnoll_orders_page1:20,39,59 #')&',?&(&%,B(%(%),;/'$\
+item_goblin_rumors_page1:63,96,153,219 !$+*=%*$($$+-?',F%)$&=%,M$)%(*++$(%+)&%(($,C&&*$*-&%+?%%'+$%+,J$%*&'%)&%&%(''%'&(=+$*%&\
+item_goodsteel_ledger_page1:27,104,229 #/%A,@%-;')$))$%.%)%'$-'$'**,E*$&(.$$/&*$((B%)&))'%+'(&;%*&$'=&%(,M$)%-$%+\
+item_goodsteel_ledger_page2:76,150,178 $++(-+$;.%*-$'$$:;,A(*$&*&&:'%#+/%&$&;/,K#&&$'$&$),G%-((-(:&$&:%$//%-\
+item_goodsteel_ledger_page3:67,85,162,184,240,283 #%+++%*+%$'%#/+$'$$*&,G#%.,A%&%%*'%&%*&(&--'%%%++%''%,I)%''+,=%'-)%'-(($$*%:,I$(*('%($+'$-,DD()(%'(&%\
+item_goodsteel_ledger_page4:63,128,166,183,236 !<+=%-$'$$'*(%;$,E'.%%/)&%+'&$'&#'.%',J(%&+%#.&,O)&,D$(&$$+'$($$*%/%$'$)$,A%.&-;&&(($))$(+$\
+item_goodsteel_ledger_page5:0 #'%(+$+%;%'+'%&=&$&+\
+item_goricks_stash_list_page1:77,205,273,340,414 %--%&$$>'%+%;)(.'+,L&%(%)&-&$;)%'<(&$%#(=%$%%/'&$*$($.&+%%($,V%%%<&#%/('*))%&$)%*&%,F&%+&&*&%*'%.$'F'%',E&&)&''(((>(%($=%,[&\
+item_goricks_stash_list_page2:106,148,230 !<*/(+/$K&$$)-%$)%%.'-%-)),B($-$$//&%)&$,A)(%-&&?&+'%+$%+(%'-&-$',C'-)&++A($)*'+\
+item_goricks_stash_list_page3:51,102,140,188 #/+;+'%E&%#(,-$$(($$<&$$+)$$)$$,J(/)%)#%&$$,K(-&/&$&(%$/*,C:&(%'=%:%%?&%-\
+item_goricks_stash_list_page4:91,145,192,245 #.)-<%%#**$%/$%;;'&*%#.,N+.$&)+&)%/:,H(-$($$*)%#*(,N$#:/$%/+/%)$&,E&&(.$$>'$+$'+;%&%(\
+item_goricks_stash_list_page5:102,223 !:A:=$(+$%'%/<:)%%$:%:,I*('%-$%:B($%*-=%)%:$/A%%%+%%)-',B()&-%(%;+&%*&\
+item_goricks_stash_list_page6:102,126,159 !/.:/B&**(*'&$&'-&%)(%&)*,J(.$$(%,?''(-$$($$*,@)/&':)';$'&%*\
+item_goricks_stash_list_page7:94,143 !/.%+$%(&+)%(:$%)$$;+%#B(&,H*$%(&('+-*,Q$;%(%.\
+item_gramma_stonefields_note_page1:92,115,172 #=J'&)&&;%&)&$%*$:$%&/,O$('$)$%,@%D&;)&&'%'$'),H*)%)%A&@($)$&(%\
+item_gramma_stonefields_note_page2:170,259,272,308,336 #%'%()$H%$E(+);&;/B%%(&'.'))%)$()(%:>'/&%,L/&@%'%'%'/%+#.%;&%''($&'&&,D'&,?'*%%%%''&.),=%%$'*&$,J\
+item_grand_admiral_daelin_proudmoore_page1:0 !-$%/))$\
+item_grape_manifest_page1:46,120,183,222 #+]&)%,AC&*$'?*%=/%*%)%$',A)%-)')$.)&.*%(,O%&%$)(%')$&,M'%'..-\
+item_greatmothers_list_of_herbs_page1:44,98,125,181,216,263,304,321,357,386,438,470 $&)($$*)()#%.,D(&%*)&+$($.-&+,B$;'($,G$%%%(#&.@.$%/($$,B*%)&-(%*,B%/*$)%')-$$)%&,A($/$$-:%%&%,C%'%$,A%('$$)%)$$)&,C$&'*('$,I:(%&&$$(&.%($+%*,>%%%&$($%%(&*,>%&.&&'('$)$*\
+item_green_hills_of_stranglethorn_chapter_i_page1:48,114,155,220 %&('($'&&&+)($,I($&(&>&)%/<%.#(,L$/&*+&$;*,A*&(&/-G'(&.-,F%$%-A&(&('\
+item_green_hills_of_stranglethorn_chapter_i_page2:82,133,160,194 #$'=#&/+.%)%+='%&++-,E%(/*+*$(+$+$$,F*%+&',G%**%($$($,H%+&#*&%*$&'**(''\
+item_green_hills_of_stranglethorn_chapter_i_page3:44,92 #*$+<(&*,P&/)<&+%&,S$&$(&*+-+/%%=+(%:%<'%)(\
+item_green_hills_of_stranglethorn_chapter_i_page4:92,152,174,223 $$%(':'/+$<-(<'*'$'$%*)$,L%%)'&+$+&%+/&&&&$$($,C'$,S%*$&.%&&&%#./$$,E($%)%&>+'*$$()$\
+item_green_hills_of_stranglethorn_chapter_i_page5:20,49,88,134,171 #&)%%,D*(%)$),E%.*-&*,N%()%%*%&'%'%($,N#'%*'*'%$),F'*)*%.%)&.&'&%&$$(+%%(\
+item_green_hills_of_stranglethorn_chapter_i_page6:114,145 #(%$&'&/-($-$$)*D&(&%;(%*&+$.'.(,G%$%'+')&-,:%'-)>);$**>*%%:&+)-+*&'.\
+item_green_hills_of_stranglethorn_chapter_i_page7:45,104,135,161,249 #$(&($*($(/$$+,C+&*-:&)((.%(%,I$)+&:,G(%-$$+''#,-&&A%/&)./&)-%$--%#/-,H)&/*($?)+.%*-%*\
+item_green_hills_of_stranglethorn_chapter_i_page8:55,132,188 #*&(C;'#(+%-,B)&%'#->*$&&)*+$;.%&,M/.-+&&')#.+,H+'&%&(-+'('$+%*)\
+item_green_hills_of_stranglethorn_chapter_ii_page1:31,81,121,165 %$(&#);,F(#&'%./(%-&*&$,B$(($.%'$))$$(,@$*%#*(&;%%(&&,C$)+%$'*+'+($(&#)\
+item_green_hills_of_stranglethorn_chapter_ii_page2:36,63,87,153 $%'''%+((%,F+)'&%%,C&%/&,G$%%+%)&.&%'/$&&(%*&#/,B$%%)$$'(*((\
+item_green_hills_of_stranglethorn_chapter_ii_page3:76,124,167 %$$(-/.%$);$%'%%+'$($%&)&,C$%&%(%*)$&<%$(&%,B%-&+&()%$<%,A%'$/%)*($\
+item_green_hills_of_stranglethorn_chapter_ii_page4:72 %$%)$/$$&'%&()?$&)%%'*+,D$&')&&*&()%$&/:.%?&&&*':#%)$%\
+item_green_hills_of_stranglethorn_chapter_ii_page5:55,91 $+%';&(%(%$'.&$+,B$%$&-&&)()%',=*('+'%&%<*\
+item_green_hills_of_stranglethorn_chapter_ii_page6:44,82,140 %$&(%)$%-*&'*,C(%($-*%$.(,B$%&'%$'$)-+$&/%$'%.,B'($%*%%(*%%*$;?'%$)&$*;$$?#%&&.%)&&$(*-$./\
+item_green_hills_of_stranglethorn_chapter_ii_page7:39,83,131,148,184,206,242,282 %(/*'%*$%,H%):)$$/$<$%,A$*%+%$*'%+(%*,H)%%,B&*($+%'$)&,C+)(%,A&&%%'+$%%&),G+*%'&(%&$&*,D&)%%$%\
+item_green_hills_of_stranglethorn_chapter_ii_page8:76,103,159 $)-%'/(B+)#%+.$$($$+,D$+)(*(,>#))$>(''.;$%'$',@&$'$$<%'+;%$*(*(#+-'*&&$\
+item_green_hills_of_stranglethorn_chapter_iii_page1:48,87,128,160,201 !%-('*$$-%$''%&#%',@%*$'+(%*.,D-'%%(>&$&&(,>&(%$$/&/$,?.)#*;($*,F-%&.%%+.#%*\
+item_green_hills_of_stranglethorn_chapter_iii_page2:33,75,110,171,219,247 !&)*(:$(,@%+-/%($*+,D*%*&+*$'%,@%+&(')/($'.)&&#.,H#)%*-&$$--%',J$*%.*%&,?&*('%$./(/$%*=+%\
+item_green_hills_of_stranglethorn_chapter_iii_page3:49,102,174 #%$*+%/$*%*+',E$-$%'$&:%)&*&$&;,A$<':%$*+'&/.%+&)%,J-%'&.&#-**&(<'(*)&*\
+item_green_hills_of_stranglethorn_chapter_iii_page4:43,97,159,198 !%(&$(-**)$*,C-*-%%'.*$$<,L$+-%%:%&-&.&*)%,L*$*+%&.$$,H&*&$*=$-&%=&()*&/%'&<$%:\
+item_green_hills_of_stranglethorn_chapter_iii_page5:78,135,184,262 %%')$-;$%@&'$$)./&&,S%-)%.)$-%#;$$)%',D%)%.**-(%-,J$*.%&?'$).-$*$B(%$,K%%-$('+&-%)\
+item_green_hills_of_stranglethorn_chapter_iii_page6:33,84,150,207,252 !%('&'$:%,E$'%&+%)%%:&#((),G+:(&$+>%-))&&',M%+''*&($'<(%)$=,@-)&*$$/$-%+,B%*$$**%$>&:()\
+item_green_hills_of_stranglethorn_chapter_iii_page7:36,111,133,223 !%$&'+$$($$*%,F%&%('&)%@+;.-$*()(,C+=$,?=(;$:)$(%;)&*'.%*%.,Q%%%*#()%\
+item_green_hills_of_stranglethorn_chapter_iii_page8:39,77,140 #%.')&($(.,B.+''$($-$,F%-&'$.$)$;///&(,B$-&'$\
+item_green_hills_of_stranglethorn_chapter_iv_page1:52,100,113,131 %$%%((%.(%+&**%%,D$&*$$*&(:%#<(,D$*%,.%+&,B%+'($#).%*&$&*\
+item_green_hills_of_stranglethorn_chapter_iv_page2:29,56,74,123,140 %$))+(,D$$&'))%%,B#&)-,<+*%/;(%%/,I%'-,=$$%%)$$%&'%$&*()&#&&(\
+item_green_hills_of_stranglethorn_chapter_iv_page3:59,91,115,136 &(%'.(&;+%$(/%(%%,>*'%$-*$'',?$.&*(,=%)*%,B$%*%((%%'%&$\
+item_green_hills_of_stranglethorn_chapter_iv_page4:25,73,117,174,194 $$'*/,B&%$&(%&$-%.)$%'(,B)%:%**$+%$,K%(%$((-$%+**&%*%%$$,C&*'$%,A&&)$%+'$%(%\
+item_green_hills_of_stranglethorn_chapter_iv_page5:36,106,130,153,196 $%*%%%'%'+(,C'&(%(-'$?)%(%'*%$+)$,G&%$)$$'',@%(&(%+,;&&%%$'.&)+*(,A&*$(('(%&''%(*$\
+item_green_hills_of_stranglethorn_page1:0 #$()%=&.\
+item_green_hills_of_stranglethorn_page_10_page1:36,62,86,149 %$(''$*('%,G-(''%%,B&$/%,H$$&*%)&-&$(.%%&'%)&#-,D$%&*$$'')')\
+item_green_hills_of_stranglethorn_page_11_page1:76,126,169 $%#)/<.$%)*#&'%%-'%)$%&(&,C#%&$)&*(%&<%$('%,D%+&+'()%%/%,B$)$.$)+&%\
+item_green_hills_of_stranglethorn_page_14_page1:51,93,160 $%''&*%%=+'(*,F)&($.-&#/(,B$&&(%%'$+/.$&*&%&&:,L'($%*%%**&%-&=@(%$*'$*A$$@#&&%;%+%'$)+/$/;\
+item_green_hills_of_stranglethorn_page_16_page1:70,95,152 %&+%'/)<))$%*/#%'$$*,C$)(')),>#)(%=(('/:$%'%',@&%'#%.%(*;%#*'*($++(+&&$\
+item_green_hills_of_stranglethorn_page_18_page1:30,66,99,157,198,223 %%'((-$',@%)*/$&%)*,@+%)&))$'%,@%:&&'(-($'.(&%#-,C$'%+*$$$--%&,D$(&*'%%,?%(&&%#/)(+$$).*%\
+item_green_hills_of_stranglethorn_page_1_page1:58,115,159,219 #$))%=%((($&&$&-('%,@($&(&<&)$/:%.$(,>%.&-*&$;(,G+&''-*:'(%.-,L%$$-C&(&(&\
+item_green_hills_of_stranglethorn_page_20_page1:49,99,165,204 !%(&$**))+$.,L+).%%(-*$%;,E$.+&$<&&-&/'+<$,F*%)-&'.$$,G$-'#*>$+&%<%(*+&&&&&/$%;\
+item_green_hills_of_stranglethorn_page_21_page1:68,120,166,233 %$'($+/#%A%'$%*).&%,H%+'%+(%+%#/$$(%&,D&'%-*(='%-,C$*+%&/($(=+%(%>&%$,A$%+%''*$+%(\
+item_green_hills_of_stranglethorn_page_24_page1:40,81,147 $%/'*&(%':,@/+'&%)%*%,I&-&&$:$(%;.:/&',F%)%%%\
+item_green_hills_of_stranglethorn_page_25_page1:51,110,126,144 $$&%)($+)%.%++&$,?%%>$%-'(/%$<),K$+%,@%(&,D&.'($#(<$+(#'+\
+item_green_hills_of_stranglethorn_page_26_page1:32,59,76,125,142 %$)*>',C$$''(*$&,@$%(-,<-)$:<'%&:,F&'-,=$$%%(%#%&(%%%+()%$%%(\
+item_green_hills_of_stranglethorn_page_27_page1:58,92,115,137 %($'/'&?*&$(*%)$%,@)'%$-*%'',@$.&)(,=&)*&,B$%*&)/$&&&&%\
+item_green_hills_of_stranglethorn_page_4_page1:92,156,172,224 #%$'%.(.+$=@(;'*($'$%+($,J%&('&)%-%&*-&''%$%'%,K&%,F%+$&*%&'&%#/-$$,M&%%)%&?+()$$)+%\
+item_green_hills_of_stranglethorn_page_6_page1:107,141 #(%$%($:-'$-%$(*D&)%&+'&*&-$*(+),A%$%'.&)&+,@$(-)+(<$+(:+%%=%.*.+(&(.\
+item_green_hills_of_stranglethorn_page_8_page1:50,118,167 #)%'B-($(*%.,?(&%%$*<)$&%)(*$/-%%,I.:-)%%'($**,A*&$&%'*)&''$-%+)\
+item_grelin_whitebeards_journal_page1:42,75,115,162,194 #-*%:%$&*%-(,:%(($*&+,H%&(#&-(&$(&(%*%*,%'))(>)'&&&,J#&&&.+$#&,D%((+%%$)?&$$:\
+item_grelin_whitebeards_journal_page2:59,85,95,117,180 #*$&$($%(=%&'*$+($(,D&'%&$%$)%#,@'(,**#&),E')%'')&%'-=$$'%)&$$,I<&()&$-%&*%$-*&($&\
+item_grelin_whitebeards_journal_page3:58,84,145,176,247 #(*&$((&$/&%)%%$+$&#&,C%+-%),C$<&&$$+%*$$($$$($$),U$+$%&)$*$,D%*$'*%+B%%%':%&%'('$$,F)(*$&%'$\
+item_grelin_whitebeards_journal_page4:31,54,65,71,83,161,213 #&&$)%'%*#),?).),B,B,/(,?)?)-&+*/'(+&(%<&$(%,@(<%+%+'$($*$&-,@%&\
+item_grelin_whitebeards_journal_page5:34 $*&%&)(&,K$*($*'$''-$*&$('\
+item_grelins_report_page1:176,229 %$)#$($$-+$%*(%+(-%)A)+*%%'&$%)+%+#%-*$$-)>$$;%'*')(%*-$&,@>%%#'&%$?&(+*%%,?'%+%;*-\
+item_grelins_report_page2:95 %*-%@(&*')%%+($$E$$/$%)%$)%),?'(%'-%$-'$&&(\
+item_griftahs_note_page1:13,57,67 $*%,:'%%*)%*<&&(&%&,.&(,-\
+item_grimtotem_battle_plan_page1:57,104,163,217,278,308 $$%'&%'%/*<%$'&(#',F&'-%$%'$+$%-)'$,D%$$&/*&))$.%$))$$*$$,C&&*%%&&)%&*(%+$%*,E<$&$+%&=$&&%)($&($,G((%.%%%+'$,.;\
+item_gromkar_dispatch_page1:78,97,123,154,214,235 #//'+%)$)%%&++&%&%)&#)*$),B&&$)%,=)$-%+,B'-(%%$&*,D$%/$*&%)&*&)%/$.&,D%+'%&%&%,*;*\
+item_grooming_for_ghouls_page1:0 %+&-'$+%:$\
+item_grooming_for_ghouls_page2:43,86,151,202 %++&)&&**&%,D%*$'$)$&>&%%,F(*(<%%+)-&(%$)*&'&,A%((%.-*+%(=,C?$\
+item_grooming_for_ghouls_page3:69,93 $*%+#/-*%#(*=%''(&+,@&&$*%*,@$*-$$<\
+item_grooming_for_ghouls_page4:31,88 &B$%%&&&,>%%&)$&;%%)-&:-%,F#%%(.&+%-@*'$%):\
+item_grooming_for_ghouls_page5:58,83,133 %(+)$-$-$$((%)$+$),A(&&%(&&,A&&&$*%$('$&*$'$$*%%#&$,=$$;)#'%$\
+item_grooming_for_ghouls_page6:92 #<%)&*-/%+D$%%&)($$&'$$)%$((,D%.)%&(#%$\
+item_gryshkas_letter_page1:33,66,83,135,177,182,219,228,257,278 #(>&)&'&,>&/+*%($(,>&&&%',;&%$&;$&&$%%$)$%('&*&,@#&&&&$$&;**(%,@,-&*&#%$%&;%(#,B&,:*$&'&%'&#',?(((%&,?\
+item_guide_to_the_side_effects_of_reanimation_page1:18,90,192 #)$%,D%%%&(&(:%&'**$&:&-*,M'-*%'$&(@*&((%)&$=%$%'(%%)/$*)%,C'\
+item_guide_to_the_side_effects_of_reanimation_page2:68,133,152,179 #*'%$;*<.$)B&&&$&,A'%'''%((=&&'+':$),H(%'&,B'(+&;,>**-.\
+item_guide_to_the_side_effects_of_reanimation_page3:23,88,118,136,153,206,217,243 %&(,N'%-&(;%&&/%#-&'/%',C%'$)(&,N+%)%%,.%,K$/#*'%(=))+%),B*,;&(&&*&$,A()&&)&&'\
+item_halfeaten_skeleton_page1:0 $&.($$&+%$*\
+item_hallowed_letter_page1:59,101,159,213,268 !'-$$<%$-$<%-$&-$$,@+$/&(%$('%%$*,?=%+='+(%+:&*,=$%(%.%'<%%(&-%+%&,;&$%&(;)$$$.&%*($%$'%,>+;(\
+item_hallowed_rune_page1:77,146,213,237,260 $%$((*%*%&/'('.($.($&%%/,B%:((/'($&)&:)')',N%&%&&(&-&'$$)($?&'&(&%,E(%%&%%,G&$%#'$;($$,'./.*\
+item_hallowed_scroll_page1:43,95,136,176,202,242 %(/%&)%&)$%.,B+('.%$-%%'%'%'&*,A%('&*)')*%&,A%%'%(%(%$'#&'.,A$*%&%&$',B$%%&&%$*.&(%&#%(%,-+**:)\
+item_hallowed_sigil_page1:34,77,148,208,254 '%'&*(&),G%.'%#&.%$'(,M$'(%)&:%-$)(%$%($':%&.,B&&%$*$$(&/&&(%%&&&'')&,B&%%-((.B$%),=/(\
+item_hallowed_tablet_page1:37,102,150,176,225,252,278 ''('+%.%&(,=(&(+'$(&&%*%(&=)&',J$%%%*%+&+$'.&,L%&')''&,@%A'&'=&*&',D&*%*'(,A$%'(%%&%(,><*\
+item_handwritten_note_page1:21,63,99,121,164,201 #$&*$+%%,.('@((%&.*,=$+&%'&*%%%,I*$%',G$-'++%'((%&,E%$*$&-&%'*,E)%+$&?&&&&'&\
+item_harthal_truesight_page1:0 #.<(:#%-.-%.>)$%);-**%.)%\
+item_hastilyscrawled_page_page1:37,62,84,111,134,163,236,277,311,350,396,435,469,497,539,566,588,628 $%$('%**$&%%$,C&*%(%,G(',N&$&'%%),I%++,E$/G',;$)%#&%*'#%E&$*$%%<)$&%%,H%$';$.&)%&(&,>&$&)'=%$&,C%+%%*$.%'',G%&*%)%A%*%,L$$'$%+=*,J++/&,P*()%%,J)(%&.$A%(%,@&%*(,M+%)%&,@%%+%&-&*%+,E$''/&)'<&%\
+item_hastilyscrawled_page_page2:60,93,154,190 %$&&%)/&($%:%'&%'(&,G&'*&>$%&,A&$&%-%.%*&;&)%(&,L$%(%%$>(),E@\
+item_hatred_of_the_centaur_page1:92,154,213 %$%*%*/%&&%*?%<=(&'''$-$$,L$;-%.$%-%+($$;%%(,A%%<+%*'$)%%+$$))%$,E%).&$)$$--%$(+'\
+item_hatred_of_the_centaur_page2:66,124,174 !'$*#%(*&%';$+**&+,N%$$)*#%-'$*$.+'%,Q/%/%-''%/&$,I&$+%-(%%/+$'@$+&&%\
+item_hatred_of_the_centaur_page3:85 #$:')%'':+B%(&++&/.,I#&('&''&+.$$-+%$/&)$&+&%*'$&\
+item_hawkstrider_husbandry_unabridged_edition_page1:82,145,183,236 %$&%%&(&>$$-%*&A)('/**,D%%%*#)%(&=*(&/%'%),E$$/%+<)*,?%&)%&%/;$%%)&/%',=($%*.\
+item_hawthornes_hoe_page1:0 !*&$':&\
+item_he_who_shall_not_be_named_page1:49,100 #%(+)*%.(&*'%%%,?&&'%/'=&'-)%$,B)$%($'%&*$\
+item_head_masons_tablet_page1:175,312,489,510 $%($;'%*$(%+'+$<$'%'&()%&&&:%&%(%$(%=$'$&))&/*%-$'%&'&'%(%('((&,?)%%)$%*%($%.*&'(%%('$+<%)>#&;'+&&*$)%=&&'%*&,@$&*$*%*%/$+&'?$%)%()'-%$);%')$(+'.&&&)%(&&%**%>$%''(%.&.%,C&&$)('',+\
+item_here_lies_king_terenas_menethil_ii_page1:56,105,138 %&)'@/)-*'($,E)%&)+)%&'//&%,@%$)'.%%($%,A%%**(*$\
+item_hex_mask_page1:60 !'-'-&'+:-&$--$$,@%*((\
+item_hexed_flame_page1:0 #&;*+/&'*%/%%+*'$\
+item_high_priestess_siralen_page1:104 %&++%&*)%$/+%'+:$%'$&$%($*:-'$*)%,B%%++'(-=(%#/%$-$%()+$%.\
+item_highborne_astrolabe_page1:93,162 #-&&--$C':<&-%%-)*((+',@&.+%.&+%@-$*$/,K'++/.&'-((*$;\
+item_highlord_alexandros_mograine_page1:68 #.@.&/$+$$-).%%),D&*&(%=)%$+$/''*&\
+item_highlord_tirion_fordring_page1:42,100 %*:.;/,D+-&$.$%'*$.$&'.)$,@%%+(%#%'(%\
+item_hildelves_journal_page1:65,100,129,170 #-/'*$>&&'%/&$%'*,E$&.%)%(%,M&/%),N%$''$:&&*$&(,E+A-.)\
+item_hildelves_journal_page2:32,83,128,183,191 %')');&),/%*$:%'*$$*$)&%$,J($%(&&($*+&$&'$;,->&$*&*$&$/*'$,L%(#,):%&#\
+item_hildelves_journal_page3:79,101,121 #))'./)%?%*&&=:%%&&),>$&'#(+,?$%%(,H%(&''%\
+item_hildelves_journal_page4:30,116,187,226 #)-&-$(,@%'%)%=%$((%'#'($$-*&;%$&(()%&&,A%%&&($(';*%(*?$&()&*,B%%%&&%-&%)),G$'%$&)&(\
+item_hildelves_journal_page5:34,80,131,179,213,257 !(<%**&',?%)&%B-%+$%',D$%%*%*&$*&*%%*%*,E%'$&-(&)(*('%,I$'%('%$)%(%,D&$(;&(*&$'&(*,;\
+item_hildelves_journal_page6:57,81,107,140,158,191,211,223 #(:$')'.<#&%($$&,G&$&((&,C$&&)%%%,G%-)')$&#*&,<''*,@(-%&''&%%(,>'%$&&,B$((,/''$-&\
+item_hillsbrad_town_registry_page1:136 #/(<($)$:'.*%($-$%=.%$(=(+;%;%(*)%,L*)$(-&-$-&(($$:$$)+B$'$+$$*$($&'&-%&<%$%).\
+item_hillsbrad_town_registry_page2:43,82,116,142,169,195,221,261,278 #:-A'),K<(C&),D*+;%),J.+&(,C.*%),F))&(,G.)*,G+$<--$($,E*)),:@%%\
+item_hillsbrad_town_registry_page3:31,73,98,121,151,187,216,254,284 #.+-,M-&;**$($,I+-&),B+/%),=*+-,M*(('+(&(,D+**,M*(('-('(,F)/*,M))((+('(\
+item_hillsbrad_town_registry_page4:35,75,102,140,170,192,217 &./-,O*)('-)(),C(:(,J+(('+(&*,F/:&*,C-*&),;*+(,H+'((+('+\
+item_holia_sunshield_page1:0 %-<.$%+/:'*$.\
+item_horatio_montgomery_md_page1:34,54,112,165 %$)$%'+;$<,(/:,=(:<.A$)%&$$($,C$%%)%-;%'%'$=$)(%$%,);A=C=:>-F:%%\
+item_horde_catapult_page1:0 !&-%%)--%#.=%'';)%)(&;/\
+item_horde_military_ranks_page1:0 %(-(>(../.*-A.(:*:=(:*:+)\
+item_horns_of_the_hills_page1:42 #')%-%))$#&*&,B$&%)**+**&+%\
+item_horns_of_the_hills_page2:49 #(*&='+&+%(%$',=%+-%+('*')\
+item_horns_of_the_hills_page3:50 $%*+&+:'*&'&,F*%#&*?$-/\
+item_horns_of_the_hills_page4:34,68,80 !$-&&')&%&(,@&)$!&)%<&*',+!$-$',(\
+item_hozen_maturity_page1:27,60,111 #$-%$)(,D&**%$&&)),@%#:&)-&)%$&+*%(,>$-$$'-%+;%*$$+('&%/&%;$&$&%*%%/%%$%'%\
+item_hozen_speech_page1:32,130,203,269,286 %$*$$+$*$,G%$*$$*%&%(#$)?%'-%.$'-&>$%&$$;$&,E&)+(&-($'>%+%>%$'$&&,E$'%';(<$%&%(%$$.%$)%%&$$,A(*,B%\
+item_icecrown_and_the_frozen_throne_page1:48,155 !:+>(/&&$($,A%+.+)$(*%-'$;*/%F*.()&.,K%*-+%.&%-?)%+$;$:.-**)\
+item_icecrown_and_the_frozen_throne_page2:98,207 #&$:$%-=/)$)&&+B%(%)%:*,Q%()%+%(%)/>.'.%)B%%)().'&),L&--($'*A%'&&%*#-(%&**.-\
+item_icecrown_and_the_frozen_throne_page3:108 &%$((-&(;'$:/@%.$**.$%*$$-,V$$<.-%)&-$&=\
+item_icecrown_and_the_frozen_throne_page4:88,141,229 $<*$+%-(&&;&'(%+@&'&),N/$*%&(<%(%+&%*,B((/+%$.&=%*<%&.)%-%;,G.')'/-%+&$%%)\
+item_icecrown_and_the_frozen_throne_page5:87 !$+;$&-*-%)'(A%$'+-%&;,E%(#&+)%-$.-%)%%.&%\
+item_icecrown_and_the_frozen_throne_page6:87 $'$)<..$:&&)%-(?)*.%,E%('%**+&(%%(&&()%\
+item_illidans_command_page1:75,117,157 $&(<&+%*%-%:'$*$($&.,J&&)&*%'&')',J$'%'*='&'*%%,:*-\
+item_illidari_lord_balthas_instructions_page1:23,44,89,156,195,268,294,325,363,393 %$$($%(,C%$*%,F%).%$(*&)'+,F-&*&$&$*$%$.<-))%/,A%%+*(%&)%-,D$$($$/&%'-$::$%&$'$>%-,C&)$(%(,E(%.%%%%%%%%,@%*$*&$&%$%%%$)%,>&$.*$$&&$,B\
+item_illidari_service_papers_page1:27,43,89,151,168,203,219,238,248,265 $$%*%&),F%%.(,-A%)')%'(%$)%,A'%''+%#)<%'&&$&.-$&,B(&',@('(#-$',P%'&,B'%',F/,)%%,J(.\
+item_important_blackrock_documents_page1:108,139,178,194 $G$%&(.('&+C%)+%&(+)&)<($*%,E&'+(-&,E%(%B+%)&,A&'),>\
+item_in_loving_memory_page1:0 &*(*L+\
+item_in_time_the_arcane_corrupts_all_page2:8,33,74,99,134 #,;+%&&%%',A&/)*%-+$',C+)+%$&&%,*'*&&%(%',N($)%.%*$$*%&A%':*+&)\
+item_incriminating_documents_page1:51,152,214,251 $$.'$$/-*%%-&,H&$-.%)+<(%%.?(&'&#*%+%$;':,F$-&%:'-%.*'$(%-(,C($+%*$:&*,?$('&=&?%$-:%;(&:\
+item_infinity_blades_page1:117,172,230,278,326 %.:$''%$);%$-)%'A$%%&($&*&((.%:&.)$,A%'-%'$@&)(%)%.,B'-+*'*=$+%*&*,C$))$**($'/$$(&,D%+(&)+&%/$$(%+,>+%%*;$)$'+#$'$$\
+item_informational_pamphlet_page1:43,82,121 $&#&$*$#''&**$&,H'&$'-)%'%$&,H%'$)#&(&(&%%%,G\
+item_informational_plaque_page1:0 %$.$:\
+item_inksplattered_page_page1:31,64,100,157,217,274,295,343,373,398,431,493,533 #'$..&)&,=&)$'/$%'),AA+&%'.&,=%)%-$&+$-'*%.+,H%(<$'--.+&'-)&,B'+%:+=%('$$-*$,A=%%#,@'.&&&)%;&(:%,?(+$%+/,?+);$&,<%'''.,R%$)%)B+(H&$$'',A$((&+$%:&:$,>)$*%'D)%''#)C$$%(($%%&\
+item_inksplattered_page_page2:20,46,60,111,182,237 $((*,?)+$&*$,@)',?&%/$('%)$$$<)/,?&&)'-)*D%$+%-$%%$&*,F+-$%**(@%%'&%,H%/*:%?%%('$-':&\
+item_invar_onearm_page1:0 %--%((-$$+-+$?<'#%)%\
+item_invasion_plans_page1:56,98,159,182,228,242 $.?)%:+%)$%&$,J$%)'((')#)&-',<$**$>-%A&%&&(&%#,C.&%,K%'&'$''-%&$+%%',C%&(,='\
+item_invincible_page1:80 &/.*%)-./$(%*%@%%()%,?)/%)/-\
+item_invocations_of_the_scourge_page1:47,91 #&$*-&%%*&*%(),E$:$$$&.$)*$)$$,B$%)&$$+$;%(<%'%*$(*.+'\
+item_ironbands_progress_report_page1:83,135 #..&C$+<;&%%+%%-.$&),@#%.%%$((&%&$'*%&-',A'.&(.&%&-+/'#&+A*/%#%'+%-*=%'\
+item_ironbands_progress_report_page2:27,120,172 #&%)&,O%</-):$'/$)&.$%(<'$&#*$%+$$,A&%*%$)B%'*$(-',='+%*&&:.)<&$)+$%&')$#(($+%$\
+item_ironbands_progress_report_page3:34,83,136,164 #.%&.&*%,D&+$&:&-+%*$&,H#&&$:$;%:&$%&&-,D'((*$%,FB;;\
+item_ironbound_zandalari_journal_page1:18,43,99,123,154,191,252,318 #%'*,A-('$+,>)('<(%($'&$(%''',G%*%&$)%,@;&&'&$),D)(&((%%%$),G&&<'%%(*;$(%(*%(%,C$($%>%%%/'$'*%%;%(',J%*&:-(&+&'&?)%'<;-&*\
+item_ironbound_zandalari_journal_page2:18,45,71,115,146,176,196 #&%*,A+%'&($$,C$('&%*(&,<%='$'$&+%+%'(%,;-%):.,='$&$)'%),G'+',A(\
+item_ironforge_the_awakening_of_the_dwarves_page1:106 %$&):($+/A';($&=.&(&*$(/$$,L&)%+=%$+$%>?&+'&(%*)$'\
+item_ironforge_the_awakening_of_the_dwarves_page2:59,152,238 #%$(%*&$(%:?&)&),I*&$)$%'>&)*&$'=%).(%(/&$&*,F=:A'&%)$&*+>&&+*')%,E/&*$>&)+%)%)&-\
+item_ironforge_the_awakening_of_the_dwarves_page3:74,124,190 !&%$*'+:%+)**.*%'=,G()'%&%+>(&,Q&**&.%)*?$'-&)%'%,C%%*)\
+item_ironforge_the_awakening_of_the_dwarves_page4:74 #).:%)$%*($)%@%+&&$*,H*)&%-&*$%'E&-#++&%**$%\
+item_ironforge_the_awakening_of_the_dwarves_page5:65,137 %%(&+*?$+$+%($$+.,E/%($'+=$.-#*+($'$%,L*$(&()$+&%->)\
+item_ironforge_the_awakening_of_the_dwarves_page6:87 #$.&*:&+.&.(%%($..&+%*,K-&&+&%?%.+/%%*$&?\
+item_issue_of_the_moonbrook_times_page1:120,194,208,230,304,331 #($+;.*+-(>'%$')(#%.*%$&'%+()&$*#%&*&,C)+/%-$%.%&%:/$%$&&%'%%%(,?%#(,@$'%$$%&%,B%*%'*%);&)?%-%'&.%'+,;#%%$%)&-,B$%&)$$\
+item_items_for_magister_astalor_bloodsworn_page1:58,115,173,245,294,328 $)>%()%%**%)&$%((,A=*'%%*'&-%:+',C$%)*$$;%(+>%$$&($,F$$($($)?%%%+$)&%?$%%%%%'%%,?$%$(%%%%-$%+#&$.#$*,C&+&&%)&$(,D-*\
+item_items_for_magister_astalor_bloodsworn_page2:0 !$*.%-*)('.%(()*>\
+item_jar_of_ashes_page1:19,61,91,146,247,282,322,378 #&$$'%,C'$&)$&/&+%&,G(*/&,L'%(%''';(%/+'+,A&)*%%.%:$%.'%$**)%%)&/-&.%%)(,I%&)&&;&%(&,>'&$'=&%'(,K%%'E';:%(<,B$&*&\
+item_jitters_completed_journal_page1:98,177,226,245 %&*$*$')&)%(&&#&='%*%%*)&'-#'*'$+%,A)%%$%%+&*%#*A%)%'$&++$-&$,C$(#*((+&$*$$(%%$(,E%#&(,C&&-$&+%%'\
+item_jitters_completed_journal_page10:75,133,152,186 %%(+%$)$*$&.''&)%%(&(%'%'*,C(*)%;%$%*$$%'''*&*,B%$%$(,C%$$(&*&.$$,E$&'&$&%($-$&%$&<&))$:%$)*&+&$%%%\
+item_jitters_completed_journal_page11:99,167 $<%&#&$$%&($('*?&(*&A%'$(-%-,M&-$&*&'*%*(-*$'%*&-,D$&(/&(&''-'(%+%*-$%'$*=(&&*&<&$%*&&\
+item_jitters_completed_journal_page12:73,123,199,249,273 $%($-$$%++$$)'+&=%%-$%'&,D$$)()*%&>$%*$$,H**%&$&&+'%%))$+$C&&)$&%(,A$&$%'+'$'%%)%-)),C$'&%'*,B%%*&')*\
+item_jitters_completed_journal_page13:76,93,177,246,266 #$''$'%*;$$%&')=$&;%*%%*$,B%$'$',=%$$'()$$(&=&'%$&$+<'%$($($*&%',E$.%%%&$%<&%%&%+))%$+$*($$,?$$&+%,A$'$%\
+item_jitters_completed_journal_page14:34,49,66,123,149,167,228,236 %&>%($$(,F%($,A&&,G$'$%*%-+%#&$*&($)%#%%',@%%%&%%''$,B%**,=%'(%'$*+'%(*)-%?,B&',*%#<%;$$%%$*((('\
+item_jitters_completed_journal_page15:35,51,93,128,158,198,263,280 $%$'%=$%)&(,=%'',B$'%=%((%$(&%,E$$:$&&$*'%%,C%%$:%$*%%,A%#&:%&%**%),D($%&&#*#%/$)+%))$&'(&+,B;$,?%%\
+item_jitters_completed_journal_page16:38,77,110,142,194,250,285 #&+=$%%&*&,D*%((+%$*$*,C%'%%)#*)%((,;$&+%$+(*,B$((&%)($/)*'$)',B%)&$*A%#&%;(%)%,F%$('+$(%*&%,@%$\
+item_jitters_completed_journal_page17:43,88,136,195,241 &((((%#;$'&(,C%'%)'&%($>'),D'#&+#'-%()+*%%$,B%)%&$;''($%:&#*)-&,=()>$.$$(%&*%,C%%&'&\
+item_jitters_completed_journal_page18:55,118 %':$*+)<%$$*(&&,@$'$&(**%':'*'%;%)%,C'\
+item_jitters_completed_journal_page19:26,93,122,159,192,242 %$(+%),B$%'$&<%'%*((&$)%)$'(*+,B#%''&)*&,B%(('*$'++,A((%%%%$%)%&,C%'((%$$&(/$(%%)($$,B$%$&&'%>%%'%*''(\
+item_jitters_completed_journal_page2:55,78,121,169 %$+%%)$'-;$$(%(.,C<&$%'%,:)*%-+%(&%+$,C)%;&*$&((%)%+,B%&(%($*$%;)%&'$)$$<%(+'%;+(($(&*\
+item_jitters_completed_journal_page20:58,100,170,227,261 %%'$&&((&($=(-&(#%,G$$'#%-(%)-&*,D$)')(''()<%$&%*/'-%$,C$$($.%$&%'%:&%$(&$&$%$&,C':$&$%*%$'%,?&&\
+item_jitters_completed_journal_page3:61,84,110,194,221 %$$$($&:#&$&&&&'$'&-&=,@&(,Q$'&%$$+#',?$&&&%$%'%)$$$+&%&%)$>*%)%($&/*&,A%'+%%.,A#&+$$\
+item_jitters_completed_journal_page4:44,99,192,236,273 &'$(&=$-*($,C(&&*-;$%)%%*((%,E-$(+)&$++)&/%-%*(*#&-'.&$'$%,A-=$%$%&'$*$&,G%'%#;$&*($&$,A$\
+item_jitters_completed_journal_page5:66,96,128,202 '%'$$&>)&((%$(%)($'**,B'$)'$')(,B%.*:(%,A%$)$'&'$%*(&(%='%'.')%*%,D%&$*$$%'*%)&\
+item_jitters_completed_journal_page6:26,77,105,139,166,206,263 #$$&'&$*',A#%'&<('%'&*%(&%,G%-:&&&,@%(#%'&'&*'),<$'#'$)$'%$,B$'%$)<$$($(%),?%%$($&&%)%=%($)+&#(,E(\
+item_jitters_completed_journal_page7:39,108,140,202 $$/$%($(%)$(&,C)$%&'%+$%-(&'=+%'*%',F$&)%&-&%%,E%$)$%%''%(%+*%)&*)%(),@&%$')$$>&$'%$$\
+item_jitters_completed_journal_page8:59,130,179,229,257,273 &'-$(%+>#&'$+&%$'(,B$'#%($$;%'*)%*&$('&*(%+&$,A%%%$'&&(=#&'(&'*,@%%(%%/$&%%$(&-&($'%,>*('&($$,B&%),@%$)%\
+item_jitters_completed_journal_page9:51,109,123,158,177,229,256 %$%)($*#%;*'&(%,I$(&*%*$%<$)%*(&+%,C%),@%%%(($($*,K$&%*,B%$&&'%%($/%&)%(%+$%,B$'(+%(%,A$&%:%#''(&\
+item_join_the_prince_page1:14,68,159,178,218,234 !&(,?%&)%+.'%')<%%),C%<%($-&&&)%>$))&(':&-&%+%$(&,=*),D%'+&.$&&-%,F(',A*-)+.$\
+item_jordans_weapon_notes_page1:60,125,140,179,235 #:($&%=&$'%)')'&&%(',<&(&($%:%%&)'&$&++$$(,N&*-$,'$%%%=($&&'$%&,A&%$'%(&&$+%#$'%($(*&,L%%%%'$'$((+%I(&'%)'\
+item_jordans_weapon_notes_page2:148,189,237 #('/&))$%*:$*)/$/&$.$$>''%$$:%'$&&//&+($$;%)$,G$&)()&(('.,E%$('&%*)'$'($$-$&,A'&$&($%;&$-;%'\
+item_jordans_weapon_notes_page3:83,131,200,224 #<%'&$$-%E$*&%)'%'=(+,I%'$'/)&%'&%+%&,I%.$.$%*%-&$%&A&$&'$')&,A((%($$,C%$&&*$(;$&#)&'($'&\
+item_jordans_weapon_notes_page4:92,199 #+()'%($$)%*@$'$$('<'($++%,O%.'(%+%%(*%$'&$($*$*&'(*.%A-&+&=,>%&(&$(%+%&$'';<%('%%(*\
+item_jordans_weapon_notes_page5:38,134,184,229,268 $))%+)')*,C$+%$&>%'*(%$)&@%%%)/$&$&*$&)%%,K(&&)<&#)%%%#*&%,H$&&-A&$&)'&,F$'%$%-$$(:$$,F($-(%)&*C&%+$%(%)\
+item_jordans_weapon_notes_page6:98,161,215 #$)'$&%*&&:$)&'&(+@$()%&C*&&,H$)(%'-+/&&%)'$&$+$&,H$*%$$.)-%''$&),Q&'%-.&'/#)((B$.+&)$*+$*$%(&\
+item_journal_page_page1:52,134,170,297 #$'+%)%')+%&%%()$(,@'(%+&@&*$%.)%)-%'$*$$+,M%%&'*$$*)&,G'@<=%B%'+($+%/@&&.;+%&+*%-+$,?/+&$\
+item_journal_page_page2:35,81,174 $.(((),L('%(%%$(%$%-$%+,H%$-#'&'$%-'(&(&<&$'('%$;#+))$,N%%$'&.&&&%%;-%\
+item_journey_toward_ascension_the_aspirants_crucible_page1:17,52,108,166,229,296,356,441,474 %+$,A$%&%-%$--,E'*)$%'>$%%')$&'($,G+%%-%(-)$'*$%-,N($&&&&%=&''./$%$*(,F%%%/$&&$C%(&*''*(+%,E$%%-%&)%/&%-$'>,L&%$(:$&*'+>%*&$(-&(%%$(%',L'(&$'%)%)$%,@')(/'$*\
+item_journey_toward_ascension_the_final_rite_page1:62,105,160,216 '%$%-$).%%+$%.&.$&(,D$&#'&'<%+%+,G$%(%).*$<$-$)*,E$&($)>$$&'%.%/$$(,C#&+$%&+$%'%=$#&%(%)'$)%+-\
+item_journey_toward_ascension_the_five_rites_page1:52,110,168,190,223,258,291,324,363,383,408,479,492,516 &')%($'%:%%+$$*'#&,?$%(&$(<</<-%,D($%'&/%+$)*$&(%)(&,D&%'$$),C$&%+%%%%$($&,C%&$)&'$$(+',B$&$+&'$&)$$,E%&$*%*%+%,B%'$+&(%(%'%(*,=&(&+,=$&)&(,J#&%(&-$E;%)(&/*%%$',B$&,@$%($')#,C%$$+$&\
+item_kearnens_journal_page1:44,90,139,176,222 #%)$'*'$%<*%&,B%#%)%+$$:$-*%$,E$%&&*+$&%$*)'&#,N%)$)%%*$%;$,A%/&)$)&$%)%)%($,A>B%(%*(&)&($%\
+item_kearnens_journal_page2:52,121,182 #&%<&&A%)&*'&,C'++()%%($%;$'+&%)&$*,G$$'(%+%.)%%)(&%&%$(%*%,A@%$)%'%&B%+(*%#%/\
+item_kearnens_journal_page3:83,163 #$&)&.%&&+&)($%=$+*='$/$%,@%+$%'($&*?%.(.<%*.%$,J+(=.*-D\
+item_kelthuzad_and_the_forming_of_the_scourge_page1:75,165 !%$$-%-<-*$:&(%()*+&,G'+$&&&-$DB%&%$+*$$*(/),J$%&-#+&+&%%>%-%-(%\
+item_kelthuzad_and_the_forming_of_the_scourge_page10:91,194 %$$*/?(+)<%&')*%<;-%,I$%<(%<%)%<<%-%/($%()'+%/),M$%($$+(%)%@>'&%)%-&%/%\
+item_kelthuzad_and_the_forming_of_the_scourge_page11:86 #&>/$>$(('$*>%&**+,V-&?'#(%.:.H@(>%-%-%A&$&%)++=\
+item_kelthuzad_and_the_forming_of_the_scourge_page12:0 #%;.&$)>&('&L*$-.')&><&+%*\
+item_kelthuzad_and_the_forming_of_the_scourge_page13:30,77 #%(*+*,E($;*.%>*,F(%%>%.%/%**%.$%())\
+item_kelthuzad_and_the_forming_of_the_scourge_page14:58,102,153 !%.&<''%)%%))$&*),C&.$%/$B(,I$%)+($(+-*$$,Q<('$(*-(((%$@$'$&)&$($<%+:&$($%\
+item_kelthuzad_and_the_forming_of_the_scourge_page2:103,186 #)$(&%($$-*%%+@$%/&%%($&*;&@,R&)$+*&A&/*%$&;*%-%$:,G-%%*)&&.%)$)%*-$$+?%+*%(%%)%%/-(\
+item_kelthuzad_and_the_forming_of_the_scourge_page3:89,161 #)*&.$/-==-$($$*:%(.,I+&%()/)%&<%(&*/%((&,C++&(*$((&=%+)%+*%\
+item_kelthuzad_and_the_forming_of_the_scourge_page4:97,144 $.&++%)&/%$)@&:)($.;+&,N=':%*%/%:,?$($/&*+&$:()'$(.$/\
+item_kelthuzad_and_the_forming_of_the_scourge_page5:79 #((*%+($-*E>*(%)+%,B%+.;).$&*&&+//&&>$'$&\
+item_kelthuzad_and_the_forming_of_the_scourge_page6:58 #=/('$))%(%''$$)$$,D-$%**'&$>%:+)$++%(&*%$)($$\
+item_kelthuzad_and_the_forming_of_the_scourge_page7:35,98 #$((&*%%+,I%+>>$()%-%&+&,M*%)*%=<.&)(;%'&%($*%'$&.$&+%('%$\
+item_kelthuzad_and_the_forming_of_the_scourge_page8:63,187 #$'%/+&A?(</,@&*');)&)'(&(%;%@&(%>A)%:&$(%+%,L>%%&'A$&'&#()$&.'%+%$'.$(&\
+item_kelthuzad_and_the_forming_of_the_scourge_page9:108 #=*%:$E$&$($(+&&&.%.$)#=:$;'%,?$.%%'%'$$<+&/+.%-)%?%.$'+$/%\
+item_keys_of_thrayir_page1:41,89,103,155,218,241,296,371,423 %%)(&?%&%$',D(&%;%*%%<%(&&,A#&%(,=-()%)&*$+&)'%(#%,@$$)&'.*%%'$-&'$.&#%*$,D$'%.%,C%-'%$(-%)&=$($-$,?+&%$'%>.*$*$=$()*%*,G)&*&'$()$&%<+'%$,@%.*/%)(.%)$*%)\
+item_keys_of_thrayir_page2:82,121,163,231,261 $*)%.A->+</*%-,K-%)%<&$'&,E'&-&*/*(%,E%)$$-&)'%-%'%$*$$)+&%+,F&%**$&%)%)(,'<%+%=-(#%(\
+item_khazgorms_journal_page1:84,130,199,238 !&=%(:%-.)'%&/)'+-$',O%*');&.)%%,G%.%&')+&%)%*)%)%($),Q%.%$+.&&--,.($%'.&=&$):%.\
+item_khazgorms_journal_page2:26,150,224 !%-$(*,D(()%%?&%.-%=&+>%*$*.=-%**&$(),N$(&%+$A&&)%%(*/%%*$$),J$;&*%%)#(%.&#')%$)$%#\
+item_khazgorms_journal_page3:71,214,235,265 !%'&&%(%+)+&'(%$*$''+%$*,H'&&&;.+?$'(%'-%%%/%(?'&$;+$%:/$;$)/$'*,C.$%,F&$'($%'*$,D$&)&'(+%&*\
+item_kiljaeden_and_the_shadow_pact_page1:75 %($'$+(&=/%.(%*'&.'$+,@$(>)'$%+>&*$(+)-%\
+item_kiljaeden_and_the_shadow_pact_page2:31,100 %&+$%&*&,E+.$%)$&)$*->'%)'''%%,B$$)-'$%&'%=&($-&#':%%%&(%(&'/&$*'+\
+item_kiljaeden_and_the_shadow_pact_page3:71 %$%$&'&-+$')%@+-($(),E'%$;>($%*I*&$-$$+\
+item_kiljaeden_and_the_shadow_pact_page4:93 #%*%-)%(-%)%;%%-<*))($*+)%,B/(%*-&(.%($*.#%%%/\
+item_kiljaeden_and_the_shadow_pact_page5:58,139 %$$&::&%$-'&&:%%(,D%+%*&+?$'$(&&:)'.&%+%(,D&%(*$%=%)())%-*&&\
+item_kiljaeden_and_the_shadow_pact_page6:44,119 %()%-'%:&#;,A-''.$&)%&$)<$%-'-%$*$($,A%&&:)&%)%%*%*@*+$*\
+item_kiljaeden_and_the_shadow_pact_page7:70,133 %/%+;/+%+)$%)&)&%*,C$):+'$(-%)(-+.,E/).**%-$%'\
+item_kiljaeden_and_the_shadow_pact_page8:67,126 #%''($(*%*=$*&$'-)+%,A%(&'(%-(&+%-&*/,F+'#&'$)$&=$*&*&(%\
+item_kiljaeden_and_the_shadow_pact_page9:119,192,266 %A(%)$)%':(:'$)>%++%;$.%(&%$+**,E%&$'''&*+@%))%+%*(%*&,B&;$*-&&&((%:)<((**,A%)*&*($\
+item_king_llane_i_of_the_house_of_wrynn_page1:0 #('##%)%)*($;.%\
+item_king_varian_wrynn_page1:129,183 #$-$'--(%($:%(A&.-&&(%-%-&-$&)%-%+(%,N$'(.&'/+*&*%&:%%,*+.-\
+item_klaven_mortwakes_journal_page1:0 $%(*$&)%%*(($&*>$($/%\
+item_klaven_mortwakes_journal_page2:39 #%$%/#%$/%:,C+&\
+item_klaven_mortwakes_journal_page3:15,73 $$#(,@)%)$'%$$%'*>$'#%$('#',C%%(&&*)@$)$-$$&')$\
+item_klaven_mortwakes_journal_page4:31,51,70 #-'%'%(&&',<%+-,?:+,>\
+item_klaven_mortwakes_journal_page5:14,27,44,60 %,F'&,=%%$'&,?$$*,@$&%%&%$%%%\
+item_kobold_warning_sign_page1:32,52,72,100,111,128,150,174,206,226,240,254,275,295,307,323,359,369 %*($//,A()(,B/((,>%'++(',@,B(,J'%'',G(%*%&*,=&).(*$',B%))%,A&%,B(,B+'+,A)%+',<(,@'&,D%$%'+&()*'+,.,B(\
+item_kodo_skin_scroll_page1:41,82,146,199 #$(/%&*%%$'$%*,B%$%*+%.%&$)*,@'-$&'%+$$+>$'(*%%+,D&$+$$(%/%$(&)'&)%%,C$(%;-&\
+item_korgrans_request_page1:96,120,201,257,314,369,433,453,495 $:)*-%&:/'*%'$)%)&;'(.%',M'$&-%$),=;$'.&?$%++%)%*+)$$.,N$&&'))%&(&%)$())&,I%'(&)&&+%%/(%$),Q$($&)&$*#%(%)(&$''(&,E#%-&%$''%=&%+%%.%%%),I'&(&$,@+*&&%'C,J'))&+*\
+item_kravels_parts_order_page1:0 $((P?+;=+:).:-:<).////(--\
+item_kravels_scheme_page1:64,136 %'B$($')'%$-$(*&%)%$,B$$)$'&$&($$-)*%<)))%$*$',D$-'%.*%:)%(()+%$&%%*$;&&)$%\
+item_kravels_scheme_page2:53,95,144,179 %$((&&$)%*<$*+,H%$&+&')$)%$(%&,D&+-'%+$(*$=%,B$#%'&$&%)%#'%',B>%&%$)$($($$$$')?&%')%($(($(*&\
+item_kravels_scheme_page3:49,86,137,194 %$%%+''%$'.$''$.,C$&%%+$%%*%+&',>(&('=%'&(%&%'$'(,?%/*&)$)&(%)&%'$'$)$,C(\
+item_kriegvals_rest_page1:67,105,178,201 %&$$(%&(&).%$/$(%%(/%&,G%&'*($$/%'-,=&&(($&*):$'&+$%?&*&'%&,C*=-,-:\
+item_kurdran_wildhammer_page1:30,53,118,135,163,195,220,237 %+/+*,?*+$&(,?-$$)(/*%%*.&)&&'.$,A/,D$&&/)&$,A%%&')*(%,G((&%/,?%($%/(,$.//)(%(\
+item_kurzen_compound_officers_dossier_page1:0 #-%+.&&\
+item_kurzen_compound_officers_dossier_page2:0 !)+)$/$++;%:%/>%.%.:'(\
+item_kurzen_compound_officers_dossier_page3:0 #(.)$+'%'?;%++$:)&-(.&(\
+item_kurzen_compound_officers_dossier_page4:0 #(:)$-$+::%/')+&<(-(&\
+item_kurzen_compound_officers_dossier_page5:0 #)/+-'$($)>:&:&:&.\
+item_kurzen_compound_prison_records_page1:0 %*%)+%%\
+item_kurzen_compound_prison_records_page2:0 #(%)):@:*-E)\
+item_kurzen_compound_prison_records_page3:23 $(%(&,E--'&**-@:\
+item_kurzen_compound_prison_records_page4:0 %$%.//-?F>\
+item_kurzen_compound_prison_records_page5:0 $)$)=-&)>)'\
+item_kurzen_compound_prison_records_page6:0 %/-)&>-?)&\
+item_lady_mara_fordragon_page1:73,95 $'*:'-$/*$$A%(%:'$(,A$%$''%%,B%&'$%\
+item_lairds_response_page1:26,65,140,181,218,248 &.$$&$&%,@$*%*%-%'&&,I(%$)&$&)&%A$*$;&'&)$'%)',B%&%'#&=%#$$(%*%,?&%')'&%'($&$,D$&$/&&)&$,A*$@\
+item_lament_of_the_highborne_page1:0 %-$%\
+item_lament_of_the_highborne_page2:n0 !#$$-:*:&%:&$'$&+*$%=%*$**C$$=%%.*)$%/%%+B&)%$:&$'$%(>)$$/&$**>*$$)%$'#&)%'%\
+item_lament_of_the_highborne_page3:16,55,93,110,132\
+item_lathoss_memorial_site_page1:54 #')%:&-<:$%*$,D#;#\
+item_lava_blast_by_pyroco_page1:17,33,54,86,110,159,180,190 #(#',C&&,E$'(%,F%(&'*;,F&%'**&,<&'%&%&):*$%**,F&$''',C&,<*)&:''$'*\
+item_lava_blast_by_pyroco_page2:13,31,95,138,175,194,254 $;,+<%&,<)-&%%'**''%'%&%@$&(,A%%&((()%&&$)*,E%)&(')*%,L(%,J**%(&**'')+$)+%&,F%%#;&))(+(%$*;&/*\
+item_lava_blast_by_pyroco_page3:36 %?)+$&&,F<-/%(%')-%$<'*'-)**\
+item_lava_blast_by_pyroco_page4:0 #+'*'/)++/+.A())&)>+E./.B-+:*.@(%;/(*@=;)-&%>=%+(<+-*&%:+-/.A&/'&$/''\
+item_lava_blast_by_pyroco_page5:73 #=+-)/%);&+$=,P+)*+\
+item_legacy_of_the_aspects_page1:68,137 $#%%$&&%+&&-$&*C&$&*'$$,D%%)*%$+'&>%%(.+&-$(%,B%)%*%<%'-$($%%.$%=#&%%$'&%%($':\
+item_legacy_of_the_aspects_page10:81,163,225 #@<($:'&=&&*%-%*&&$$(,D%(:%;$%+$$:$$&/$$=*-($),B&(%.&*#>$$%*.$)%)%,B$&%)%&(''#)$$((\
+item_legacy_of_the_aspects_page11:59,94,176,225 $%&++#*A%$&*:%),C%)=$)%(&,B&(%:#'%%*%%(<$%*%(*$;$($$<,A.$$.$+&.%%((%,E%%-%)'%:%+&$-$%&\
+item_legacy_of_the_aspects_page2:41,77,116,192 $&$$)#')$&%&+($',>)$-#%.*$%(,@$%&%'*%$&%(+&$,B%#)$%A$$&$.$&-%&'+($&-&$%(,A/%(&+'&+%'&$&%\
+item_legacy_of_the_aspects_page3:47 #$/$'$%-$&&&&&+$$,B$&#&)=&$'%'+%%#()(&%*$()\
+item_legacy_of_the_aspects_page4:77,123,168 &EA%)%-'$$=%(%<%%,E%%($$.%$.%(%+'%,A$$&%%*$(%&*+&$(%,C$&?($&(B&)(%'\
+item_legacy_of_the_aspects_page5:0 %)&%'&*;%$+/%)B$%$&&%(%'$(.$$*\
+item_legacy_of_the_aspects_page6:40,64,162 &()%+/*,L%/%),C&%/=%>$*%+$%)@*$%:+$(+%$'%,E+%$#%&-%+.&*&'(\
+item_legacy_of_the_aspects_page7:48,99 %C+$'%$*$*$%,G&()$&'$$*;%%$&$&)$%,A))'%(%$(;$%*)$$(%$;?%'$*/%%$;$-*%\
+item_legacy_of_the_aspects_page8:55,104,204 %H<$&$&*$*$$,L&$%:%+%+$-()%&,B;-%'&+$+.$$<$$)(%%(($$*?$'%(+,D&+($+%.&%'$%:)(%/)$(\
+item_legacy_of_the_aspects_page9:65,137 %*$$B$(;'-**')$,G$)%$)$(+%@'+%;&'%$)((,B;'(+$)$(*$%(;&+&*\
+item_legacy_of_the_masters_part_1_page1:113,201 #*/&'&$%*-E%%%'*%)&%$+&(-&)%'%)%'',O&%(%.$%)%(-$%.'+*%<&*$%)-,G'&+$(:*%-'(%;%'/+&'\
+item_legacy_of_the_masters_part_1_page2:69,200,310,355,408,457,495 $%)%'%$*$A**$-%*$<$,F:');$*<+=$$($$@%-.)$*&-%)$-+%.%)&,H+&*&(=%(*%-%)$.&A%%&(($-%/)&*),@%:/(+.%'*,B.%-%$.$$/))%',I<%/$()+&'$,N.+(-$&.+,<>$*&/$'&)A/:&)$%\
+item_legacy_of_the_masters_part_1_page3:73,155,199,242,313,344,454,553 #$-)%()-%%(&(<%.)$#*)(%,;$*--*&$.%%)'.$()%*&&@,I%%)(?$%(%$-%,C%/$')&*)%%,L%**%:(-(/&&>+%<,C=+%*-,=?$)'-&*.%-=*(%B(&&$*(&'.&')%,@/(%'.(%(&A%('%&($(-(+%%/%%-&%,C%;&'($+%/%%\
+item_legacy_of_the_masters_part_1_page4:78,123,174,214,253,281,343,405 #-F'$:*';&$(/-&%,M%)$)$*$$-%-*,F*%'+'+'.%&&+#*,@.&-%$+(/$,C/)%%%*$&$),F(&:'&%,B$'&'&&$?%''(-$-%(*,E*!%%*$-*$$<%%;+%,K'%*$%*+&&'#+%%\
+item_legacy_of_the_masters_part_1_page5:45,66,79,120,206,255,266,313,346,387 #+'&)'$*&=%(&'&,(/%,I$',@%''($*(%)$$',J$$'%()$+$+>%&A#&('(%'%<$-,A:*)&$*%%:%,O,C$)$'++$=&(*),>%+&-*&,I-%>&'$(',L:-%;&((%.*$$/(=$!+%&(%&\
+item_legacy_of_the_masters_part_1_page6:36,137,199,250,387 !$;./&-,?:?'%:%''(%&%-%&='%&'>'-&$&%',C--$%&%*)&#%)++(%+,H$%&'$&)*&*$&*&$&$,I;-+$%=&$&&+&$&($&.)$C%)%:$->%(')%(%)&(,H('-.%'\
+item_legacy_of_the_masters_part_1_page7:54,73,94,133,163,242,271 #*&#-=$&-*/%,I&)&(&,:&'(%,F&&'%*)+%-%,D:-;,C$&&*%&+;%)$''('($&.:-%,I/(.%#),@-%+'\
+item_legends_of_the_gurubashi_volume_3_page1:221 %*$%B*(*$$-$%'&--@;E&)/*&$(%(:%//&$$&()$&@$<#&)-$/-&(&#(;$%+,F%$%(&\
+item_legends_of_the_gurubashi_volume_3_page10:33,194 $@$/&),A&&($(#%=$/)&$>+%/>%%$%H$$)/%)$$)%$%)'%>$)&%/;%$),@:-%)#%**&%($B%)-%<$%)($)\
+item_legends_of_the_gurubashi_volume_3_page11:16,87 %,K%$*.&C%))%$<%$/)'$,C)%+$$($%*%*&($?&$&'*%%)#'(&(&'B%%'\
+item_legends_of_the_gurubashi_volume_3_page2:87,195,257 %*$&:%**$%<$%')$;$$*/&(:%$,A%(:%/*%-&(*%%=%%($'<'*%(?%%*$&,E%%(&&%)%*$*)#&*=%)-,?$%-$>\
+item_legends_of_the_gurubashi_volume_3_page3:36,113,250 $)$=)$%+,E#&$('%).'%<%%*&)-$-$))%(,A&(+$%.'%(%)$=(-$C(*#%C$&)$$)*(%E('&($%(,B'&;$:\
+item_legends_of_the_gurubashi_volume_3_page4:121,231 %$*%)(&%.;%$+#'.%(%:($&'#/&&)+%<&$%$$)$&*,?%%%)+&($:%&.$%.(*%//%%*#%/%%(:-&,H%)$%+(:)\
+item_legends_of_the_gurubashi_volume_3_page5:67,148,221 %$$)*$;)&(/$%/'%%)$$,H--$(+%%'+%'$'*)$%)%%.%&):,B$)%%'$$*(%)%+)%%'<:/$$,D($$*)'%$$'$$<#%-%&\
+item_legends_of_the_gurubashi_volume_3_page6:63,147 $)$)=$%($$E$+/$%,E)%(&$)&&$/?$(&$'$%.%(+%$)%($&,B%@%%+$%-?%(#%)'%'$$.$;(/*$$*-%)%$:%#\
+item_legends_of_the_gurubashi_volume_3_page7:108,165,218,271 %%(A$$'%%()%($$+'$$;>$&(%$)/-'%(%,L%''#;'+((*(/+%,C-%$;%*'$%+$.'%,F%%(%<%)+$%(&&&+',A$&)\
+item_legends_of_the_gurubashi_volume_3_page8:88,151,209 %)?*).%J%+%'+*$%)(%&$,G%*(%A$%(#%<%&%-.%%,@(*($)+':&*$%)$$-,C&+(*$/:%/&$$($)%;)%*?(\
+item_legends_of_the_gurubashi_volume_3_page9:18,130,202,238,282 %&',E%.%/'$:=*%+)/$@$:$($*%<*%%*$%,B%$$').$.)&A)%(%'*$)'&,A$.%)$*$%+&$,@%-*$%%$)#%-)&%#,C$$\
+item_legion_missive_page1:11,44,133 $,B(&%)'&$*,G$%%$/'&&'%++%/$$*=+%#&*'))%,H*&&;\
+item_legion_runes_and_how_to_handle_them_page1:85,161 #$**%+'%-&(())$)=%$-%'($-,F&+-%%/:%C%'$%-)+%),D&*$*->%%)%*&*$(&)$=%*<\
+item_lestharia_vashj_page1:86,153 #;O'-+/$$/.%%-+/,C%$**&'(%)$&+*;&%&&+,I('%&+%+)/-%'%'%%+%%-*&#))%\
+item_lethargy_of_the_orcs_page1:57,125 %)<$((*&*%%*(%.,B%$)'%;$+&($+&*$%.($%*,C%*/$*%('%<'/)$&)$$+\
+item_lethargy_of_the_orcs_page2:69 #&/&%--.'*>+<,J%(%%+/%&*$)*.$'*+&+%%)\
+item_lethargy_of_the_orcs_page3:71,137 &)$-:'$$'-)$+%.*&%'(,E&')%)&$(%''(>&)-$.&,@&&%*/)%\
+item_lethargy_of_the_orcs_page4:83 %%#%)$;&''&)$$&+)&'%++%-'&'&,C%*-.%*.$+#'%)#%*-\
+item_lethargy_of_the_orcs_page5:63,101 $':%'*.;&'.''%+,C&+.$.(#(,H/%($%($)>-)%&&%%%%+*$+*%\
+item_lethargy_of_the_orcs_page6:61 $%;%'&%&-$'.'(&)-%,C<*&)&*:%%)$($&+;+=:$\
+item_lethargy_of_the_orcs_page7:0 %.-%&'*.%&)$<&#.$)/%$../%%&&-/\
+item_lethargy_of_the_orcs_page8:59,142 $&$+&<-%)$'$*%')),C':'#%(=$&$$&++-(%)$'%&(%$%.,A'%)&'/?:>%%%)*&$$%#:\
+item_letter_from_guldan_page1:68,141,182,254,301,362,427,461,507,551,604,640 !@$**&>%($$)%$**$&,L$%&%$-'(@&%*'$-*&)*',I%%(%&$'&$-$*%$,E$&)%'+:/$*='$%'%(&',L*(':%&-%&$,P$&%*&)$%>'(<%%%)&($,@'(%'/I'&&%(*:%',A%%.&.(&$,E.'?$&'%#)%'%',A%&'$)$-%+%-$,I'%$()')=()$'&$%,H-%.&''+%,A\
+item_letter_from_keg_leg_page1:15,64 $+,@$+)%&+'$$)'-)%,C&&%&%%*$'*=''%%&&((\
+item_letter_from_kilrogg_page1:59,114,143 !$.<.=&&)'(('',A$.#'$*&'%'+&%))%,L'#*+%)$&%,>%+'&+%(\
+item_letter_from_lorthemar_theron_page1:117,193,243 %-)$%-%%&(*(#:/:-'$/&*$($%*<''&&/,D:+&$)'(%'+$%:*%+*,W&'&(:'%'+.&+&$,>/\
+item_letter_from_lorthemar_theron_page2:52 #'&$'/%*(''*--,B%*%&(>\
+item_letter_from_saurfang_page1:67,93,173,221,259,319 #:#%$('(&&%.%&&(-$$'&'%*,?%(:%%,E*-&&)$((-)&(+$)-%$*+%),I&%+)+%&*&=&$&,?%$+#%:*%,O+*>$&%&?$>',K&''(%%)$'*'\
+item_letter_from_saurfang_page2:8,40,85,133,198,263,279,333 !%,;@%&(,M$&&+-%/$(%(,H$-&'&+-%&++%,F)'&($&.%)$(($&-*%/,I'(+&?%&%(+%*%)'+%%,B%-(%,-&%;%-'.)&&.%(,D(-.%+$%(-.'**$$(%\
+item_letter_from_saurfang_page3:50,153,190,273,315,338,358,375,400 !%&<)&:+)+,K%*<;*(?&&<&%((&)%$($&'(%'<$(,A$%''(%+%-#%,G$&%$&(%.%%)+%'*$;&%.(.'%,N&%'*%+%#*&$-,E%%&*&&,@-%&&%,?+&,B%':&',@\
+item_letter_from_shattrath_page1:48,110,140,175,202,227,257,288 %?$*$;$($-,K)%=%)*$&:%(-$%)$%,D&%%.%$'*%,A$)(%(&$*$,I&(#&(*.,<&+&*$,D($+&*$-,@&$&%/'%&#%)$,/(.\
+item_letter_sealed_by_sylvanas_page1:123,203,263 %-*$$-%%&)+'#&<>-($:)-%($%*:(&%&<,H<-$%*&*%&+$%:)%-+,^&'%):)&'-/&-&%,J.\
+item_letter_sealed_by_sylvanas_page2:52 #%#(*-&*'''-+*,C&+%')<\
+item_letter_to_delgren_page1:29,66,125,155,200,290 $*?%%#&,A&)&$)$/&*,E#(%($%)%(.(%:-'$+,A%'-%)#%(,E$(*'(+'%>%$),='(%*$&$$-&:&+($$*):$$%('(%.$,K\
+item_letter_to_delgren_page2:61,154 #%(')%&?&$'%*'$&&)%(,B&$&$&'$%;$$)%@%*$')%+&(($-$/%#(%&%,<%<-\
+item_letter_to_ello_page1:45 !%)$'''$+%*)&,K$&-$))(\
+item_letter_to_jinzil_page1:60,99,150,179,194 %>$%%$(%#'$$&$&%%)#%/$&,G'($-%(-$*$%,C#&*#%%$')#'&$.'%*&$,C#%%%%&$'$&(,C&'%,@;\
+item_letter_to_jorgen_page1:57,94,131,177,233,249,264 #.&(%'.%%&)$)$((,M'&$&%&&&/%',E)($($((%(%%,G%%+$&''%)$;$&,H%$&&'*%%--%+&$%+%$(,A(%'&,;#%*%%&,*'-\
+item_levias_research_journal_page1:73,110,188,208 $%%#%(*+(-$'=%%&%&.)%%%%$,C&&):$$&$-&%,A$%)*%'*$$%')%#)#%(<$%(%%&&&$&+&,>&$'%&#%%&,.%'&%\
+item_lewis_note_page1:105,208 %=('(%&%)$&%%$<'(+))*';+''')&)$&,?%&+&$&$$(%*-$%%%'$%(%#&($$%*>%$(('%$)&'&&&&,?(?+\
+item_libram_of_ancient_kings_page1:0 $.(.M%-'.<*\
+item_libram_of_ancient_kings_page10:100,174,215,286,356 #%-?+F'(G&)-$*<$$':$&,D%$%A(+$*$&)C$&)$%&,R*-.-%(&/,?')%))$(.>-/*&+$$$,J$&$>%%'>%)%$(*&&'%&$+,H%)$'$%>%(*%%)\
+item_libram_of_ancient_kings_page11:139,175,244,275,319,385 #&*=)J&+'+$%+/%%<I&()&/-;/*&:,?(:+&&'+),;'$&)%$(%>$+)&/&&+%)$,G)%($)*)$&,=&'$-C*-)(,;%)$&(($%&%&;$%%*%#$++&&,H%+(%))&*)%*$%*;'*&A%A$%+$'((%\
+item_libram_of_ancient_kings_page12:120,175,233,275,294,345,416,452,479,541,615 #&-?-J#&*;&&.'%)%&%.%<%*%:*',J&&*+/%:$+/%%*,@/<.&%$---+,K'.+#%<*(/,;$(-,A$)'&-&$.+$/%+,B&%-$)(%''%%*$C)*&&',N-%&.)&'((,='#&))%+$,=$$'%-%&++&$*>$$&'(,F*(:%/+%(%)*$&+<%/$,D'(*%%*&<%&'$.>%'&(*%+$.(=&+''#%\
+item_libram_of_ancient_kings_page13:77,134,228,295,345,411 #&-?*G'.%=)(/%),?%*'$<%'(%*&=$&%)),:%A%.(%:(D):&*%)&)+$%),E&*$))'%%:%(>$&**,P'&'-'&&'%'%%*,P%&/)&$*+%H(*,T($(**&&#-*B+%.(-\
+item_libram_of_ancient_kings_page14:43,97,152,185,233,267 #T(%($),D+'=):&&$**$&',@'(%('&<%&#-(&-,J&/%&&'$-,C$%&<&<D',F(&*$$'%.$%,C&'%&)B%''%*&'%-&+&:%\
+item_libram_of_ancient_kings_page15:136,183,242,295,367,453 #E-E)-%-(-(%/+$#)%>&(*('))%/$%'/,I%(;$&*%&.?,A&(&%+$*:<%(%&*&$$,C$;&$)'+A&'+%&',/%'#$*(@)*)(%;:&*$$,I.)*(.%-+'&'(O$*%-%,G%$+&(+&*\
+item_libram_of_ancient_kings_page16:122,208,293,333,361,409,462,491,531,588,670 #C(G%$''*/;&>G%*&)*/+()'$,C$=.;*'$**)(B*&*%*),G&$>(%':($$'#%?%(++*&%)(%,G')'))&'(&,I-<''&,@$+(&+<-)'%'$%+,)K&&=%*)'%(%,=*%&'%$&,J@'+)'/&$&+,%D)(&(&(-%$%(@),-H%%&%;/$%(&T&$&)%(,>&$(*%\
+item_libram_of_ancient_kings_page17:101,137,150,230,296,312,338,355,398,438,503,555 #D+I-'%*/%(;&&)$-&(&&$,O$)+&&*$-$*,;+%,=?'++'.>$$')(.&&%,V)&%)/'$$)-(&>$)(%'%&,='&,D)$'''$$',A*%&,?)%*&&)/'(%%&%,>':%%&($*$,O$&/+'%'$$')%#&(/$+&*,G$;$*($+&$-*(&,H'<)\
+item_libram_of_ancient_kings_page18:107,157,201,278,327,357,404 #E*F&%.<'.%L)+#&*-%(,F&$*)/)%+.&&),C&$;&++%+&$),B&$=%-'$<)%)=&.'<,K'=))$$/.(%(,B%%''$.%&,C(%)%$&$%)-&)%)'+,;/&&$+)%&>'(%&-%\
+item_libram_of_ancient_kings_page19:86,162,191,228,296,355,441,503,568,636 #E*J:'&):#&+)$%>,F(+%+*')&$$&%<.*)$+)($,C%+'%>,C&(-+&*%&,G..'$@&&$$+&(%)&%:%%,A%$%>=%%'&(($(&+,J&)-%**<$&-)-%$>)+'*%$,I(*(&''/%L-&%$-,='(%(()('>$&'(%-&'$,I&%&&$&$%'(<$%))$;&')',J&%';&-))*%(%.)\
+item_libram_of_ancient_kings_page2:71,156,220,255 $':W&*(&:')/,A%;.''*)%*<'&$$':+&%+(,L%&(&*%)+(%$-$$.%:$$,G((:;+#&,>($*%'+\
+item_libram_of_ancient_kings_page20:100,173,220,279,313,385,415,458,481,547,608,653,735 #B)I%@*&(%*$$)*W),E%&*$A%/($&(<'%*(%,Q'(%%*).,b&%$)%*E'*%+',Q<:&$&,K%);-*&+%*%%/$.$*(%),C'&*),P$&():*((-&),:.+.%%,*&%-%$&?%)%%%#'%?$/,I&--+)%+$A&*&)&(,=';%%);&)&&%$%,=-/-*<'&-A)&()-&%,K+%+&F%:&;-*\
+item_libram_of_ancient_kings_page21:137,203,268,325,379,411,474,510,545,608 #E*I&-%'/&$$/@'(/M'*$**;%$)(%,@%('$'$-%$-/?&/%)+,@%'''+)%'$$'>''&()*%',?%()&&(&$)-%'$)$.',HE:/%=)&,J$%$'(%&((,I)**'+$''$G(*)',C'+%(<%+,D&&%(%*&'&,I-)(&*'/))B$&%'$%,B%+%()$?'&+-;$&)'()%/&%\
+item_libram_of_ancient_kings_page22:96,139,221,292,331,389 #B+H'+)&)>(-:*+$$&'*,>'%$G..$&(,>')%&./&)+=)%?;%&+,I:-$=*-$%)<%%))%*$$,A&$&&)'%$-$&',I)&'*%<A%#%'%*)$),;&*''%)%&-B&;($%))B&\
+item_libram_of_ancient_kings_page23:106,184,270,330,369 #C*I):%-)$%?%&(&/*-,W'$'B*%$;%Q-)'/,E%$&&@$/&&+&'%#(H&A&',K&*;'%=%)&*/&&-,?$%&*$&&%'),P*(*@&'/)\
+item_libram_of_ancient_kings_page24:77,145,182,233,291,372 #B)G&(=*+%:'/$&,>'('*&+-$%)%.%C)%%,E%'-)*&&&$&&,B%&*%&'+'=$'),K&+%&%.?%%C%+%$,@'*%)'$''H$%)$'$*.%&'%,T/+.('%%)*%$>'%\
+item_libram_of_ancient_kings_page25:98,137,197,237,273,314,351,376,406 #C'H/%(&+*<%-&($&()+%*,C%/%+&(%)$$),@/(.)%+.'(&'&',M%>&%*%)+,G%.%B%%&,E%&(+%#&'#:,N*(&*:&(*,@<%)%$,?+)&*')&,>*)%*D&/%%\
+item_libram_of_ancient_kings_page26:54,167,211 &@%&+$$$'-$+)',E&$($%:)&$.$$%++=%+%%:$$(%(%.+%;.%+,A$%'%(*'<%.$'(&,*($\
+item_libram_of_ancient_kings_page27:72,113,179,267 '@)(''/$:$+$-%.+,E%+$&($$)(+'%,E)$$($:$--;:&&*$$*,D&<+&+$%#).$@&'+&$'%&&*&$($,I=*%'$=$&*&&%\
+item_libram_of_ancient_kings_page28:105,160 &.(/%#&&''%))%F%+%-$%*'*E$+,E%'-$%#(;&*%%(($$*,E))&&*-%''$%*%+&%.?+#$(%+-$\
+item_libram_of_ancient_kings_page29:88,153,232 &<)?&$$)&&-&)<.:--&',@$($%(&%%.$%':$/)-%(,I&%$+$(&%*<'%*(*$&;&**%.,?'%&-'%\
+item_libram_of_ancient_kings_page3:132,194,255,293,339,356,390 #&*?/H(/%.-+<'/<%&)#'')&*+%&-,F%*&&&-'$%>$%-#'.%+,B'%$-<''&''$)$&'+$&+,A%*$/)-&,J*%$*)/%%+'%&,F&)),>%')%%?,I$''#'((#%//+&(&($&\
+item_libram_of_ancient_kings_page30:115,164 &/(*$$($:B&-);:'$--</%+%*),C%$(&%%($=%($$*((,@+)#'%=+%&%$*:&($%.(&+\
+item_libram_of_ancient_kings_page31:115,136,216 &:(/$%-%/.%+:@*'%E$%+$-&$%-&,C%(&,I)'(*(;%&:(..&>$'%%%(,C<&'%%$-%%&&-..;%&$%-%)%($$\
+item_libram_of_ancient_kings_page32:135,218,274,323 &=(<#.$$)$<%*B%'%)@'($**-$@#-&%))$%,E;*%'-$@$$&+$$'&%($'.%$%'*%,E$%+&)%%&.'-'$-*,F$)$%%.$%'&&%+/%&$,@$)&)&?$)$%#%*\
+item_libram_of_ancient_kings_page33:129,174,237 &?()%%(J%%$'%*:)%$($$='%-$%+?&$(#%*-,D%+*%:-:%#&,D*)%@$$$(#*(%$+;/$'%%,*@%<&;\
+item_libram_of_ancient_kings_page34:93,155,229,301 &;(+%+%%(%(>&((+%((*(%+/$,C)&?$&%$($%%(>$($&$&&%,B$%*.$$(%'%*-:*/)%-&%&,B$$'%$*$$*.))(.)'$%:*$-,?$&:%)&\
+item_libram_of_ancient_kings_page35:63,100,206,261,326,388 %;)A%%)%**$%((%(&,A%($&+%$(*&,H%$*#'()'$:#%'(%'/*+C&($(@#(($$&(,C%)%'&+:$(($$)-*,D=*%<&%$)'&@+($$,F$$*%%>+(%+%+&.$%%,G*'*%&($$')%&'%-'$))(%%.\
+item_libram_of_ancient_kings_page36:99,179,243 )=(($%+$$)'%(<%+*$$+$*@-#%(,H%'$(%$*+$=-/$-$+%(+'$&(,D%+-'-:)$''$#'(/%*,D$%')&*A$++#(&*:$%($&(;-$%(:+/(#-%'\
+item_libram_of_ancient_kings_page37:89,192,270,341 &<(?%(*&-;'('$'-+:$*,F+.&$$*-%<*:-%.)%@*%)*#%'('$,A;-&'/;&''-$$(%+(%(&(,F$$:%#)*&-+++:?$$*,D)%+%;$%.+'%('$';$*+%%%-\
+item_libram_of_ancient_kings_page4:194,228,267,346,400,429,497,536,598 #&+@-F%%+$&('%*=/*(%+**.*:%N<.$$(#&<&$&(<&)%'*%'%,;$()%%)%+((,=(-$$/$$*),H'</>/%$K:.&-+,<&.(&/</%:,H%./;,?&+&&(<-+''&(-&'%%,K%&-&&-$&*,J'$(%>')&$.%($')/%%,C('(%*=$$'*.'\
+item_libram_of_ancient_kings_page5:139,194,277,329,386,431,500,533,603,667,692,761 #&*?*G&+*$'&%F&$@J%'$-$)/%%())&+,A$+$(&&<%$.<(,L-+&$++$&=%+&(&:/*%)$*#%,>&)++%@&(-$%,H((''&>&(:&(:',B%-('?%)+%,G&&+<&.+C%*+$%(,I(')%'*&,I'%%A.)(*$$-*$%*%$,S(&?*<+&?&+%*%%,=&<'),@*)&)&&G&=>%-,I'%%($&)*=.)<%&\
+item_libram_of_ancient_kings_page6:135,171,213,318,378,426,502 #'+?*H'+;$&'$A%%>I*('&$**/%*&,B&(#(%..'),A+%$*%($(%&),K(%('$+F$&(%)(')=%-%>%%#%;&*$'&,>%+(<%%.'$(($''*%%,H'/%%%&-)**#.$,@%'$%%*#%:$&'%-@$%($(%%$'(%,G'.).$;('&-%*\
+item_libram_of_ancient_kings_page7:100,150,219,321,367,438,512,567 #&+?+I$&()&H%)))$%(.,Q*/''&*$%;'*,G'/*($&<)'$'G%,S-:.-'&;?&'MB'?$,M(+$$+#&/+-+,>&%(%('$+;&('%&%+%%-$'(*,@(*%B%%;%-*%'%#(%&)%+,G%)&D&'$%A+$%,E'%'%)'%@&/**%D(;&('=%\
+item_libram_of_ancient_kings_page8:86,174,224,290,393 #'/C-K-&%(+);&(,I:%$-+%-D%*(*$-<%'(&),H-C'$'>&%,M%*(&(#%?%)>%+.&*%,?$*+&)%)$):;%/=(&.&=')&(&,M$'.;.*'<$'&%+*>'='\
+item_libram_of_ancient_kings_page9:136,166,235,273,300,336,369,408,477,536,588,677,714 #&.>:H%%+%*=;*I)-'$%'*(-?%'&),<&.-%($,D&+:&($%.$$??$$)'*%,?.&$-(-+,G*')%:,>$%%(?,U((*&$*%%(%,?%)%*($$$%$:#&&,>$;*#''>%*(*%%*/&)&,A%)-/&)%;&'**&,K((&%+&(&/&+$',I&.%+@-$/'.E'.%.*$&,E?(%$(A'+,(&;$%'$?/&$*\
+item_libram_of_constitution_page1:80,112,159,186,213 %$+*+*$*%:#%-$.#%.*%.*,D&&)'(*$(,B'$&$&$*(#%*)'/',A'$+%%$)$,B'$*$$-%,C*.\
+item_libram_of_focus_page1:85,119,169,194,219 #$---*$*&<$$/%-$$/-%*-,E'$*'(*%(,F'$'%&%*($$**'<&,@'$)%%$($,B'$)$$*$,C-+\
+item_libram_of_focus_page2:0 !$*.+)%'\
+item_libram_of_protection_page1:96,133,185,211,242 !%---*$+&<$$;%.$%:-%?-,J(%+')+$',K(%'%'%*)$%*)(:&,@'%)'%$)$,@(%(%$*%,L+-\
+item_libram_of_protection_page2:30 !%(/&+)$,?%%%)%$(%*\
+item_libram_of_rapidity_page1:85,120,168,192,218 !$+-++%+%<$$.$-$$/+%;+,D'%+'(*%',H&$&%&%*)$$*(':&,B%%(%%$'$,@&%)%$+$,D+-\
+item_libram_of_rapidity_page2:0 !%'$.*'.$(\
+item_libram_of_resilience_page1:77,106,152,182,207 $%))(+%*%:#$-%-$$<+$*),D%%)'')$',A&$&%%$)'#%))'<&,@'$:$%$)%,E%$(%$+%,D*-\
+item_libram_of_rumination_page1:81,110,156,188,214 $%*+**%*%:$$-$/#%:-$+*,D&$)'(*$&,A%$&%&&)'$$*)';&,@&#=%$$*$,G&$*$$*$,E*-\
+item_libram_of_tenacity_page1:76,107,155,182,207 $%*(**$*%/$$-%-$$.+%)+,D&&)''+$',A&$&$&%*'$$*((<',A&%)$%%(%,D%%($%*%,C+.\
+item_libram_of_voracity_page1:94,128,181,209,241 !$+-++%*&=$$:&-$%:-%+*,S(%+')*%(,C'$&%&%*($%**(=&,E'%-&%%)$,@&&*$%-',J+.\
+item_lightspark_grade_book_page1:113,166 %//>:=:;/?.>;@%*$(,>%-<%#*+%$*%<%&,>&(+%'(&-%:\
+item_lightspark_grade_book_page2:123,170 !-=A=;.@::/A<='=%'%,@.:&<*'(-%,@&(%%-<$%%-$?%&+.')&'\
+item_lightspark_grade_book_page3:130,183 $)=+<?/<*=.>I)%.:$&>%&(,=&$/;%$*<%(('&,C<)%:)-$&$*%\
+item_liraths_lullaby_page1:23,74 %#)*),B'$#+$?$($%$&%(.,E&&(-+$%)$%&$$C'$%&.-%(@&$&('$*$%\
+item_list_of_wildseeds_page1:0 $(=/\
+item_liu_lang_the_first_explorer_page1:53,123,161,247 &'.%$)<')'$*)$%,B%)$(.A%*-%$+$$&$$(*.,@%.)%$'#%(%*$,A$&)$;'(;*'.%.%';'$)#&&%,O$)-)%%*#/\
+item_logbook_of_urdan_page1:100,121,174,205,209 #*-+@*A-+$).&*)().+&'%',>/)*,<(-;)'+(%+%.-),):/*)%,?,).)&'$&'%-?)*.'.+?-))+%:/..%+:(%%::(.\
+item_lokagos_experiment_notes_page1:26,35,111,146,208 %/=$$&$%,+,>:$&*&)%%'%&)%*$-%)%)$%*$%*,A#%.&$%(&+%%,C&(%)&)'%*$%%*:&--,C&('(%(+%(%\
+item_lokagos_experiment_notes_page2:58,93,112,134,151,167,189,203,238,266 %$&&;%).%&?$.%,G%'-.&%%),E$%+)%,<+*%,E&&'$,?%&'&,>%$)%:,<%&,B%&<%$$+$',G$%)$-)%$,A$&(\
+item_lokagos_experiment_notes_page3:21,56,81,103,134,165,177 %*',F$$$%'$;%%*$&,A$%%'&)$&&,=%.$&,F-(=$$&&,@&$'%:%%',D%%(,.%%'%\
+item_lokagos_experiment_notes_page4:15,33,126,153 %#,F$*$,E*%**$/;%+$-A+$-%$:$$*$$)$,D$%'.$%,J$%'$&%(\
+item_lokagos_ledger_page1:40,84,110,143,161,225 #+++*%*&',E*&:(&*).(,B</,E-)%:+,G$$(,F/%;(&*=*==&,C;/(&&&$$+$$.\
+item_lonebrows_journal_page1:51,93,155,197,277 #++&)(/*(%$,O::%(:$)(,C%+$+)'%(.*$%$)-$%*,E:%+$+$($$),K'&.&<=%&'$')%+(-$(+%,J&=)%%*%($(\
+item_lonebrows_journal_page10:40,63,103,215,240 #*;;/,K''(((,A$)'+>%%*',A%$&$*')($:=*&%)%::%;&+;&+/$$(,G%)(&',F%)'%*)$)$-')&$\
+item_lonebrows_journal_page11:27,57,104,167,209 #(-(*%,B&))(&$,K%$'%(($+%((-,L%'&%$%&)&+)$&'#**$()(,H%)$%+&%$(((%&),?&*$+%*)''\
+item_lonebrows_journal_page12:81,120,186 #('%%+$%'*-=$&(%/#%)$$:*$,G($&'%*('<,E&+%$*%-%)$';&)'+(,K$/$%.)%&\
+item_lonebrows_journal_page2:49,117,159,188,213,246 !(<%+$$-&+%,O%(%&*&+%&+)$+%%:*-',E&)-$+'(&$),I%$%.$)'*,?)-*'%,=%))%&%(.,C&'$*-&'\
+item_lonebrows_journal_page3:36,103,136,170 #'.&*&-,I)-)$'($*:+-$&'$%&$:,C&-+(*),B'($$)&+')#,A&$%(*$$>$$'$*'$%-%$%$-'\
+item_lonebrows_journal_page4:76,162,175,198 #$(+#&;(;%<#+$+('(<,D%&)'*$&$/%&%.%%+(%B($'-:=,+%,C$'.*%,=)&(++(#'#&(\
+item_lonebrows_journal_page5:20,34,68,114 $)(,F'(,>+&(($%.,H+%%*%$$)(-$$*,H-&-$'/%).*$$+?*$)\
+item_lonebrows_journal_page6:62,129,181 %**-$$?)/-);,D*.&+/:%(/(%$+*,J%:$&'$'?&*%&),F*)\
+item_lonebrows_journal_page7:43,139,168 #'-'''(')&),F$(&%(%?%$(%()*/*&(/$*-+'-,K$+%&%%,O&%;$'$&&%'*$\
+item_lonebrows_journal_page8:33,104,231,278 #(($&&%)$$),C%%#=(A'$')&+$+$$+(,K$#*)%'$%%-%()-$&$(&$'():)*$*E'<())$)$&,K&++*$>%%**'&,<-.%-)&&(\
+item_lonebrows_journal_page9:46,80,130 #-$&)'%+$)%/$',B.&)$%$))&(,;&&*-$.+)%)%$+,B*#&(&&A;+'-*'\
+item_loose_singed_page_page1:0 %(>))$%))\
+item_lorewalkers_notes_xalatath_blade_of_the_black_empire_page1:41,89,119,162,226,308 %.%(-'$-),E$&(*($)%$+)%'%+,A%&<*$$(,C&&&$#+/%%'#&$'$',@$$''(%-$(&(*$%($)<%),D%%$(%$&*&A)#$))%=%&)%%*:$$,D$(%(*%$%=%'&\
+item_lorewalkers_notes_xalatath_blade_of_the_black_empire_page2:61,118,178,247,262,350 )&('%*-%'%&.-+&%(,C$)+%()&;$&$=(%,I&('%$&&&$-$=('($&'$,I$+$%&&;&'%($$*&%'?$%'($$,A%&%,@)%*$(+C:%%%'%'%(%&)?*#:,B)%)%%/+)--.%%(%\
+item_lorewalkers_notes_xalatath_blade_of_the_black_empire_page3:24,99,155,215,251,292,317,383,415,430,455 #'%&/,C$$'%-;-#*&+'>%$(*()%%,C$(($;$)$$?$%&('%&,E&%&))&<$'/)&%$'&(%$&,>%'*$<+,K%*%%<&'$%$'$$(,A&$&%(*&,@*&+(%%<($+%=&$%%&&&$),<&%%-+)$%(,>&$,E&(%%'$%&,B'+':'%(%C%#(&(%\
+item_lorgalis_manuscript_page1:26,55,99,129,164,197 $'+)%,G+%.'',E+*-*;$)&',C)%+-&$,F%*%(*&)$&,E%+'$(+#(',B'&+%+)-&$(&\
+item_lorgalis_manuscript_page2:25,65,105,186,275,297 !%&-$$&%%,A$(*(*$-$%',H%*$$=%$($&,L&&).&'/%<%)*-$*$''*$,S%+'.%(%*)&+%#--=%'*'&)$(*,B%*&%,G%.&%\
+item_lorgalis_manuscript_page3:46,116,135 #$%$)+$$+$&*')&,E&$$(-%+&-))&(/).)(',@'%($,C%'&&&*&(&=$%+$&&>%-;(&='&&'\
+item_lorgalis_manuscript_page4:47,101,154,219,239,258 &@+%$.*&',K$+%<.*&-&&),K(%$*('B;%#*$,G%(&#*$%&)+%B$'*#*(,K%'&%,F%%&+%,=\
+item_lost_expedition_notes_page1:33,60,91 $(((*%-,F'-$%'%&#%,@$$')$&)+,D$(-&&&$&%<&*(\
+item_lost_sailors_memorial_page1:74,126,167,252,323 %$(#$':$($.?%($-&=%(($,A-?%)'?$*%*,B-&)%=%%*$,F'-&.)&=')'&:))%'%%:&$*(,@$'.%'$<%($($/-($:%%(&%,?')+%%$.&$%';&($$*>%%%-\
+item_lunastre_memorial_page1:31,49 %-/&%(,D*%*%,<)$*+%(;\
+item_maellas_report_page1:33,71,118,144,174,237,257,324,365,395 #$($)'-&',E'*&))')&'$,D'%&*/**&)$(,G(%/&&(,=&$&-$(%%%&,A$)+$/&&.&+$%*$(*)$,E$$+%,D$*)--$)%&&(%'*>)+$,B%'&(;&%('),F-$+*#',F+/(#'.$'#&*$%'(\
+item_maggrans_reserve_letter_page1:34,93,113 $*&)%')%&&,C!%)#-+*%'')'$('%%'%&,C+''%,A-\
+item_magical_ledger_page1:40,50,81,109,123,186 #%%&%-.)%'+%',:',<&'&#&$()&,G$(%$%%)+&,=?,.%%%%(%$&&*'&-/&%&&(.$$%,<$&&(&&&$(\
+item_magister_duskwithers_journal_page1:84,159 #%$'-)%(&A$&'$<)%-*$&%)%&,J%%-:%'(#'%.%&%*)-%%)&*,G$($+$$>&')(%$-.'\
+item_magister_duskwithers_journal_page2:16,63,95 $&',B''-%()*'(%*'$,C$'&#($;+,@$%'&+<$+'+%B$)&%'%\
+item_magister_duskwithers_journal_page3:39,60,154 !&'#('&)*$',K)),I$+'-'$$%-&>.%>)$'%+$%@$-%%,B$'/&\
+item_magister_duskwithers_journal_page4:15,30,95,208 ',F$&%'%(,)%-))$$$$+&*;$&*%%%-%%,A&-%.'@%$<#&($%+%$<%'@*+)+'$&+,J$')&\
+item_magister_duskwithers_journal_page5:6,62,119 #,.&&%'@&%(%*$&&&-&,E#$&$*'#%;'&&/%*%&-&,?%&'&'$&%&$+%.%''-'&**%-(%*&A%#&%+')+%&')$$\
+item_magister_duskwithers_journal_page6:10,115,148,181 #,@);%$&-&'>@+$*--(&*+-%$(&*&,C%'%)+&$%&(,A$&&*%%&&&$%,E($$($@%%'$($()(-\
+item_magister_duskwithers_journal_page7:40,63,89 #%%&'%/&';&,C%%'',J%%&/'&',>$%%%-(I&)'&\
+item_magister_duskwithers_journal_page8:17,77,131,214 #$%',C$(.)/%&'*%).%&$%,J#$&%'%*%.&+$&%&.:,A#&''&(&'&&$$(%:$$;<$$($*$&+%$,F$&'$'%+%'.(%\
+item_magnar_icebreaker_page1:25,78,140 %')-,E$($(%$&)>$&%-%-,G$$(%./($%'%-%).%*&,D%$&%+)(%)+$&\
+item_magrils_journal_page1:14,53,84,140,157,175 #,H+%)/('%'',D;':%,H&$$($-%/$*$$(>%*$+,:*$&,A,P-/H%$'$'*%'/=*&$$'()\
+item_magrils_journal_page2:56,86,117,179,233,281 %&&*-&$*$&(#%'/%+,D%)%&(%()%,A$%%*$'&((,C)%&.&)).&($$('/(%,E&($($$);#%'%%'.+$%,A$%)-&$($%:$'$*%,E(%-%&%)&%&\
+item_manual_of_engineering_disciplines_page1:126,228 %%.=&$&/&)(-%)$.%<&$'-$%'+$$&/$&$*;$-$$,C&-%.%#+)%%')..$%&/$+&$?%$((&**,D*$&'-&$&.\
+item_manual_of_engineering_disciplines_page2:82,181,229 $+D$)%$)'%*#%*&)-$:$+%)),>&%+$+/$:$<(/-)'.&(*&$&*+%&,E$%$+$/;&.(),E';*$((\
+item_manual_of_engineering_disciplines_page3:86,161,251 $*/%$(%(*%+%*&@-%)(*%(+&,A&*%+:%A%*$%*-$=/%,D)/&-$**%-;&.(&%$($'=%*)&,A%$)%$%'$\
+item_manual_of_engineering_disciplines_page4:94,185 %***$.)&(&%'%'=%%$':&*(($/,M&*.$+E'$)$&-;&%(%($--$%',G$#**%+(:%?&&)$*.'&$&-$\
+item_manual_of_engineering_disciplines_page5:88,157 #-@$*+/$.)&$'-.%&%;%%'%,F$)&)''$%&/+%&*..&%%+%,?(&/$&+$%)>%*%/&*$.(&-%*?&+%((&\
+item_manual_of_engineering_disciplines_page6:30,85,104,116,179 %-$&#&'),E')$$%(%*-($+$&$'$(,G%$&&&',='*,.+(:'/%%%&&$<%$&%$.%&,<<*>*\
+item_manual_of_engineering_disciplines_page7:16,104,110,186 %),C'&(%'$%():%'%$%$''%.%*$'%<$&+)%,@*,':+F*)+%?.%&).$)$,.-+B(\
+item_mariners_log_page1:9,40,52,61,92,104,117,160,172,185,207,226,246,267,279,310,322,334,359,378,394,403,429,443,464,476,500,512,535,548,574,589 $',.(:)'$'),>,F&,:'B.,E%$,A(,B$()'*+&''*(,A,E',B%**(,@)*%,A*&',C)*%*,=',B&(($)'$*,B,E',A')+),B+',D*,F(,/'.)),B*,C)-%,C',@&-+,D',@&(&%*,C(,A%(+$*,E%(,B(-\
+item_marshal_mcbrides_documents_page1:63,117,175,193 #-C&-%.&-$$-%+,F&+)$&)$(&((+%+,J$%+<.&&*(&%%%)%$%,H'.,B%$&.%\
+item_marshal_mcbrides_documents_page2:65,101,157 #;*'+%$B$)($+&*$%,F&(';$'+#,G&(%=%'$-(*')&&*,B%&<$$'<*?'$&%%-\
+item_marshal_mcbrides_documents_page3:54,96,160 #B+&%'$+%-(*$,G)-%)$%(%+(',C($-)()?$()$&&)&-&,C%)/%'\
+item_marshal_mcbrides_documents_page4:108 #E%/$'@$$%.--&$;:().'.$,Q$%.%&'&.+%)A<-+=;-\
+item_marys_book_page1:28,82,100 %$&$%$)$*,E')%.-%E&&*),A%$(&,C&*&'&$(\
+item_maybells_love_letter_page1:61,129,197,238,275 #-(B'(*:'(*%(,D/$'%(%&(&)+%%&$&-$&$'))+%,.(@%&'$')++&&%($&&'%,M$&.(&%<$&+%,@$$%&($:$%&'%,G)=\
+item_mccartys_notes_page1:0 #%.%;)=%$%&&/$$*\
+item_mechanocat_and_rider_page1:71,126,256,330 $%*//&*&&;/>%-%(,B$*-*$-':&&++$$,A**%:C$:%('@%$'/=%*.$'(*'$C%&.*,D+$/=&*<>$'+$$:$$*,@>&-&&/%&$).$%)\
+item_mechanocat_and_rider_page2:33,89,162,226 #>)%-%$,D):'<.<$$))',D.)'*$'+(%&=%+)%$+%$&',D(*(&#.:.-&&+/((,?'($%)?%+%+$:@%%+#*$%$'%$%\
+item_memorial_plaque_page1:43,76 $$($'&'&)%+$.$%,@&&*(&'$%-,A$*($%($$\
+item_merrins_letter_page1:70,122 %&))+*%*&&&<%/%)$&$+%,?%%'&(/>..-,D%%'$-')>>+\
+item_merrins_letter_page2:49,88,113,134,155 %'*&%(%'&%()%)%,I$-$(&.-(,H&/%&,H*+,F('%$,H$+%%&'+=($%':#%)$*$/$:\
+item_merrins_letter_page3:46,88,134,154,190,219 $%&&+$$+=-%$),A$&%))'$)%%&%)%$,B+$&$-;&#*%$(',C&%&:,>)'.%)$*)&,?%%%%).&'&(,*\
+item_message_for_elissa_starbreeze_page1:60,149,209,288,307 !%(.%&++$$/*'.&,K%+$/*%$*$*%<$$*+%$*$%-%)$%*,L(&&::&$$C$%.%&%,F%.--+&$.%=%%;&*%)$*,H.(,B/\
+item_message_for_elissa_starbreeze_page2:11,34,74,110,185,238,271 $,A%''&$-&,:(>@$%-',?)-$*))$)),<%=&&%@%+)%$-$&(&)&%&,M$%)'-:+$:)$(&$,C&$*$&*&%&,G()')$**%(\
+item_message_for_elissa_starbreeze_page3:0 #%%'(;%&'&)&$-$&$\
+item_message_in_a_bottle_page1:11,45,67,89 $,A%-<*&&,D%%$')&$,A'+$%$%$)%,)-)\
+item_message_in_a_bottle_page2:10,21,44,61,89,107,137 #$)',(,A%'%%%'#%,A&&&,D#&'(&#;,B%%&%&,?%%&($+$*%$%%$*,$+)\
+item_message_in_a_bottle_page3:23,57,101,132,159,194,214,233 $'(&(,C(($.%-&,H$&&%#&>%$+$$''&%,?%$%(%(%;,C#'&$+#;,>*%('.%&&$,F'%'%$,C$&&)((&,'/*\
+item_message_in_a_bottle_page4:26,40,52 #*)%(&$,C'&,?('%#,+)*\
+item_meticulous_ledger_page1:150 %)-(.*/%+)+%*=+&+%$)+=&*')H(&-'$%/%%$%%,C&%%)$&%&&$'$\
+item_metzens_letters_and_notes_page1:43,95,136,194,231 %$*%-A''$(',>%%&&'&>%<(%$$''%,B'%';$$$(*'$$$&,@&($&($@%&($&$$))$%%$.,=.%&%*$%)(%,D%\
+item_metzens_letters_and_notes_page2:41,109,155,213,221 %#%%$*';$&$'%$,E%*+&'*%)$=%$&&*$(&%'($,C'%(%-)#%$(&)')$,B&(%)%+&)$/)$''+%$#'*,/,>%+\
+item_metzens_letters_and_notes_page3:76,150,186,255 $&('&''&%(#&/'$)?&$)%&$+*,A$%&%'(.$$&%/'!;($$)(.&$&%,E'$*$$(%-*'$,@($&$+%)$:&%')$#/*(-)),AA\
+item_metzens_letters_and_notes_page4:103,138,165 $'(&)&+&=$$/&:&'%%=*:*+/+$,E(-$:(*%,C$$&$%<%$&$$,/+'*(*(+\
+item_military_ranks_of_the_horde_alliance_page1:31,87,141 $+*$$($+,C#'*$%''+$$**$$:$%(,F'%%$/&%.&%*$-&+,G%$+%-$($$.%%())\
+item_military_ranks_of_the_horde_alliance_page2:0 %-($&'*;(/=--+\
+item_military_ranks_of_the_horde_alliance_page3:0 %))$%))&=/'**\
+item_military_ranks_of_the_horde_alliance_page4:0 #(-.(/*+-(\
+item_military_ranks_of_the_horde_alliance_page5:0 %**$%:+=**<+;-:\
+item_military_ranks_of_the_horde_alliance_page6:0 $*)$%G):C<H\
+item_military_ranks_of_the_horde_alliance_page7:0 &:/:-:+A+:\
+item_mirvedas_notes_page1:n60,102,139,200,218,276 $#:-%;<%*;+$$',?&+%(**(($&,J$&'(A''(,C%+%)%%+&()'C%(#&',A+$%#,C%:(%%C%*%&*,T%&$)\
+item_mirvedas_notes_page2:n43,84,175,223,269,330,347 #*$%)$%/A,H)(%&$%)'%,W$%/**+D*()&%'%A%/$')&,J(*:EB,D'>)''$(,Z%'':%($%E&((((,K%(%,C$.$&$%\
+item_mirvedas_notes_page3:n0 $.$%)$$=*-`$(+\
+item_mirvedas_notes_page4:n63 %$(%=&$*.++&%($%),IA\
+item_mirvedas_notes_page5:n75,140,197 $*<$$A-&=(+%:*,N$+*$$(>%$&+..&$),J&($'+%=%((%&(-,M\
+item_missing_corporal_keeshan_page1:98,198 #+-=*)($()$/@*+&-$%&()':,B$$*&*-%')%#*%($$.:(%>(*#%))%$),L'+%//)'($$-$++'&-&*\
+item_missive_from_malacrass_page1:30,75,119 %@$%($&,C($%&$$<=$&%&$,D$%$/$&&(&?$%%+&,-\
+item_mists_of_dawn_page1:50,103 $(%&$+%(--%%+(%,B%$'*&%>%&)+$*'&,B&%$)$%('%)+%(&\
+item_mists_of_dawn_page2:46,90,149,208 %$/'()&%)$&*&,E%)&-&='*$($$,A$*-.%+'(%.%%*+$%,C)%$)$$)%%+/&-&&&*$$,C)%')(''(&$')$$\
+item_mists_of_dawn_page3:73,124,173 #&$(&((&%*<$/***&)%*,H)%)$&(:$***&$(,B%:%<)$&*$)$&',F)#&)($)&*#%((.%%)%'&(%.'%+.$$\
+item_monument_of_remembrance_page1:86,108,133,147 #$.$%+)=)>#(%&:*$)$%/&-&,?'&)'%,A'&*)%,C&%%+$,+**\
+item_monument_to_grom_hellscream_page1:81,111,170,195,217 %((+B-#%-)$'=%($%)-%'%,B%&'-)$%*,?%&&'$;#%')'%)-)$&&(%%,=:-&,E%$-),A/-$&\
+item_moonrest_gardens_plans_page1:41,89,121,168,201 $?#$($;$$-$,A-*((%%$&$%*$%&$($,D'&;&#%%'%%&,;$%(=$&*-'$&*&%,?&%$<'&)%&&,<\
+item_morgans_notes_page1:88 #(%)=$$*(+(-%'($*$(&%<&#))&%,B$#&$(('$&#%:%%'\
+item_morzuls_instructions_page1:67,120,154,202,245,292 !$)$D%&')(.+%+%*,M(%/(#+&:%'$:(,D-$<(-&,B$++&.(&$&+&$,L$&%'<%&&+$$+,D&-%;$%/$;&$,F+;/\
+item_morzuls_instructions_page2:139,179,195 &/$$-)%('@%'&$++D.+$(;/+'*@&%&&-%#,I%%+&'$&+*%$',F'$,D($(-$%-''+'(\
+item_morzuls_instructions_page3:66,117,220 $*$).$)$*+&%-%$(&+$,L%$'#*($%*%B*(+,?%@'%-$(%(.F%%$%.$&*&%&*%+&)%,M'%&%$/+'*&$&\
+item_morzuls_instructions_page4:82,103,171,241 #$*%)$$.'-.%&'(%:$)$$-&$*&,G'%$*#%,B&'%<$>/-+.&%(%,M%&-%(-&&(/%.&)'--,I%&)+&+(%%.:%'-($%')&\
+item_morzuls_instructions_page5:72,131,186,250 #$-$.%-#%;$-*$-').$(,F$'&C'+./$%*&)%,A$($$(.'=+*$$+&,F%:-'>--*&+%($,J($(:$%(.$)%$)+-)$\
+item_morzuls_instructions_page6:83 %%')&)&$(@%%-$()$-$'<-),E'(&.#+)%$;%$&((&%C&$'$%$)($&)$*\
+item_morzuls_instructions_page7:58,134,203,238 #/$-%&(&.&$*-'$)%$,B'(*)'%)%?$%&(++&%)-,L&'%')%;;%(#-'-$'$:(,B*$A%*&,F+%-$$&$A$%&%/%%*%%\
+item_mount_hyjal_and_illidans_gift_page1:93,169 !%')(&-$+<).%*'/%*'&'$'(:&,E/&$(%=B;%;&.%(,N%*+)%'&)?%-$''%&\
+item_mount_hyjal_and_illidans_gift_page2:87 #$&+%.'+%*$'>$/%&.&)%;%),G'=%&+%&(%$*&$*B<%%B%(%+%+*$\
+item_mount_hyjal_and_illidans_gift_page3:44,92 $%%(/&'-$=,E&'&&%$*$$'*(%%'),G)=;%.H$&;%&&)&).)%*\
+item_mount_hyjal_and_illidans_gift_page4:92,182,264 #$%)(%))+&$)%$&=&(%$(.:&.$,S*%-$&(%;<%$)')$*%A%)&:,M%&.&$*-**$..A&'$./,I$()'(&$)+&(-&\
+item_mount_hyjal_and_illidans_gift_page5:79 #+(+%.$/&(..()?$$),L$&(($/$*%*$%;+%(&@&-$*-&$($C&$-\
+item_mount_hyjal_and_illidans_gift_page6:59,141,229 #$)+/*>%:'#')%,E&//-%%&)%$($)B&)&<)&,I;-%%)&*&+B%&''&;(%:/%,A.*-%/%-\
+item_mount_hyjal_and_illidans_gift_page7:94,195 #)(((---%//=-%'&&<-'%(,F&=:=*+)#+/+-'$%*+%:(%%%,J%*&)?</%'=+@%'-.\
+item_mount_hyjal_and_illidans_gift_page8:80,134 !.&.%'*'&(%')F%*).%'%,D+<+%%&(-%($+,I'=/+&)$*(.(%;&&*'$*%.;&.'-.$%)%)\
+item_muddy_journal_pages_page1:1,2,32,57,91,116 !,!,%')%%(%')%%,>&&(%'$'',<$&.'&(&&*,B+)**,=$&'%$&+-%)\
+item_muddy_journal_pages_page2:1,3,38,54,129,146,205,220,229,254,278,279 !,!,')%/$($'$&',D'),B$$%.*#$($;+*(%&$;)($-,G&$-',<'&*%/*)@&&&&)',C&#(&,=,?$&'&)(&,?$$%$%(+%%%,/,!\
+item_muddy_note_page1:187,238,264,285,297,329 &)(/%:+&);%:/:)@%/***;&@.')'/(+$'&&;'*&+'.&$,A&)>)%%'&&$$('$),F%*$&$(%%,B%$*$',B&-,+$%&%%%%)$&+,C)$\
+item_muddy_note_page2:37,89,156,210,241 $'?-%'/,@)$)%)$'(%.<'%),A$*%)'%/$&%&*'$'&$(&)%+,G%-$%%;%$+%$.%&$-,E&+$@%$%,B&$-*$&$$+)&+\
+item_muddy_note_page3:52,95,128,162,189,209,246 #(;&$$=-(%)&*,C$%#+%(.$%&)%'(,A%%(%(#.),G#'%*%-$(*'$,=/+),G%&$&($,?*$*&'%-$'%&,B%$+$$\
+item_muddy_note_page4:38,63,130,178 %$&&+%&;$%&',A$%$%'%$&,E$%&$%$+$'$C%$%)%/%$%&$%%%%$,B$&-$*-((%%:$%+,=*D\
+item_murloc_clue_page1:44,65,83,95 !$(*#)&&)#$%=%.%.,!+(%(%&-,!*$(*$-,!)(%+,!&)+\
+item_musings_of_the_high_general_page1:19,41,66,133 !.$&&,>.%(&,A-')&,F*$&%(&&)$&=(+$+&:$-,?:%$)$%)$$(%@$&&-&$)$$\
+item_musty_letter_page1:39,93,109,156,168 #&&*$%%$&<'&%$,?%*-(*)%;$&+&$(%,@%$&#&,?%$&$''$<&(&$$(*%,B#&',;(/*\
+item_musty_missive_page1:47,70,113,148,182,211 #&%&)((-$)&-%&&,@&*$&&,E&%%$&<-$)()$%,@((%+%'&$'%%,@$%&%$$&$&'**%,A&&&%$$**$,B):)\
+item_musty_note_page1:70,123,173,207 #$&%)&;%&+$*$=$%*&%%&$($$,B(&'$'%(&'$%(&#?%&$$%&,=%%$&&')$$($*;'#&&$%%&$,-$&)'$&(.%,C>*\
+item_musty_parchment_page1:35,77,146,166,187,227,304 #&&$*(%'%',I&'%$+)$)%-%,K%)&++.$$+%$&$+&:%:,J&%,O$*'&,C/$%&<%')',F&$&')%B%#&'%&%-).'$((%%,K-+@/\
+item_musty_scroll_page1:65,108,172 &)#&''$<%(&(%)%($($&'%,H($)%<%&*%'*%,A%$%'%%$&%$'$/&*.')&$$'.,@D/\
+item_my_journal_nolas_last_wish_page1:28 %)'$%($&,E(($&--))&+%$'$.\
+item_my_journal_the_case_of_the_furgetting_wikket_page1:26 #)'$$&$'$&$,=$&&&(%'$&%\
+item_mysterious_notebook_page1:50,211,313,410,430 #%-.$'++%.',L'+%*$&($*%:-B%&)$*&-'$%-#%C(%%*$<$(++&<*/$-,K$%'(*-';&.'D(-((-@;.(,A('+%:$%-%(&$'-=(%/>%&'*'',J'((,D$)%'/$\
+item_mysterious_propaganda_page1:34,82 !%($%.*&*)%,;-%&($($&(+%%.%,E\
+item_mysterious_wreckage_page1:32,96 %'%'%*$$/,B($=%$&$'&%..,i%(&)&(&&\
+item_mythology_of_the_titans_page1:31,143 %%$'-%%-,C'.%#;+.'&*+*%&$-$%().*%&%&'/%+$+,G')%%<%%<&+%#*%$:<\
+item_mythology_of_the_titans_page2:127,207 $&%)+$$.+*B$%'%$(&-**$(($%+>%*$'*%$(%&($%,G$/;>*%$()$$?(*%&%($$)%,D&'$($%)$*(-%*%-\
+item_mythology_of_the_titans_page3:82,142 $&).%+.'((&($'>:*$+(%$,D&'-*-%'$&+$+$.$%.,B%<(&$))'$$A)'%#))**(%'):($*(%\
+item_mythology_of_the_titans_page4:97 #%-;)%+&-;&&-($($)%%-?.$$+,@%/$-+%-+%*%)*#&*>%(%$*($.+>%(&%+)$+%.$$)\
+item_nat_pagles_guide_to_extreme_anglin_page1:47 !%$&&%&'$-)$$+.,G&$-$&&($%*&$\
+item_neekas_report_page1:77,108,224,235 #Q&/%:('(%/&(%.$%,E$%%+:%*$,@&)/+B.:%+'&+=%&($.%('&--%*&,K',='\
+item_neekas_report_page2:98,127,143,162,245 %$%+%-:$%+%.%K+*+&)*&)(*%,@$<*&-,?'*$,?&'-,@%((.'';'>&(**&$(<&-,H&?=+\
+item_neekas_report_page3:28,69,140,217,266 #&;%)',B+)%:>.%,A+'/*#='%:&('<-$(*$$,-?../@)%(%'&-%+%,K%&+@$&.>'%,C$&&&(%%&%':'*$&%)'\
+item_neekas_report_page4:60,98,129 $%'&&'%?/$E((&$,A&'''($%&+&%,G%$/&'(&,G.<&@\
+item_nesingwarys_campfire_page1:25 !&:$((,?<%%&'\
+item_nesingwarys_favorite_rifle_page1:47,73 %&*&*-$$-+(+,A$*%%'-,A$)$%-(-)$+\
+item_netherologists_notes_page1:15,44,73,139,153,170,197 %(,B#&%%-'((,A&)&($$'$*&,;%$+C%#&$+$*$)(('%'$$(,D&%%)&,):;,)*%$%$%$$'#%,@&($&#:$&+&$)\
+item_news_from_the_north_page1:87,140 !%*-?(=-.(*@$%%)(%%&,J'(%..(&<-:&,>#%*&)%*&&$%+$\
+item_news_from_the_north_page2:93,151,203,229,275,311,324,355 #)$+-$-$%+.A&*&$&/&$-+(&$,J%%'#$.*F%.)$%,L&&$(*'>'$+'$%,N%):&,E*%-%&&#.)')%$',@(+'<:&,A&,E&$%*'&#+$%,B$(\
+item_news_from_the_north_page3:53,68,108,171 #&$&&':-?$*%.,B+%%,<*($*%+&$'-',?'$*+&''?%%$&*$'*'&%%,AH(+$\
+item_nitrins_instructions_page1:63,158,194,218,274,298,310 !%(%.$$**%'$<*//'$,@.'*&$+)%-B&%*++$$*<)$/,I))%*-%%(,H'#--&,=.&'-%<.%$*&%),G*)*%*%&,)(,?\
+item_note_from_leo_page1:50,76 %?'&&($$*/(',G'&''&',C*\
+item_note_what_says_where_you_put_the_key_page1:75 #;*?)%*&$$($$+%;%%$:'&&,:&$-'&$%:&$&&$\
+item_note_what_says_where_you_put_the_key_page2:34,72,89,132 %%$&)$$'@$,?&%%%+&((%(($,B'(',@($'%)'<$'(&%%,A%'%#'$\
+item_note_what_says_where_you_put_the_key_page3:53,92 &%'*%'+&=&%)'+$,@(%&'&($'%).%,A$%''))%&+'=$'&)$\
+item_note_what_says_where_you_put_the_key_page4:34,73 $&$&(&$#'&)&,C%%(''&'$*'''$,A%#%%''*')%\
+item_note_what_says_where_you_put_the_key_page5:50 $(+'%(%')*'%(%(&,@%'($&$(&&&&$&&-%''';$$'&>$$%&''\
+item_note_what_says_where_you_put_the_key_page6:0 %&'%%$'&C&/-%\
+item_note_what_says_where_you_put_the_key_page7:36,72 %%$(%&$&*%''%',>&&(*/%%&(%,>&%&'-)&*$%&\
+item_notes_on_the_machine_speakers_i_page1:65,114,156 #$'+*/$+-$:&/<,F%)$(#%'%>%$-+$,G%.+&<%$%%),E$++$%*%*%@&().(&>/&+&$\
+item_notes_on_the_machine_speakers_ii_page1:45,95,142,231 %'%()-&%&%*%%(,B'$$&%$+%.$%-%&&&,J&&;$*%:$<',E%+).&#**:*$$++G+*%;,F&=#*)*$%++%C&A$''')\
+item_notes_on_the_machine_speakers_iv_page1:85,233,323,397,437 %$-/-%$-+&'%=)+:).,N%$+*%*%)%$=%&-$*''()%C$'('($<)(->%&'+(*&&(,I-$&$$.)%$B(/'-%-$$;A&,I#*-%%*;.&($+;%/:$,E(;*%.$%.,C&$(*\
+item_notice_of_special_delivery_page1:12,48,90,114,151,213,253,281,309,321,346,374,418,423 $,B%%$&$*%#'%;$&,A$(&&&$&%>*%),?''$$+:&,-#&((%&&$)&(&((,-$(*%)(-&(::%$.,L%'$%*'%&&&%&'*,?%&*'%&%%$(,=%&&(%''(,A',@'&++:,*=&-,I$*/-'$-%*$,E,-(&$%\
+item_nzoths_command_board_page1:0 '\
+item_observant_riddles_a_field_guide_page1:27,64,112,160,207,271,327 !.((&&,D).&$&$:,K&()&/*%*$(/,E(&+'?&&&)('&,C%(*$-/$+*$,L(&-*+%A(+%)'+(,D&*%'*%:+%&&/$/,B.%$/'*$*$)(*#\
+item_odorous_pamphlet_page1:64,98,115,170,225,295,367 $.&;.'**/**)&$,E#(%/+&,N*(,@'#'(%%'(&)(<+%,M()%&$-&/%#)$$)-,K(+)*&+()*$%+--%'-&$,?(#/*$)/%$/?&(%%:%,LC+%%=(-$;<*\
+item_officiallooking_note_page1:31,65,83 $%+)$;$$,B'$-)(%*(,A&%(%&*$%,''\
+item_old_hatreds_the_colonization_of_kalimdor_page1:56,130,175 $')&<%)-'-$#++&,@%+$$)*&&%-%=$@$%+)$($,F%%-%;*%+&.%,@%'%)&)<%%%/)-%)$%?*$%)*)$-%\
+item_old_hatreds_the_colonization_of_kalimdor_page2:65 %(&&'%$-#C%%)$&+$$'$%),C(%&*=(*):&')($+';\
+item_old_hatreds_the_colonization_of_kalimdor_page3:107 %($%)(&<%)*'$-/&'$#(>/&/%:(&,L(%%)+%%(*$$..*%'/&)%$&'%)$&&\
+item_old_hatreds_the_colonization_of_kalimdor_page4:47,102,155 %$*++&)/+$(,D&%))$.<&)%))($,F)$+$%))($+$#($&(&+$,>%%-$:$/&$-(&%=%--:%'&%\
+item_old_hatreds_the_colonization_of_kalimdor_page5:61,142 %$((&&%+&+%%-$$*-)$,F$)*%$-$(+):*/%&/*)$*%,G'(%(*;)-%*&&)+$&\
+item_old_hatreds_the_colonization_of_kalimdor_page6:44 #/+)$*(%$.$$,C%#+)$$)<**&#+($%.$#%-$-/'&'%&$+$$\
+item_old_hatreds_the_colonization_of_kalimdor_page7:127 $%()*)$&$+?*%$*'''$*%+=%'%&+$)%*)%$+$%(&*,E&(C)'%)%(+)%+\
+item_old_hatreds_the_colonization_of_kalimdor_page8:84 %?(/($+))&-&;$'&'&%);,C%&.&'(*+$))+$\
+item_old_journal_page1:28,82,136 #*:&(,E(%*/A*.(.,D.&(/&&#'($&&(&%$(,D$*$'&'$*%%+(%%\
+item_old_journal_page2:22,86,125,232,311,330 #&&#-,E+(%)'.(')>%$%'$-,G$&':%;*%(%,>-+$+$/)$-%*$%?$)'$&&)%%/+%(&-$%+,E%A&%$(+%'*&#'--$&)$&*$%,M%&,K&%%'-$+)&%%+%-$'\
+item_old_lock_page1:28,83 %'(&(%*,C**&)$)*%)'%.$),G$%&.\
+item_old_scrap_of_paper_page1:21,48,108,151,225,289,313 '&$,M+%%%;,A&*$$+)%+%+&$-&+$/&%,<+%'(+%&*$&,M&+%%/%*E%%$($'+$&*$-*,@:&)<;%+-#''/&$,D'>$&'&',)!\
+item_ominous_pamphlet_page1:67,88,126 $>%?&$&'$&$<%&%(%$+#&,A'%*,G'%(.%'$%$/$,C%&($;(&)%):%%($\
+item_on_naxxramas_page1:39,63,149 $#&$&(#(+$$).,A:-%,D$%)$'$%&((*)/%)>-A%*$'$$#(,@%)()+='$&+$$-\
+item_on_naxxramas_page2:27,63,85,150 %$/*$*,A()$%$&-+)$,?;$)$%,>&(%/*$$*(**=%$%'($'',>%'%)\
+item_on_naxxramas_page3:63,123 %%%'=-%.%*:)$.&$,C&<>)(%&-+%($,O#&&''$**%$:/+%.%+&\
+item_on_naxxramas_page4:83,148,187 #&%&'%)$&))&-$%?-%*%%?%$'%,E/&%'*$/-?'$)*&%%($,=%&&;$&$$'(''$$,>%&&\
+item_on_scholomance_page1:42 $$&'$+*$/$&-(%$,/?&)+'.*\
+item_on_scholomance_page2:47,133,178 #()$<&''+&&,L-$-/%-%)@**+&++%&'/,HA-%.(%-,F$''&$/*&(/=&\
+item_on_scholomance_page3:65,134,192 #<$)$.)'$+$*-&((%$,I%%'(#)($%<%--.&>,N$-)')'/$+/&&.,G\
+item_on_scholomance_page4:64,144,181,199 #&$'&;-*.)&$)'*&($,D%*((*#:?$%('.&$$+=($,J*&*)-*%$,F%%&',A%:*&-$\
+item_on_stratholme_page1:43,136,181 !.$)$/>*,H$)((*(&$>%$&/%($%=+%;)%$;,E$%&$'*(%%;&&$'($,?\
+item_on_stratholme_page2:34,107 #%)$(')$+),@'-+$$)*+/%+-+=%,N$*'*/%+&$+;%%))%)/)%;.%;&)+%.&'%\
+item_on_stratholme_page3:104,129,183 %&%.$$-.*;$+*&('%A*'%-*'%)&*,C'%>&(,<%+%+$&/&)%;'%+,B&*'(%*%%$'\
+item_on_stratholme_page4:24,69,126 $#(($%$',B+%$.(%$@%(&,D#-<*%A'&&($-*,?$*.*$++&&&/*$)%\
+item_on_undeath_page1:85 &&*+$*'%>$&%$&)$&(-&&(($&-$$,H'$+=$))?%$*$(+%))'*)\
+item_on_undeath_page2:0 %$$-:%&:(.-<%/A$':%'>*&$%)\
+item_on_undeath_page3:22,66,116,131 $#%&%)&,@%*$'&*&?$'',F%$(%(@%$&&/%$(',A$*,B#&&&%()'%*(%$-%-=%/\
+item_on_undeath_page4:29,79,92,107,123,148 #%.%&(&&,C%$(%-%D$%)%-&,B$$,B$',E$(,D$&%+'-,?#%*&#&;$%$*:$%(\
+item_one_truth_in_undeath_page1:23,107,119,187 $+$+%,B%'.).%%'+.$&&D==.$$,A&,B$()/&&(-<:..)&,C%(&%..)$$(-%-&'<&\
+item_one_truth_in_undeath_page2:69,105,138 $%%%*$('*(**%;:;&,H%%=%$'.%,G(%''%;%'&$,?&%#&%)'))&%\
+item_one_truth_in_undeath_page3:28,67,139,161 $($-&)',A$)-&%:%/%,B')*$$+)$$+%'));%&*)$$(%,A$&%'%%,D<.#((\
+item_one_truth_in_undeath_page4:36 $)(&/$('&,F(%)&%*('(%*\
+item_order_of_night_journal_page1:21,33,55,79,120,152,171,194,205 %;&,B%,B$&)%%,G%'%(*,C%($-%.&(%&*,B&&%$)*$$&),C&(%&,B$'%'$&,E&,@&\
+item_order_of_night_journal_page2:23,36,59,80,102,125,146,162,173,197,228,248,264,281,303 $%%%'%%',@%$%,@&-&&%,B&#&%%$,D$%$(%%($,?&$%'($,D&'$$'%,C&&&$,?&,?)%$$-%(,=($&'$&*$'$',<'*$$,E%),D$%$&,B$%%%&$(&,>)\
+item_order_of_night_journal_page3:0 &%%\
+item_order_of_night_polearm_page1:36,70 !%-')/+&$,B%$'+%;*',?'*&)\
+item_order_of_night_poster_page1:28,51,72,101,114,139,182,198,213,232 #&+%%'%(',>:%'(%'%$,(%'&;,=%$*/&%,F,H$$;&%,F%%*$$-((%)(%$,G.&'%$,'&(,A;&)+,'/*\
+item_orders_from_drakuru_page1:26,81,105,123,200,229,282 #+%)%($&,>&))%(:'+#)(%'.$,C%$.)(,>-',C&%;&':$&(-%*$&%)=($/%,E*'%*%<,;)%$+&'$'.%).)(,F-%.&(%&\
+item_orders_from_the_tithelord_page1:41,64,86,107,151,195,248,286,303 %&A$&'%;%%,C$.%&,E$(*&,E$')',F$'%'';$'%)$'%$(,@%''%)%&+%%(&-&,?$$&$*+$*$&?%%($'*,?#%(*/&%'($,F&)',?%*$\
+item_origins_page1:50,92,155,257 $((**%*'.$&+#%,E.$#-%:+/,D%*$)&+%#(%*-)$+$$($+,C$$$++(#++*$@$%*&*%(%%%)<&*/%)*,@%)+(((+.$$*)\
+item_orions_report_page1:78,120,193,259 #<'($*#%($?%%+)+'*%+&,I%&%$-(/&%*%&%,B&&-*()&&?$($+/)&.%,D(&'&:'%+(.%%**$'-*,A.+\
+item_orman_of_stromgarde_page1:0 &)%=%')+#%+-+%;+$%'%+\
+item_ornate_skull_page1:42 !$+$+&-&*%-,D%'%%$=+\
+item_pandaren_fighting_tactics_page1:64,139,172,232,267,334,407 !'%(*$%+<;+%&--$&,B'+%=:)&*&*-&)+.%,J.&))'+,D%:$+)%$-&*':(&,L%%-/%*&,G:('//+/$$)%*)($,J%.*-&(:>%%*$$/*%(,G&$-++%*D<'(%&;//E&$(:%/*.*%=+$-%&*&'(-#&&\
+item_partially_soaked_pages_page1:24 #&$$*%($,A$%'%#'\
+item_partially_soaked_pages_page2:38,73,139,191,223,241 #%+$'.&$&%,M&+&$&%+$-,C'-''$'*$$-$$*$+'&&%)$+,B**(%)($$<'%+,K&&+.+&,D$(,J#&&&&*\
+item_partially_soaked_pages_page3:53,120,162 !'&&'+$$**%*$%-,N%&**(&&('%=$'.*-$',D$&&&)%*'+&$%&,F&%%(''%(&\
+item_partially_soaked_pages_page4:49,76,123,172 #$)$$&$$(%$($$))+',H$(%(-$$,D$)/$/&+%..%,?$)$$($&<%&.(%,K&$($%&(&\
+item_partially_soaked_pages_page5:37,75,114,159,224,263 #$-$*%%(/,I$'%+%&)&%',L%$%(&.%%&%$'%,E%*%'&.'$''$(&,I$'**);&*-)*;%,N$$&%).&)%*&,D'&&*&$$\
+item_path_of_the_huojin_page1:13,30,68,123,195 #.,:),J$$*$$*-.$&',?.-%($$/%*&/$:,C.%'.*&+&/%'A'*&,N&($-*&+/$'$%>+>$)\
+item_path_of_the_tushui_page1:27,54,98,166 #/$'#(&&,@%&$/;,?+)%&$$.&$%$/,I+%'-)&%$*/$%<&+)%)$,C'-';$'%.&(&%@'%$)F%+/$$+$$+\
+item_peeling_the_onion_page1:99,144 #)&)%.)%:%@&.)'=%%&$($*&*+&,D$*>#%*%)#%*%,G&'((%#*$')&+\
+item_peeling_the_onion_page2:60,98,165,233 %*%.%((:$/*$'&')%,?$%%$($&*%+%.,C$'--)$.;%*>%($$+,C$$)+;&*(:%*%<$%'%',F(#$*%$''*&\
+item_peeling_the_onion_page3:70,126 $)%&%'*'&@*/%#)/%+',B%%('$&=%.-+&(%,G$$$()%.&.&)$.-+$'>$%-\
+item_peeling_the_onion_page4:70,130 $.=%'#&*%):%)(&%#.(,G%&-(%E'($%*(&&+,D'&&$($%.$$\
+item_peeling_the_onion_page5:66,116,136,151,208,243 #)()%&B$((#$.)$/$%&,F$%=+&*&&/.,G%&$%%%,D%$,E%&--&&$(#%--&*-',A+'*$$-.&,B.&$'%('$\
+item_peeling_the_onion_page6:105,180 $)'(%'+.$$&.:%/.)$%)$*&()+%/%:,?('*>&%-'%'*%+&.#&&($-,C%**%&$%%\
+item_peeling_the_onion_page7:14,110 #&),<=($&+.&$.$'=)%/-*.'+&(+,A+'&+$$<'&%-&'&\
+item_peeling_the_onion_page8:54,89,142 %;&(&%$-%$(&$($%<$),+*<%$':%,B)$***%&&&$-()%',H%&%($*'%%&/'(\
+item_petrified_bark_page1:49,73 %*%B$&(*.+,C%&%)%%,F*$&+$*$%\
+item_petrified_bark_page2:42 #-%B++$+,@)%%.&(%&&&)\
+item_petrified_bark_page3:62,92 $-%<$%'.%.)%<-%,B/;.$,C*'%($%\
+item_petrified_bark_page4:58 $.$C+(-$)%%%%)$,E(+&\
+item_petrified_bark_page5:47,80 %$+='+&&(#&&,G$&'$%$&+)%',C&\
+item_placard_page1:15,31,45 #&&,A*&,A'$,B&&'%\
+item_plaque_page1:55,107 #%)$%(%)'&)'$>*)%,A$(%%):%%$*%%%'($%&&$,?;\
+item_plea_of_darkhaven_page1:103,134,231,244,272,312,382,406 !%&(@%(:&<%)*$=$+%>'$($%+.%$,D&(%(*&&,H')&'(%)&*=%$(-&*)$'%>&$))&*&,H%',=%%)(%/%$,?&$-%&-%-%-,B&%+.$$@%$)*(%/%$:,L()%%'%,C');+>F%>*-$%;&$\
+item_podrigs_order_page1:0 $&($'-A*%%)(>%'$-%)#%F*)-(-%(:++:)/$'>$$%-$(-$$)>%'/&$'%%=$&&&+%+)&\
+item_power_terminal_defense_matrix_page1:0 #'+-%($%)%;-\
+item_power_terminal_makers_rise_page1:45,83 !(.-$)%%($$+,I&-)%>*(($,;$('/*&**&-%\
+item_power_terminal_reorigination_page1:0 #&(.#*+\
+item_power_terminal_security_page1:43 %$($&.=--,C$($$%*$&;%$+\
+item_prayer_tablet_page1:94,130,135,219,255,267,352,387,407,450,489,522,534,569 !)&-')&'-)&<%++&$*$A&($*%%,I+$.%==%,-,//&%E&.+&**$=('%$-*&&,A.)%+))$,F,G'++.&>+*F%:&)$%)$',F+%&(*&-$(,?,U*$+';&*&%&,F&+%-.%)',G-&)-%-,D,E%.('($'-,C$=$'($*'(+'\
+item_preservationists_dispatch_two_page1:48,74,125,190,256,350 %+(-%&%%;('*,B&&&)&'$,D%$'%$%)-&)&'*)+,D$$+$&-$A%&)%:*#'&$($,C$'%':)+=&&%($$.$&'$$,D%('%&++@%%+$&''''$*)$%-=/%,H=&$%%:&&&(($%%\
+item_pride_page1:14,64,118,155,217 %,E%&$)%)%%*;*$$(,I$*%*+%(%/'*&$*%%'%,<$(>=,L%'(%$+%*%+&$'%&$'/%+,E&$(%/%%-;%$%'&%*-%$/&(()$&=%*&)\
+item_priestly_preening_be_like_your_betters_page1:10,64,73,140,150 %,>.$--'$/&=$%'&$,@,A/&*$$($$@&&&+%+&*&,I,?)$%=*$/*-$%'%*&\
+item_priestly_preening_be_like_your_betters_page2:12,78,91 %,C+:&(?%':')'(%*%$,B,F-$&*%**+&'+(-($\
+item_prismatic_punch_card_page1:0 !$/*$'<**'%$*$+$$'(%/\
+item_prison_manifest_page1:28,96,165,219,241,261 !$'%%$*$*,D.(->:*&;*&$)&(,B((&)&+%--<&)&-&)%&,C(%%@&#/''&')&*,D$*'$,H+*),=%(&%+$;%&)&\
+item_prison_manifest_page2:34,79,113,134,178 #$((&(-:%,=(-$(%%.'-%',I(&$&*/&',D%(*$,D$))(($))&$&%($&%%&$,(?(\
+item_profaned_plaque_page1:34,105,129,155,178,201,221 #%(-+-%,F&*-&&:/&(&-$&*&((%-,B&+'+*,;&+&%*$%,@')'*,@&+'&*,='%*(',;&&('$\
+item_profaned_plaque_page2:0 %&&*('-&&)&%(&&+%<*)%.*:$\
+item_proof_of_deed_page1:70,137 #(($*$%.%.(-$;.$$-,K&/-;'?%*$+%&-,M';=\
+item_prophetic_pamphlet_page1:71,143,183,216 !.$$(D'$%(+%%;&/&$,K(&$'*%'$.%''%*)&/&%/%$,H%)+(*(&-,I)'*&$(&.,?%*('-#*\
+item_pteradon_skeleton_page1:53,118 #):/.&-&$--,B($%.=$&(%&/+&'(',O&/&$'-'&)%/)%+)\
+item_quan_tou_kuo_the_two_fisted_page1:54,171 %*$>*%*-%$)%+,E*%-+*%)(.%E)'+-#')+$--$*$$($+,S&.-$$(>%(&%$+$%*%$%<.$$-+&($(%<%>*$'%.%@+<&(\
+item_queen_azshara_page1:0 !+A('.*%/'(::&&:+\
+item_quelthalas_registry_page1:62,134 $)>+;/;*-($,D*-<=$*%'-%(.+&&*&,?$&(&'%/-($*+%$$$(-.$(&&%*%@\
+item_quelthalas_registry_page2:39,79,106,173,230 #%.$).-(,G$&$&)($%)%+&'$$,@-&&'&/%,:#&&).%$&'-%$(*:%$.%&,G&&)&$=(%<''+$')&,>%*/C\
+item_quelthalas_registry_page3:59,86,100 %$%'++:&%+)-$*%.,?$&)$%$;,?'&,A?.+*(%\
+item_rabines_letter_page1:46,89,150,183,203 #+%'.$+)$'),K$%.%.%&%.%$,K)'&'$++('%%)#'(&)%+),<%-)+(%,I(;(',+\
+item_ranger_captain_alleria_windrunner_page1:66,132,154,204,227,246 #**?O/.*&,H).%:=%$..&*&'&-%,?;,K())<')('$.,J%$%.%&,@%%$';$&,'B;..-/&\
+item_ranger_valarian_page1:60,117,172 $')<$*$$**$A%&),G&&(%-%*%:%%)%%.,I&&)%+&-$-(+)&%,J'%;'%\
+item_records_of_sylvanas_page1:38,90,115,138,194,247,286 %$'/C',I')%%(.';'(%;&,>+-($&%,=&%,T&%@/($*&(+(&&,E/E'**+&:&$,?'%$*%'$)<,I'%$&&:&&%&$'&$'C'')%)\
+item_recruitment_letter_page1:77,109,129 $):F(+&:/(%*&)$%'$%,@%%.$)$(#%,H//(&%,%/+\
+item_relic_box_page1:41 $$(++*)+&,F(+@'+($$)&'+\
+item_reliquary_facsimile_page1:75,141,183,239,286,357 $$%A(#%((;%+<'%'*$&*,E$**%%):)&*;%*%$(%-,B'*';%'$*%'$%,C(%=$):+)$*$'),E%)&*%;(&*$%(%,D$(-(**%)%%($%*>('*$&,F&%%:$(&-%-%%($$<%'$A$+\
+item_ren_yun_the_blind_page1:39,137,292 #*#%:-.$$).,*(<%'+-%&G)%+%&%-$$%)(%+;,L'*$-%I%-+*&.&$&'C&($&.'/>%/$%*+(&//+-,B%$:)%-%(%($=%+$*&$%--(&+D%(-\
+item_renathals_notes_page1:21,64,113,157,207 $$.$,F&&%':*'(($*(,=&$:#&&$%#&)-%/$%,E%$&'&$*&('($/,D&?').%(-&($&$,A$%%)$*$%<%('&)$+\
+item_report_from_the_frontlines_eastern_kingdoms_page1:89,136 $+/*+'+:*$)'</%-%-$,N('(%()&-%&$('(&,>&+&&(%/$%&&%\
+item_report_from_the_frontlines_undercity_page1:73 %..&*)$-:%%($/%)$*%,H%(.'$&%*&-%<$&+$+%)%\
+item_report_from_the_frontlines_undercity_page2:69,134 #:+)+%$:(;>&)%-,B&($-#'<*(&$.%%$+$&(,F:&$&@&&*%+$%/-$(\
+item_report_infestation_page1:22,76,135,168,228,313,361,399 #=',B%*).%=$%'**&&,G&#$+%(+$'$&)%%.#((%&,I$.;')',B$%&:$$')&-&''&'$-%-,B%&$=(&#?$$')'$-$$&-%%-*$'+,E$(%*$(%)%/%$%+-,?$(&*(%.$-&,A&).\
+item_report_on_the_defias_brotherhood_page1:139,169,229 $%%'$(=($$(+:%A%$(-$%'%'&#+%$/$.$$)+$%*=$%:*$,A%;#&(&#%$,B$%&#%&/&)$$'%.-$$)$$;,A'($.%-%-\
+item_report_on_the_defias_brotherhood_page2:69,145,221,260 %>$'($<)*%)%-(-%/,A$%;'+$&+:$$@%*(+:'%,A$=$-'%-($:'A)D(,C(#/.&$:%#%,D($<%$%'(%'(\
+item_report_on_the_defias_brotherhood_page3:29,89,135,207,254 $&.&#%&$&,D.$%$&(%$%($*%);%#%&'%,E($+;=$($)%,F(%;-.$(*=+=%-%'$,A+)$@(%(+'$$,E+$/'$&%+$\
+item_report_on_the_defias_brotherhood_page4:119,192 %:%$?$&+$%-/'%?&&%:/$''#%./%'&$+%),D(-$$/$%B.)#'%>'$+$,G%:&%'/$%-$$+$&=$&/%)($&)\
+item_rexxars_testament_page1:0 %&((/%\
+item_ripped_note_page1:46,94,136,171 #'+&)&')'+-,G%&*()*.:%<,?(*$&&'.$%(%$,I(*&)*&&&%&,?$&'(%'\
+item_rise_of_the_blood_elves_page1:71,116 #$&)&)/&.:;$<&%+,J%&&$&-$-/-,J&(.::%*/%'&$*$%;?-\
+item_rise_of_the_blood_elves_page2:49,124 #-$-).&-$$*,L$))*%$'$&>%-$'.*)%($&*,E.%%($&%+%>&)+$(''%%.&&-\
+item_rise_of_the_blood_elves_page3:155 %-$(#)&%+**%B)&%C%+&+.;%)&.%&<$'%)$'+))''$,M%+*/.%(*&-%(&&%\
+item_rise_of_the_blood_elves_page4:92,169 !&%)'%+*$&()*(-&.%(+$-;%%<,D&$/-%(&<&*$-:%(-&&,M*&=+*&.$$***%(*$&+&\
+item_rise_of_the_horde_page1:60,120 $'((;-&%)*%/%%),G%/)>%&('&**%*%+$,@'&<#&).*&'$).$&\
+item_rise_of_the_horde_page2:73 '&'<.#%./*)&+)+&(&,B%)($((:$+.'$)/$$-*()%+%&&%.%\
+item_rise_of_the_horde_page3:64,130 #:'&%%+%*>%$'$%*$'*,E%/$%$)-(.%A$()$/%,B+'$)+<$*%&).*/%%'*\
+item_rise_of_the_horde_page4:78 %'%):%$)*(/;%*(')%+$%),B*&-<$-/+&;$';\
+item_rise_of_the_horde_page5:69 %.%%($'&C&((%)'*%&%'*,?*%$(%=+*$).&$+:\
+item_rise_of_the_horde_page6:105,178 #<(%$+-'/'(/&(&+C-&$$(.&)&'&,A<%?$-:%.'?&)$%:,@&->%)'$%)-($-\
+item_rise_of_the_horde_page7:58,105,146 %%%'$#&<%':((:($,G'$*+$:)$)&*),B)&<.($$()$,A;$&%(&)%:%&&**')/$%/+&-\
+item_rise_of_the_horde_page8:32,65 %-($%'&*,D'&%)%)*+,@%**(&)%%)=$.*%$)$%*&+\
+item_roc_talon_page1:45,82 $'.*%($$%)*%,J.)&*%$&$%)(,?%$*)/$+*:>%+$&*:%+*+$'\
+item_rock_of_durotan_page1:75,131,170,210 #&):)).$%/>%+%%(?,E$&$+%%)+-&($&&%*,M;'%('$+'$,H%'&+$$-&)%&$'&,=@)*$%\
+item_rocket_drill_safety_manual_page1:38,67,104,135,180,216,253,272 %'(%%*(%((),B-%%-#%,H$($>%$%-$$,G$()*%+(,@+.%%+%*.(,I(*'$(+%'(,D-*%%(&:,H')&,B+%\
+item_rokaros_letter_page1:0 !&')/$\
+item_role_call_page1:67,102,159,213,306 #%*+$$**?**$&**-&,E&$-('($$($$,B()%)%>/&%'**%',E)$*$%?&-+$(:%,B&*%)$'*%$(*$*>%&$&.%+&*%$($-%,J$$$*%$).%\
+item_roles_in_bastion_the_bearer_page1:74,114,146,201,239 $*+$)*$*))%(&>%%%$'%(&&%,C+$(%&..%:,@$&'-)($,G%%+*$')%+%%$)&-$($,C%(($&:%)*,F'#+$$(E%&+%&'#%(<&'%(*\
+item_roles_in_bastion_the_collector_page1:47,87,128,205,236,263,338,398,429 %++%*%/&%%-(,B%$/%$+&*$*%&,@$+%&$*$$A$*#,A&**>)='/'%B%&%(*%,B&'.)'*,C$%(:$,I#-)&$(#'?+.%)&;%.&&$&,A&'#-.%(<%$%(%;;,A&$&<%'%%%,A$'($&'%+&'%%''\
+item_roles_in_bastion_the_watcher_page1:51,118,184,253,321 !+*$.%:-)'$,L&%*&)$%&$%*$(-*&'%(&$,Q%%$-&)'<*'&<%*(%%&,G$$*$%%*%'*=$$&+$((%&')$&,B')%'$%)$<%'%&*&$+%*%&,M(.*'=%(&*$('%+\
+item_ruias_musings_part_1_page1:27,82,112,163,176 #<+,K&'&%$$/I&'(;,A)%.%)$,I+:()($*%'-&#',B,I\
+item_ruias_musings_part_1_page2:76,106,116,136,179,215 #$%&'$$)#-%$:&$$-%)&$)-%&&,Q'$&+)(,F&%%,-'(,K%$&**%#;%)&,J&$'-(%%&($&,D:%&?%(*&.&\
+item_ruias_musings_part_2_page1:13,29,43,90,171,231,243,270 $,E,L,I$%$%**$%(%+%/%&,E&(*)$)%%:+)%-?-$*/%,G%&$*(#'&?$)$'+&&$($&,C%,B$-%+%'%,A)$$\
+item_ruias_musings_part_3_page1:60,90,105,130,159,204,236,251,267,285,300,308 %(%%*)%%<$%()%$*%%+$,C&*&'&%($,E%',A%%&#.&*,?$.%&%%$)%,?%%+)$&-&$%)%#-,D'&&*-(,H$$$),=$$%),?$%.,A%&&,A%%,.$&\
+item_ruined_draconic_tablet_page1:94 '*B)&-?%$&-.$=%-($$.,N'-*%#.'&:((<()&*\
+item_ruminations_on_true_names_page1:110,178,214,274,317 %-;%'B$%*&%)$;$(.%&$()$B$'$+/%,F#''/'.%''.$)$%$&;$+%$&,?%&%)%*$((%+,@->*%;%.%$(%)%%&,C*%$&)%:$&.',E$$%%*)%(+*%(;)\
+item_runebound_coffer_page1:34,63 !)-$*&-,G(-&*$$,G&'$%))&-\
+item_runeinscribed_note_page1:23,44,68,106,141,173,204,251 %%('(,E$*'%#',>&'()#',@%'&)++#&;%,?%--(.%),@&((%%+&*,C#%%/$&&%($&,?'%&$).%')?&(',;'?*\
+item_runeinscribed_parchment_page1:10,52,112,153,187,218 #/,)&+)%-%&%%'$%($$,?%*%&/'&-%(&*)%$*$,J%&%.(&&&$+%$,G$%'&#&$*(%&,F*)&$(&$',G+*\
+item_runeinscribed_tablet_page1:21,55,126,188,220,237,298 $.&(,?)+(%%(&'&,D%'(*%)?$&%''-*%%'+&+',=($%*%$():)&++%&)$,I'&&%)$*%(,C(';,-@%(?''*&&-%()%$&,<\
+item_runes_for_dummies_arcane_page1:49 ##'*-&%:*.%,L':*&%'$)I+%%*-'*$.\
+item_saga_of_the_shield_seeker_page1:26,71,137,207,260,358 !..%#(,B$%%$$((%)%+&%),J&(-%-&&*&-$+/%&*,L+$/)%*-$)$$-<-&$-$,C%+)&:$&+$.%)$,L'-%+;$%<.)%$.))&;)$.+$%.,E-($)-$)&+*%\
+item_saga_of_the_shield_seeker_page2:60,127,222,261,295 #;-'*%->*%-+,B&+&)$-+$$)(#?$($)-,H(%)+>$:%/;':$+%($$++-$&(,C&*-+%)&'&,F&%'+*-*,B''&\
+item_saga_of_the_shield_seeker_page3:77,111,155 #&%)(.)%%%>&&$-(<+-&%,C&&*&$&&)%(&,>.(+&+''.,J'*%+&*A'.($:*&+&'%$\
+item_saltcrusted_journal_page1:31,114,143 #$**&*'%,C%.'B:';&(@'((;&&),A&$&&&*&$,G')(%@*#))&$&'(';$%*%(('$\
+item_saltcrusted_journal_page2:33,57,119,185 !%'$%(%'(&,I$&&)('(,<&+$.$&(%)$+'%&%($%/,I%))#&).$(>$%(&&)%$'&',B$%((\
+item_saltcrusted_journal_page3:7,20,76,128,199,220 !&,+*&&,-%)(-(;&%-&#)($$,I&&)'/$$+$&:*,N('()&(:&&$$')%'.%*.,J&$(%&),<&%%&%\
+item_saltcrusted_journal_page4:15,42,104,136 !&'+,/&(/+,C$%$=*/&*%:&$(&$&%$-,>*&&$'%,S$(&(%'&(*')&*%&+'+)*(\
+item_saltcrusted_journal_page5:35,58,84,108,155 !$)&''/%(#(,@(&'%$+(,.$''-%$&,B$(%&',I*)'%($();'&,G')&'&:)*$'\
+item_saltcrusted_journal_page6:0 #&(%%))<%'%&.%$)'>'$'$+'(/(/*%%B$'&&=&&-&))%&)(-&($'*.%-='*&+&'>%)=&%%&>%&'*'&\
+item_saltcrusted_journal_page7:0 #;.%('\
+item_sandy_seaweedcovered_chest_page1:54,104 #(*)$'$%*%$(*%%'*,I+$.($$--&#(%)%$$,@%*($*%(%(\
+item_sara_balloos_plea_page1:88 #&(/(G%&*$%*.)%*%+%)B&$,<&)&))%)$'($*$)'%'%=%$(*$'+$%A;)$'\
+item_sara_balloos_plea_page2:72,155,195 #-%>&/$%&%E$$-$&,U&%'$'**$%@%'*(&)%=&*&&$$,M'&(*(:'$(%,D&$'&&-:'%*%\
+item_sara_balloos_plea_page3:50,89,126,190,247,295 $$%&$)$%+.)''(,M&$(#&-$%)+,K%(%$'&*#$)&/%,:&&$%%((F)$&/$'&+#',F>%%&-%<&)=(,G&$(*(&A$,Z'-C*\
+item_sargeras_and_the_betrayal_page1:117,208 $'/-+'%'&$++&$+?$$.-&*-?&&%%)'$,O$++%+.;)%&*&+/+&%.'+*$&(,=&&?;/'-.>'$'%)%*)$.&$-\
+item_sargeras_and_the_betrayal_page10:70,147 %$&:;+$+$%.%$<%&%.+,@(*+*)%(.*<%(%(&%*-(&,?&$*$$.=:''-%+%.'$\
+item_sargeras_and_the_betrayal_page11:78 $>%-&+$)%$+-#&@$*&&<,B%*<:$@&-%)<+)&++&&'+%.\
+item_sargeras_and_the_betrayal_page12:62,166,202 #=*(&%/$:;&&+,J$/)$&.**$C$%'*%:++%&+%-%'&%,M)($<';%,C?(<$%+=%)$';+-&&$)+$&\
+item_sargeras_and_the_betrayal_page13:42 !$*<*-*$(,G*'$-'-$'.;?%C:'%-$*<%&-/&&\
+item_sargeras_and_the_betrayal_page14:95,127 $'-&%''&.$($(&(@%*&-.&%.$%),J%*%%*($$+,B$'*%$(.%()&;%-$*.*/)&\
+item_sargeras_and_the_betrayal_page2:88 !%;$;(&-D&&--&.&.$)$,K%/+$'*&:&%./=%('-\
+item_sargeras_and_the_betrayal_page3:98,163 #&?*-*%&&($*$)B$%+*%%*:%>,A:$-'A%(.(%('#+,L+%+=:'&-$$.'*&($*$%-\
+item_sargeras_and_the_betrayal_page4:98 $'%:%+A;')%*&)(-%/$.?%,H'))$:;)'%C+$'%;+'-'A%*%%%\
+item_sargeras_and_the_betrayal_page5:88 !%<+;*(+)%/&<'):+%,O;.%=A%'/-&\
+item_sargeras_and_the_betrayal_page6:98 #%*%./=?%)&*''%%.&)$$-)%$*,K>%'%*%%.%(-&<$'-%/%')/)$*-\
+item_sargeras_and_the_betrayal_page7:101,165 #%)-'$-&$')%*&+@&%<'(//&<,H-&'(A<'&$'%&($&,M(#-%-$&A%+''%.('''')&\
+item_sargeras_and_the_betrayal_page8:95 !%%';+&-$)/$&+;%)%%+:%:&/,C/%)&)'(*%@%+$(%<(%%($.-\
+item_sargeras_and_the_betrayal_page9:67 #(?/()<%%-%*(:,D((-%*-%>$&+**+)%-%*-%.\
+item_saurial_egg_page1:64 #($$*;$%.?)(%'%/,F%-+.%*:%(>%$*%.%-$+%$;<\
+item_scarlet_couriers_message_page1:60,101,146 %(-%($-%=$'%$((&&,I'(%$*('%(%$($%,D)%)&%$*%%('$$+,F(''&.+\
+item_scarlet_crusade_documents_page1:28,95,147,179,222 %*/$&(,A:*+):)<))/%%'$%,C(.(.%-$%--%,H+*&$.$$(,B$$./&$.%%-,G+(:%\
+item_scarlet_crusade_documents_page2:37,88,121,185,227 $&$)&&/$%*%,C):%($$++%%.%%*,B&.&%*%:',<)-&%-'$'%;$%/&%+$$,J$''%&&$-$&-$$),A/'%\
+item_scourgebane_page1:69,137,225 &:/&/&%':%&(&*)%%+,C*)(%($$-''-()'+)&),G&:%-*%?/'&%%)%=$$(%*:&&,C$&%(($('%+$%($+%-%%'*\
+item_scratched_tablet_page1:45,65,81,117,142,191 $-*-C-,I%*&(,?$$'),=-($%&'<%$,E$&'(&%&,B%*%)#$%'%%'&%)%''$',B$(%'$&*$$\
+item_scrawled_pamphlet_page1:35,61,97,122,138,148,160,234,270,313,326,341,368 %%)(&-.',C&#%&*($,C&+%&/&%*,F''$%*'%,@)%,C,B',@%%&'&&)*+(%=$%%%#'($*+%$*,B&':))(%*,?'$%($($($$*/)$$%,>&%,A%&,C''%+(%(,>)$)\
+item_scribbled_pamphlet_page1:61,107,123,152,237,330,367 $.<@+K'$/,?&*&&*%#'%+))$&,B&$&,C%.*)&(,A%>=&-$-%/*.&(;%.&,M(;+(*/&($-=/%E&:$%'(,A&$+&%&$$(-(&&%,/>$\
+item_scroll_of_auspice_page1:80 !%$((/$%-(&?%(*$@'%)&&,H-+#%)&'$(&'%>$%+)%-+$&$%\
+item_scroll_of_auspice_page2:0 %=+&/+%.$A($*%%'&+.$+%&/&+B+%&&.+%*('&?%&>(\
+item_scrolls_of_the_faldrottin_page1:0 #&($(%;)&+:%)-$.?%.+($))-$)P&'(-&)-%(%+%-%?-&;&)'*&)&G'%<)'%C%*'D%>%/.**:&*()--$*='%&?'(&*%(($:A('(*&(%($**&++&&>$('-*&/-%:%'%)%)-%.$-(\
+item_sealed_note_page1:64,116,165,200,257,284 %;:#%%$;$$+'-'/%,G%)'%)+'$$'&%)).%,C%'$&()%';%)*+,C$%&*$$$)*$.,@%%%$(%$($'$'$+&$$(#%/%+,@%%%$'%&&',C$-&\
+item_second_history_scroll_page1:0 !$.+C*&'.$)%&*$**&%-@$(\
+item_secret_journal_page1:19,64 $#&)+,;&*&*&)'<%($%%,?$+%%>$%%&()&*$$*%($$&(%\
+item_secret_note_1_page1:42,85 %A%)&%'+$&,D$&$;$%&**-&,G./\
+item_secret_note_2_page1:62,88,133 $=(?%)%$'+&&#%++%,A*%)&(,F=&(&$-'&%)%%,D-.\
+item_secret_note_3_page1:49,90 %B%)&.&&&%-,E%%+&&%'%.-&&,@-.\
+item_senirs_report_page1:117,176,246 %$*#%'$%.-$$**$'<%+/$&=$-/%-;$**#$*,?%%-)%(&-<%'&%*%'$%,B(&%/'%$%&%)%'$$*>%-*,J&)%%*?%/%%\
+item_senirs_report_page2:52,199,241 $%)$%(%''')%&$$$&*&&,C%%%$/.$$+>$'%.$+@$%%+%*%<$$+%$('%@$*$*$%))$%)$%),B*$%'&$($%()+$,F/+\
+item_senirs_report_page3:180,232 %$*$$($$/-#%*)%-*-%)@)*?%%'%$&)-$+$$.-$$+):$%+$&'&**%+-#&,A>%%$(%%%:&'+-%&,>'%-$<**\
+item_senirs_report_page4:91 $+*$>'&)&)$%*'$%E$%+%%(&$*%*,?'(%&-&$*'$%&'\
+item_sentinel_scouts_report_page1:64,132,200,214 %--?*(%)$-$%+#%:,@'$-$'*#.(%?%$'&)*'%*,A&(#%*&#*;$>%$)$%%*-$(,C&&,A$$&+%)&@$&+%&$$.$'%\
+item_sermon_of_the_high_exarch_page1:59,121,168 $)%.*%.'$).#%*%)&,B%%%$.&);(&%$%&;-$$,I&*'$&&$($-$++%,E:')%'*&%$(&%'+\
+item_sermon_of_the_high_exarch_page2:28,65,106,157 %'*'%*$,B+/%&$.%%(%,A'=&%&*+%',E$($&&($%.$*$)%$+$%,D&.%%$(%($-$&\
+item_sermon_of_the_high_exarch_page3:27,95,111,122 $$'(%(%&,C$%&&%'&$$&&(+$((<$(($-),D')*),'',>%&&+(\
+item_sermon_of_the_high_exarch_page4:52,88,148,163,178 $$''(&%*%$*+%$(*%,F($.&+*(%',?%'&($')%&=&+%%'$+%,G&&,C%%,F#%+$&&\
+item_sevrens_orders_page1:65,88,174 %)-G%''<$'$&')%,H%$$*$(,E'+%'%$=''%+=%*)$*%$/&$'(%',B%&(?/\
+item_shadowgraft_harness_page1:21,49,81,125,145,171,193,264,283,299,340,386,419,467 $%:,E%(%'%$)$,F$'$)&(%&(,F$&*+$(+%($(%,H%)%,I%+/$$,E'.($#,A%+>$*')&&*>')'/$,F&*,G&)%,@%%+)&.*%'%(,A$%'(%$@&)+&,H&);$&.,F&''$&*&((&'&-%,F&*'&#&$)'%$&'%+\
+item_shaws_report_page1:81,151 #(H')(@$=*&-$%&*+(,?$='%+$+($:%&*&((($),I-$&-&+.$')'.'+$'.$%/$;&:'\
+item_shaws_report_page2:85,153 #+%*$;'%$*.'/$--:(*%',J%)+*%+-%+:%&?$&*,E'+.-%*%+=%=%)>/%%*+\
+item_shaws_report_page3:79,174,233 #(.)(.&+=#%&%%+%%$)%(#-,J%+%&&.;'%/(%#%'$%-)&%)$(+$+<,E%/$*%%.?%%)'+&%,G)@*:/\
+item_shrine_of_dathremar_page1:63,111,194 !$*+*'&+)(&'($))($&&,B'*$)$D#*-%$-,<(&%+$'-+&=&%.%%<%$*$&/,I&&-%<&')&\
+item_signed_recruitment_letter_page1:75,107,137 #):A'(&:/)$*%/$%&$%,D$&-$*$'$%,G.))*/''$,$:*\
+item_silver_covenant_orders_page1:42,72,106 $$&'&*-$$&($%),D$%*%%$(&#*,@&+#&+%(&&$&,?($&%-:$;)&&\
+item_simple_letter_page1:36,76,101,135,159,247 $&%<%$'%(*,B(*&'&-$%&%&&),>;(*(,;(%'&&'#%$$(&(,@&&$)$'%,A%)'&;%#&.*$%'$$$&%+%<$%%%'%%)$-%,B'.*\
+item_simple_memorandum_page1:41,96,174,217 %A$&*$)*,J$$-(*<(&%/$),N&/))&<$%*$(*$$(*(%''%'%,J&(%+/&$*$*%,E&;$&)%#'$\
+item_simple_note_page1:101,142,234,248,278,300 #'.)%%%#)$$*%&/&&+%%'&%C%$'&&%)*&%)$,B'&&&%*$)'%+),B'%%&%*%*$*&$?$&'(%+/&%+K%&,@&%,C($&'%*,M*(%*,?->*\
+item_simple_parchment_page1:20,49,64,84,100,115,136,192,245 $=,B$((&%(%*$,A'&,A(&+,A')$,A&(,A(((#,D$&(&%/%$&&&*;%&$)$&%,=(%%%&&';&$)&$-&*%,@.*\
+item_simple_rune_page1:46,87,102,167,249,264 #&*.'&%/%'&%%(,A'$';.+($&$%,@%'%,A&#&$'#%%%(#%%'$%=%%&&'%%&:&,?%%%$+&$%'#%:$'$%.$%'$%'+-'%-$%($,B&&%,?(.*\
+item_simple_scroll_page1:70,131,170,192,220 %($%(+$%.$-%$'$&*<%%&('',?$'%%*%%)=&*%%(-$%)$$,C'&*$%+$%&'(,H(%$&'%,A$%'#%'$')%&,=*:*\
+item_simple_sigil_page1:32,94,185,207,243,278 %$&&*('),G$&$%(%(''$(+%%>%<$&',>(*&*(%(%&;$&')&<%$&'(+*&:'',A;$&%',=$&&&.&%(%(%%,@(&-D$%),<*+\
+item_simple_tablet_page1:17,46,96,150,207,246 '-,@'&($($&'$,C'(%+$*('+')%(%%,B$'()&($'''%%''*''%,C&%+%*&:$&%('.&%*%,C%$&:%'&&%$(%',B\
+item_singed_page_page1:15,49,76,104,120,134,161,177,200,210,220,235,275 &%&,A$&**&%%(&,F$%+)$&(,C%&'$)&&'+,:%&&,B#$,F')%&',J#)(-$,($&%*%,G#&%,/,B(%,B$($).&$-&)*,=$''\
+item_singed_treasure_map_page1:39,69,101,136 !$'&(&)<&$(#,D'$&+)%),C&$*)$/,I/%%/)%,L*A*$%-\
+item_sinstone_of_revendreth_page1:69,115,187,234,305,331 %&&%&%)$$)&/&*%:%%>%:,>%&(C$.$*&,J&(%&+&@&(%%*'@%(%&(&,B%('>%+&)$-#%,E&%&%-$&-+-%$;$/$(+)),@%%&+$%&-,;%&$%+%%%)'%&$$\
+item_sinstone_page1:42,126 %')%)$*$$('#-$,B%*$$/-%-%(+>$(((-%&')-%,C%'%%.'%'+*$)&;%')*>%$*\
+item_slaghammers_notes_the_new_leader_page1:22,94,169,248,316,348 $*&%$&,B'$)%$.<$*)%-($%'%.$),K'$-*(%'@%**-&+$$*%,O&-?%:*(%(;(%(%-$$.,K%'('%(&&=$'+%*&)&/,K%&&)-%+%(,>%(\
+item_slaghammers_notes_tyrs_fall_page1:43,90,139,188,244,304,322,392,436 !%&**%$)*%&%-,C&$+(+&%$))%$-,H%&%+%%;%%-%$)%,H&%&'%++)%$.)$,K%'.'&%)#:;-$(,I-$)+&$'@%(&$;),H&'&,C$'%%)-%.')=$+$.)&%,K.%'%%*$-)&),E$&*-$+%$.&'%+\
+item_slaghammers_notes_xalatath_the_blade_of_the_black_empire_page1:63,98,125,167,188,220,251,310,360,401,447 #$))&$*%:<+%+$$*%*,A&&$&$+&**&,A;>,F$'($)(%*)%$+,E$)$(,D$%&&$&('$%),D$&%$-%*(%&,>&%%)*$'&'$(%($<'$&&$',B%'$$(=$$'%%'+-%%,B)C(*'&),C-$%&$)++;-$%,@#%($*$$(*$\
+item_smashed_crate_page1:37 %$'%.%&*%*,F'$$.%&*%$\
+item_snufflenose_owners_manual_page1:23,68,147,197,220,253,306 #,Y&$%+')$$-<,M)#)*%%-(&&&*):&/:=,I#%)@''/$&G,=*&*,F/%-/,L'$%/<--;,N%&%C+/.+\
+item_snufflenose_owners_manual_page2:57,104,185 %*&:%%*%-$&*(%'%&,E%-%'%-((%-'**%%,)%)&%%.***%*:-%(&(</%&$$,>%&;-()%$()A.%%.)%-?$:--\
+item_snufflenose_owners_manual_page3:55,77,127,182,226 #-&=%<*/-*,D%%%(,I$%&$'&;&$'($$$'%)&,E$%''$$'&)'(&+>/,D$-'*%$-*$:,E$%'&(&%>%&*&*&-@&%&+&%*\
+item_snufflenose_owners_manual_page4:63,163,239 $%=<F%:+%$.,D''&%.)%.(&%*+G$&)#--+'$%)),I$%&%'&)$(#-&%((+.*.;*,G:/%(\
+item_snufflenose_owners_manual_page5:81,141,223 $'%%-%)=$))&+(&(#+-(+,M$+%()&#.&$%-&&(*$%'',D$%&$)(*&$)%*%#='$%(&+%+*$(,J%&.%')$+';+%/)-%%\
+item_snufflenose_owners_manual_page6:132,270 $$)$%+&&%)'&)/&'**:')%$*#'+;%'%'+-)%-%(%,N&%'.)<@&$$*&+@%%-#-((+>*'($+$&($-$-*,G(\
+item_soggy_treasure_map_page1:38,66,105,129 $$&%'%*-&%'#,G'#%((%%',D&*&%%;$(&+,C*$$)#&,F(?*$%-\
+item_solomons_plea_to_darkshire_page1:56,104,145,210 #*?$.%/*-&&#%&,C&%(+%)$/)%-:,>$&&(*&%:&&,L%+'&E&*((/%'$&%',H($*%<&$=&%<;\
+item_solomons_plea_to_westfall_page1:57,122,160,222,260 %(=&%-%/*+&&#&,I%$''&(+'+&($/)%.:,D#&&'+%%/%',G%+&&@&)((.$'$&&(,J&%*$:%$;%%,A;\
+item_song_of_the_vale_page1:145 !&$#('..&.*$--'+(*(=$-;)%=&(-(//%*+%',G)$++*)?(&&+((-*?((%:(&\
+item_sorrow_of_the_earthmother_page1:71,116,179 $$%*$&()%*$C&-%*-&()$,A$-'%+$&($)$,S'$%:)&%+<%-%)$-$,H%*'')?$''/%*($\
+item_sorrow_of_the_earthmother_page2:65,125,201 !'?&()&%-<%''%'&(&,C$%.&(%)(%'&*)'--,H/%<)'&&(;&')'(*)(%,K%.))%*((*$$\
+item_sorrow_of_the_earthmother_page3:45,105 #(-&-&''+&$($',>&''%%%-%*%&%;)%)$%,K&((&)%&+-$%)-()'\
+item_spirit_binders_page1:74,155,208,267,351 %$(;%+'*%$;;.%.%%/,C'&&+%*$-;$*'$*)>&)*'*,B&).*$))$+)&-%',A+*&$?+%-%;*%%*,>)).+%;+%+%)=*&$(*%+,J'.&<*%>$+':%&-*%&*\
+item_splintertree_post_report_page1:48,101,149,181 #?$*$%%C$$)$,E%(%+*$$?&-&+%&,B%(%&=%'%/%(*',@$&**'%%+$&&',*;\
+item_spoons_and_forks_page1:73,152 #/($-&$'*$@.&-%:-%,B%%*%(%&*('*&%=')$%-*&#+,I')'/(%\
+item_spoons_and_forks_page2:129,174,198,280,317,370,403,470,551 %;..=&$.='#*+&/*G-'/%?*.,K+(&+*$(*%%(,G&)&%$&,E(')%#('+%:)'<.$$*$$*$-,N)&-/%;,D(&=$.(%-%&-,L')%((&(%$,F=%.?((('%($%.&,M-$<+((-$$/(F&$+%%$(,K$&&$)//.)(&)$$-'\
+item_spoons_and_forks_page3:57,145,187,211,251,330,432,527 !**-%$;):**&(,E-*--%+'$$B*)'%(;;)',G.&-.+%*,J)&*,J%%/%''-$+,H)-'#;$)%$B%&).%)%%$(%',I)'@</)%/?'%$(:%&$%-%*$*$',I$*/(')&>)$&.&.*#&+(&$:/&$),?$:(.&&&'%?%<%./(+&)\
+item_spoons_and_forks_page4:118,157,217,269,358,476,588 #*<%/+&%.++%#+(*%?)/:($'.%)*%),A(=&&(/$,I(-<%*$(&$()'$*$*,G(-($-(%((&*)&#,F%'&%'&-)('$'%($<%$)&)&.&$)(&,L(';-(.&+%%-A&.;)%&($E)/-,M#)&%+('+(*&+'B&%*($$;=%:*(/,L&/&'<&$%))%(-$&<%\
+item_spoons_and_forks_page5:118,204,273,321 #*%%E%)(%'<%#)))$%()&&C'%'$*%&:$%,R')+#%/%.#'$'%)%$>$'($:$&%$%,O<.+)$(*$=$'%(&$*&,H('*+&'&'.%),K$'+(%%%:&.#%:%$\
+item_spys_logbook_page1:50,109 $$&'%$)($$)('%&*%(,D%+?%'/$&%:'(&*%,@(/&''$''-$&\
+item_spys_logbook_page2:69,119 !%)*()++*$&++%%$-,S'?((*$.&*&(%,A$%&'%%'%%)$)\
+item_spys_logbook_page3:44,62,101 ##(%:&%&*.$((,A%)',C$$)-$;%%*%,E#$&'$%%\
+item_spys_logbook_page4:31,98,159 #)'=$$)'(,-&$('*%&-:%-%(%.(.(,B($?%*%)(+%&%%)$(+%,A#'%*$$\
+item_spys_logbook_page5:49,66,127,167 #$%(+&))%$**%%($&,@%)),>&$(($/&'+'&-)%;$*$&,:$&$&%'$'%$$)%(%,J$&%)(%(\
+item_spys_report_page1:46,88,120,179,201,266 !*/)-(-',N)($+(%(%(*%,F(+'*)$,H%)#))%(&*'/')+$,N)&$,L(;&-'-+)*%-*&,L(/$%:(%\
+item_spys_report_page2:56,95,129,182 #+<+%.+&&)%$/,D%(#''%.%+,N$'-&.-',B:)%-&*%$-%)(%,F&'%(-B(%+$/*:$%\
+item_spys_report_page3:37,68,101,121,168 #*=*-&&,C&=$-%,J$*)%)&+$,C$&*,G$%--*;%%($,O#%+&*%-+'/\
+item_stained_pamphlet_page1:55,93,139 #&%%&+%*+%)($*&%*,G(-(&%')&(,F$(*(%-)(')(,E&&$-*%$(%'\
+item_standing_stone_page1:66 #(+)*$+$$)-*%=*$$,J+*&%($'\
+item_statue_of_liftbrul_page1:77,147,174 %>*#A+)&);'&<-$$,G/%)&(?=+$%=%$%(&,G&%%$<$$,D+%#B&#&((&\
+item_stay_out_page1:21,72 !%'.,C$(($)&'$;%$%('(&,G(%(%&\
+item_stay_out_page2:61,120 !%&$'%*%%%#.)$&G%%&&%,A%(%&+$#-$&(&=$(%-&,E%;#&%;''/<%$))%%'-@$&'(':$.%:$\
+item_stay_out_page3:21,62,101,128,144 !&+&(,@%$'&*$%*/&($%,A&'+')>$%&$,A-''%(),>%$,I&-'%'%&(*(\
+item_stay_out_page4:28,50,66,86,112,158 #$&&(&&($$,A$&'$&,I.'%,:$&%&,H$$&&((%,G%&+/;#%'%&&,J-:<%'%)&\
+item_stay_out_page5:43,97,149 #.+''&-&%)',B'-%-%&-*&.%*$%,F$%)(&&(%)(%)'*(%-,;(&'($&>&\
+item_stay_out_page6:43,67,93 !%*$*&+%&$&)&&%,A'+(%&,C$%%'$&$%(,C((&*%%%'%$%%&%\
+item_stay_out_page7:23,50,71,103,143,211 #'%&(%+,<)&-'&,E$%(&+%,=&-%(*(-,>&&($%/&)%$$,J/<'(//'&)%*&'&%,M$)$)+%('B)$&(\
+item_stones_of_the_wolds_part_1_page1:40 %$')&*%&))'%,C-#&$*/%'($)\
+item_stones_of_the_wolds_part_1_page2:40 %)!-$*;$*#&,A&)$%*))')'\
+item_stones_of_the_wolds_part_1_page3:49 $')%/))$').%!,H'#-*+=$/%\
+item_stormpikes_request_page1:78,109 &*.$$/&:%%%&=$%%*$%-$'*&,A$+$'$*%%'#,C$$+?#%+\
+item_stormpikes_request_page2:34,52,63,100,112,138 #-;*&(%,B+&',@,C$('$%;*)(,C,D:%/',@&**=&)$(\
+item_stormpikes_request_page3:30,71,94 %*%$(&%),E%%%$*$%+$;-,C%%&$$$)$$,A;%':)\
+item_stormrage_missive_page1:35,67 %A$*$$$*$,C$%*$%+'*,C**\
+item_stormwind_armor_marker_page1:0 !''*$&'%($*$*/;$$-.(&.*\
+item_stoutmantles_response_to_solomon_page1:70,108,145,208,254 !'?&$;*$'B%%%-&%'($,B%)%&'&'*$.,E:*&.)$(,E$*$*.$%'%:<%(&*$&,G$'$*%.&&-)%,O&=*\
+item_strange_object_page1:65,113 %&-*($%'($+=%''(&&',D)$%-&'+*%+%)(,B%)%$)$$*C&%%'%$&&&+:)&\
+item_sully_balloos_letter_page1:86,113 $))$$-&(>%/$(-%%&'%')&$+*$#&,C'#&&$&$'#&,B$&*$&$&)%''&(&&#&%%\
+item_sully_balloos_letter_page2:72,117 %%+&$%$$&(:%%%?%$&%$$+.%(&,>$$%:&#&'$$.$%;$$,@#&&.+$&%-$$)$&$%>$%*&%)%\
+item_sully_balloos_letter_page3:0 &#'%+%)%/)$%*$$C$&)#&&&%($&*&&$*%*$$'@%%%-**$&)&&($':%&+&-$$'&\
+item_sully_balloos_letter_page4:0 %;%%$&$?$'%)$%)-%(&/&=$%%%*'&%&#))%(%=$&&&*%$\
+item_sully_balloos_letter_page5:0 %$)%%%-)$%(&/&*'.$$('*+$$)$;%$%)%'/%%(&$%%$&&-%'&=%($*+%%''%)%&B$'%)($%-.)\
+item_sully_balloos_letter_page6:115,194 %$($&&)%*+'*?&**%$./$$%*)$%((*%$&)$%)',E$$%(%'*()%&$&/$&$)'-%$%>#&)%,B(%'/$$'*#%)/&='*$'((\
+item_sully_balloos_letter_page7:92,106 %%(%$($%&*&((%&<%)&%$:$%/&(($%'*',@%#,C$&'$&$*-%('+%%(%*%&)':%'&(-&$'%(&\
+item_sully_balloos_letter_page8:203,265 #%%>$$'%%%%+%'*'&&;#''%&&$$):$$$*+'&*-$-;@=%#%%#))&%:#&$%<$$('(%*<#&$%+*,*@%&&&=&%$)%'$;$$&&,C\
+item_sundered_flame_journal_page1:71,138 #')$$<+&&%%&:)%'-(%%,N%&%(?$*$$+%%)$%&(''(%.,A$%%$&%'$&$$-$$-.%&&$%%\
+item_sunreaver_orders_page1:36,69,109 !%&%&+.*%*,@%%*%%$+&$*,A%-$&;%(''&&,A)$$./$=;(&\
+item_sunstrider_omnium_page1:22,65,180,247,284 %*%%,H%(&(%*$%/&$)%$,C$($$'%%+:%#(&*)%?%&&&&$*'.&*?%))'),J&$)':%/*&.;)$+*$&,A&%.%*&%(&+%,=:/B+&(%%\
+item_sunwell_the_fall_of_quelthalas_page1:69,117 $&$%+%$$)$'($&@)%()%%(%,H%(((%$'$$-%$')#$'(,A%*-)($(;+$$-<('%((+)$\
+item_sunwell_the_fall_of_quelthalas_page2:53,150 &($%++/$(*%%(*,F./%=$?&$$+<%)//$(&-%)($$,E$#)*$%-%'(:-*$#=)'++$$*%.\
+item_sunwell_the_fall_of_quelthalas_page3:58,124 %>)/:+(%'*$$,J($*)%-&*%'./&.%%.,B:$$''+<.*%')$$'(\
+item_sunwell_the_fall_of_quelthalas_page4:68 $%$*)%&($$*)@(%)(*%,J$+.$$).%%'%&&'+;%&\
+item_survival_journals_page1:34,69,94,108,121,138,172,200,224,270,304,339,351,365,380,406,427,453 #&$')&%$&/,E&(()&(%&)%,A%&%**&,@%%',?%',?$%%',B$&&&+%&%('$,C$&%>$&%,B%%&$%(%,E&%'&%%*$&(%%'$$*,G*.$&&'*'$,A$%*%'$'$/)%,?#&,@&&,@&%,F#&($&%'&,D#%*$&$,A'+%%)$%,A)$(%&$\
+item_survival_journals_page2:26,54,72,107,143 #(=)%,?'&%&%-%%,C'#$&$$,@(%'+(&('$),@%%$(%&$'%$)'%$$,?%%*%&)'&%''%$&)$\
+item_survival_journals_page3:27,45,64,96,109,126 %(@'%,?(%&%,A(%&&,A(')&)%(&$,C%,D%%),A$&(-%$&+$\
+item_survival_journals_page4:24,41,66,85,108 $'-%'&&,<%%&,D%(:(,D&&&$$,B+$&%&$,D$(%'.%%%\
+item_suspiciously_encrypted_letter_page1:86,129,204,274,288 $=:&;%?**';%-A%),D&A=()@,<..&/-=/%'=*A,C&.+?%.&'&=/&@,A-%*,(->\
+item_syndicate_missive_page1:34,64,102,171,204 $=)%+(%,C%'(%'$(&,F&%)$/*(&%:$),)(<&**I($+&&*$$,M'%(&)%&)%,D%''%&#'(%#)%+%)%%\
+item_ta_cartel_restock_list_page1:28,46,87,119,131,151,186,197,237 $&/(<,=$-,F'((%%&$='%$#',A'''%'&%$)%$,B,E(;,@'(*)(%)*,B,B%*..-&+,E%$&$+(.)'%.$%(%$&(\
+item_tabethas_instructions_page1:13,40 #'#,A&)%'(,I&%:&#&(&#:&/&&)%$'%\
+item_tabethas_instructions_page2:22,88,146,198 #&$)+,A$($$(*(/++%$.*$%*,N'%+$%*%'@#)%.$(',F)%*$$*($%=%(&+%*,;&%;$)*-&$\
+item_tablet_of_akilzon_page1:14,24,49,95,118 %,F,A%(.%&%,B:+))+$$($$-,B%(%&(,E%/&*$*/$=$*$&)>&*((&&)%)%%(%(@&($:+%.#&>$(&$:+$;($+$'$&<%'&')&\
+item_tablet_of_filo_page1:15,32,62,121,162,246,275,307,332,359,392,402,468,495,578,605 $,I:,A*.'*&',@-('(;(&*('%+%&,L(%+)*%+&*%&,?)%(''=+-)*$--''&%:&'%(,B'+/'%,F%+*&&+%&,?-(:'&,;'*).,B+&&'$')%,I%%$,/*(&&&$*:%/'$'%'+-$%),>+-+),?%#**)&)%<-%&:-%(%$*(&+&%(,=%)+'$&$,D'$-$%+%)(%%\
+item_tablet_of_halazzi_page1:15,28,52,102,123,247,293,353 #,I,I'%(-',?:*(&+%))(&',I$$(&',D(&$**$-$(/%:('+&'%$&;$&%)&/$)%$%-$$*&(%*%$,D%(%(%())%)$$-&%$,?&'&'%%')%(+/.<$%,C*%))*$<$$;%<$%-$%\
+item_tablet_of_janalai_page1:13,27,50,113,135,273,319,382 %,D),A'%(-&,@/A%-*)%*%)$%*%'',@%%(%(,D%.*&+-%@%*:%*$*%/%;''=&(&'<)%*#&<)%,E'%-%&&<%%$*%-,A-'%:)$'(%;)%(%&)(,A%>%@&$$%)$$;=.)$*.>=$%)&%+\
+item_tablet_of_kulzi_page1:6,21,67,116,141,163,257,287,330,355 !,.$+,B$-/%/+$.%'',>+*&%:%.%.$&,H%-'%(%,A%$(&(,C$)()%.*)%*C'*%+%'':&=')%,@%(%'+%-$,A'(-(%-$*-,G'(%%-$%%,:'%)(&<%B%)%)%\
+item_tablet_of_nalorakk_page1:8,18,56,130,275,348,419,450 $,:,A'&-%+);&',<=%+;)%'.&-('<-(-,=%$('(D%.%/-.&=/$C));%*'*$=&(%.%.',G$%-$A$(-%*%%/%-%-&,K%%:&$@%(%(%*.(&'/,M&)%)*('%(,:%/&-%B=$'*%+';%+%\
+item_tainted_letter_page1:121,158,202,234,264 !(')'&-$$((*(-()+&(&)<&)#&N&'(-&((,=)'*'&;&.,>%%%..)+-%($,B&$*$%&$+&&,B'&%#$-$$(&$&,<+'/+\
+item_tainted_memorandum_page1:23,42,72,96,147,210,249 #:-,C'&(%,A)&$)&)',D&(%+*,@%(()%';%)*'.,D%&'$%%'%&<&*&'$%(&*$$'(%,?'%>'(%$$'%,G*/-\
+item_tainted_parchment_page1:41,85,102,138,178,208,229,275,304 #$'&*$$'-($&*,D#&-**%%('%+,I$&',D$*-&$+*$',B%)'*$&*%$$)%,G%'''&&$)$',A%*%(&,>((&$%*%$+&'&&&,I$&($&(/,C:.\
+item_tainted_scroll_page1:39,54,96,155,201,225,250,292,322 #&):%(/')%,=*&$),.F%-&&&*,F%*'%'))%#+C&%%'*%,A*%#)+$($.%'%,M%'$&&%,G-&%&$(',=&&');&$(%$:,A%(%'%'),H)%$$-%\
+item_tales_of_de_loa_gonk_page1:54,83,96,131,151,164,214,236 %*%.&*@&'$*%)$,B%(%)&.),='%,@$-%$:&'&'%',;%(+$%,?&$,A%$(&*$>%)%($/&,A&')%&,B&%\
+item_tales_of_de_loa_gral_page1:62,117,145,167,196,226,243,254,284 #*%-'+>/+%-$),H*;*%>((%/%+,B-%:+%,A*&:+,-A$))$,?+<%-,D&+%,?%+,.&)&*'(,H)%*%()<''%)&'&\
+item_tales_of_de_loa_jani_page1:48,68,88,102,144,192,214,237,259 #=/*%-'$&%'',B//%(,*>,C%'&,=*%&*$(='&()'&,)%)#=%(#-+%:&&&,:%'':&'&,'&(%($&&,='+&)&+,)>*&)&\
+item_tales_of_de_loa_paku_page1:26,65,105,127,169,216,242,285 !;$+$)%,<)%($&:($-$$,A'%*$&@$%*&,D;$+$*%,'&*&)$%=&'%($',<(%%($%&=&$&-$&(,A:$+$)%,>$$/%&<+$+(%%,=&+.'$/$(('%\
+item_tales_of_de_loa_rezan_page1:34,75,85,98,119,163,192,218,244 $)$(/&$*$&,@%(:%)-&%*$*,=%$,:%%,C$$**,B*$)&'$:-'(&&,?.=%(,C#')*&&%,A&$&.%),B%#%)$\
+item_tales_of_de_loa_shadra_page1:23,44,99,124,151,181,214,263,323,375,431 )$&;+,.*-%%,=:'/))%:*$)'*,A*(&%%&,D)*&+(,B('(/(*,<((&+&(&,I'(+&($)*%-((,F..&*%($;'-%-)(,A'%)%&%*&((/%-,K-:%)(&)%+%-&),G%&;&(*$*&''(\
+item_tales_of_de_loa_torcali_page1:35,66,102,143,169 &$'*<%$$',E%+%%<&+%%%,(&($C&)%'&,>*%)%+/'=$,=*;$&%,B%-)&.\
+item_tales_of_de_loa_zandalar_page1:38,81,121,156,204,243,269,291,313 #&$*%%*%&('(&,A''$%(%<(&'(*,>(&'%$(**)%),B(%%!&A(%*,>''%'%%'<&)+&%,E)$'$(=&&(#%*,<'&&+-%,=(&%$%*,@%)'%',B&%$:;\
+item_tallys_waiver_signed_page1:18,200,257 !%+$,B%)*$**%:&$$(%/C$'$$)'EE())%):.&.;%:?+&$%+D%,B')*(%;:&$-%*%&(,?'))%/*$/'%&)&.$(+':%$;%$$)$&-)$)$*$$-*%.D\
+item_tanaans_fallen_page1:0 $/$)%'&)-$*%*\
+item_tarkajs_warblade_page1:42 !)%)='*%'*,C%'+/$--.$)%\
+item_tarnished_mural_page1:86,137,214,254 #$&$$(&(%)$&+*.'&')'+%%*:.%,F%&$%-$';$%%(%&/,H()(*%+$%*)-&)-%%(&&/&*,@%%&+$&(-&*,G%))%%(%'&>(%$/;$')\
+item_tattered_journal_page1:38,83,133 %$&&%'<&%&#'$,C&%(%)$%.&+($*,C$'%*<(+&$/-,D%%$')>$$'%%&(\
+item_tattered_pamphlet_page1:82,116,188,251,313,349 $&=F)*'%%?%&$%)&%*%%(',D%(*$%*$*,G(&-)'%$('$.%+&+$(&?&,E&$'$#.$)&('.&(&$)*%$&&$,C&+&&'&=$':%?%$.,B>&&%%+*$,B*''*(%*\
+item_tearstained_letter_page1:79,165,219,262,346,382 'E%%'&+'$(+&&$$.%$'-%&,O$(+%&.$'D$%%&.&'$)-%..',G$(*%%&&;*&%*$-,I+.*&('+%,K=$%&/-&%.+H%%&)%(%$,R)+&-$&-,F\
+item_tending_the_landspart_3_the_cycle_page1:40,65,93 $'$<)(:%%'&,<&%%&%)$'%,<&'%'*$'%+$&,)&'\
+item_teronis_journal_page1:43,119,164 %%(&+$$%'($&($&,E%$#*$%$$)&)&&'=%*#&$%%+&$%%&$'&,D%$)%'(.%$&(%)$$(,?&*'(%$*$$)-\
+item_teronis_journal_page10:66,130,172,212 %%(%%&+&$;$%'&$-$&-%%'$,G%('$')-%+&:$%-)(+&,@%&()/;+%&,E$*&$&$''$/%(,D$&)(%(&-':$-&%(\
+item_teronis_journal_page11:37 %%#A$$%%&($&,A%$&&)%$%+<%(($&'%(%(#%(%)\
+item_teronis_journal_page2:113,132,224 %&&$'$;%$)&&%%)%(%;'<)(:('$%&=&*)&%$,C%'.,@%&*%)(%F$%))@'+;$($.$&*$,E$$'$%+%'%:$$&&*<#&$'%(%)\
+item_teronis_journal_page3:51,96,120,133,200 %<$%-&/&($;$,E%$%$)%;$$.))$',B%$+&(%,B%,C'%'$-$(%($&>$+%-$-)%,E%&*$%$('#%+%(>$%+$%-&'$.%')\
+item_teronis_journal_page4:15,83,132,180 '%,B$&'&'&*&+'=$%+'&-&),H%.$'$&='$(-*&,A%%'/%B-&$*,E%(%$#%-$)%$'%#/(F#'&%*%'%/%$\
+item_teronis_journal_page5:27,56,118,176 %%%%-$%,I'''%&$*$,C(&.%$$-;'&:%&&)%#&,F$&$+-$%/*''(=(%,D%(%%?$#'$$%$*%#$)$$@$%''%*#'$;$**%\
+item_teronis_journal_page6:70,112,175,213 $'%)=$.($%(&(<%$'&&(%,F$$%<%%#&*&&'(%,C%:$'(#%($*.&'$$*$:,I%((&*$$*#%)%(,?$-'%%%&*&-\
+item_teronis_journal_page7:51,108,187,241 $$$('%('$$=$&$$$-$%#%,@%++''$$-%'%$-&&$'*,E'%.&&*%$-&(;:&')%$-'/$,B&*'%%%-&$*$$*-(($,B%'%&/&$$'%\
+item_teronis_journal_page8:50,88,148,196,234 %:%#:&*%..$),A&.%&$.%+$%$,D#&%%%+$*%)%<$$$'(%&#&&$$',?$B%*#%(%'%%*&,E&%&)*$&.%-%,@&+')'/$%&*\
+item_teronis_journal_page9:26,101,187,212 %%&)',K%%&%*'%&%+$&(A*(&%(%.%'$,B;(%:$>%+&$*)$%'$')$%'%:&$'&,@%'%$(',H$)&$''%/$%*%'%'(%)$\
+item_the_alliance_of_lordaeron_page1:100 $'+)$+%/*'&)$:;$&*$*+)%-%$*(%,D*%%'&.&#.$(?$)$$(**+$)%.%%&(*$$-$\
+item_the_alliance_of_lordaeron_page10:99 %$//+&+*:'%$$+)$%+($=&$*'%*%),A'))$)'$'$)$$*<+(($$-)%\
+item_the_alliance_of_lordaeron_page11:75 #*%%:%+)=-.$)%'$;&$',C;%%&%)*/%&'*-*\
+item_the_alliance_of_lordaeron_page12:86,136 $)%($+($&+@+&%*%'@%&$-'&%,A%%>)&'+$%**$%',B%%)-%*-))(..\
+item_the_alliance_of_lordaeron_page13:54 $&$*%&.%'&)%*$**$&,A+.&*$.&&;%((%/$\
+item_the_alliance_of_lordaeron_page14:97,156 #(-($%(&-%@)$)$%+&(.:)&%*.$,G.$--($-('%-*%-,A&'+&%($%*<&:>)$++#%);%'%(''%+)%\
+item_the_alliance_of_lordaeron_page15:80 $++.%.$*?%++%+'($&-%,D'&&%?&*&C$*-)%'>%(($'$$\
+item_the_alliance_of_lordaeron_page16:51,114 %$*%)&)*&%(**-,A&$'%%'%%+%>&+);'(&,A;&%+$&<+%*'-%&$+$?&%(&%($$)>%*$%%%'*/&\
+item_the_alliance_of_lordaeron_page2:75 %$%'($)(*>$+)%+&'*-'$(,A-$+-$%-A'+*&(%$($$\
+item_the_alliance_of_lordaeron_page3:105 %'%%@($A)*;%</%&$+./+$$-($,?%(.$)$*$$)+%@%#)'$(($\
+item_the_alliance_of_lordaeron_page4:62 %%'&$&(%;A&+;$$(,D.%&<&%.($%$(.#&*?$&'%($)\
+item_the_alliance_of_lordaeron_page5:94 $%)''%+@(%(%%-$<$/%>+)*'%,B)%%#).'+$)*$(?$$()$B$*/;%\
+item_the_alliance_of_lordaeron_page6:66,142,203 %$()$$)*(&:*:%+),L-%(%)$+.($$*;&&$%*%(;,G+$*%+:$*)=%&$()%,A%)&-&(%'%$/%'&\
+item_the_alliance_of_lordaeron_page7:56,149,197 #$)*)$.%'::'*,I$&$&)>%'.$)&$/$C)+%((-$$.,C$))$-$;&)%/%$,C*%($<&:/+$%*.$(&)%\
+item_the_alliance_of_lordaeron_page8:103 %.'$)'$%).$$)*%$+))>$.(+)$&'-'%,D%-)%)+'$+'$--%-%%&)%(*#%*-.$%*+&.$'%%\
+item_the_alliance_of_lordaeron_page9:0 #$+:'(()$%**$.:&'$'($*%)(%*%%\
+item_the_archivists_codex_page1:54,118,140 $%-*.'$.%-)''%,D#&*$=&*$A$$)-'*$-,=%%)(%,D-\
+item_the_archivists_codex_page10:43,83,120 &)%B*$)%)$,C%&$A)*%)',B%-*<&'$),A%$%$$$(-#%.$$%&-%\
+item_the_archivists_codex_page11:41,76,118,163 %-;&*&($',G$($&*%)'%,J%&'/%/$$%.%,F&&%)'&.&&%'$%-$,@&%(\
+item_the_archivists_codex_page12:45,69,95,151 &+.)&-%:%%,E&$%$(%&,D;$'(%,B$%$')O>:(),=)#&'&$%)\
+item_the_archivists_codex_page13:24,35,47,78,111,151 #)$$)),D,B,D$&%'*%-,I$&$%$'%)(&'$,B'%$$)$/$$'%$*$%,A)&$-*$:&'*'&%\
+item_the_archivists_codex_page14:73,123,165 %&%*)%#$:%&>&*+%&)('%+,A($$(>&;&)(%%(,B%$('E/'$%$,@%))-%\
+item_the_archivists_codex_page15:37,83,127,145 %-/''((%,F#%$'+$$%-&;.%%,A%%*%@$%$*$&((,?&'$$,E$%''*$($&&$\
+item_the_archivists_codex_page16:76,111 #.$+-/%$$)%$B$($'($+(,J$$+%%)&$$)&,E%&(&$-&$B%$*$'%#(%\
+item_the_archivists_codex_page17:65,91,126 &>/'-$>&';&%)$,D''&$'(%,D%'$%%$*$%%%*$',?)&'(&=$'(&&)$&\
+item_the_archivists_codex_page18:79,151 $.))?$&;($)%(($$.$%**($,?($%<%'$*$?$$($%%(%;$$)'%,A$)$%&%\
+item_the_archivists_codex_page19:51,97,143,164 $&$B'(&&*%'%$/,C%&'<((&)$('$,F(&((+%?&%#&&$,C$%%*%&,A$($&\
+item_the_archivists_codex_page2:63,121,152 $%.&)%+=&&*.$%+&,G$)$&)$%:$$%'&%%)%)%$&*%,>%))&%*',F#%-+&$'&($\
+item_the_archivists_codex_page20:54,81,113,139 #%-&'=&$/':&$%&,A&)/&&&,?%'*%'+$*,B'*$&)&%,A-$'%%&\
+item_the_archivists_codex_page21:47,112,141,163 %*$)=%()%%$*,F%*)#%;%$)&'<%&%$-&),G'+''$&%',A%%(&',D&#'*%\
+item_the_archivists_codex_page22:54,132 #.(+&$%$))'&++%,F%#%'&*$&?$+&/%+%;$&/$&,J%?$($'*%'%\
+item_the_archivists_codex_page3:103,140 $&%:$((<&%)'$''$#)'$&?%'.&%$&#'*$)%,H$('%&)&%)&$,G%&.+'$$*$\
+item_the_archivists_codex_page4:60,105,133 %)(.$)#%'/%)&*$)(%%,B&.*#&+%<%%*,A%*%&&',K+$+'+((&\
+item_the_archivists_codex_page5:69,99,152 #&%=%.=/$(%%($$%%-&*,B%$$-%)'$%,D$%%**$%.')%-%('),@&*$''\
+item_the_archivists_codex_page6:36,77,109,149,175 #%/#&-+(%,E$%(%$;%%$%*%),C<'*%(%,D&&$).#&'$'$%,L$($%$+%*,>*%%*$%%\
+item_the_archivists_codex_page7:57,123 %($$=$.'*&$$$&)+$&,D$+%%-&$);$%)''$.)(%,H#)&'$:%(--%&$\
+item_the_archivists_codex_page8:42,93,126,155 #-)+$&((%*&,D$-+(%/'%'-&$*,D=*%:%$,C$%'*$'),F).#&$$&%(*\
+item_the_archivists_codex_page9:43,108 %./*#%'&:&,C#')%)+'<%+-.(&$%(,D(%#%)&&+%#%.$$@%$%>((\
+item_the_archon_page1:70,123,152,176,208,289 $;%=($>%.&'*&$:'&,B'$&:%)$%>'/%+,B%(:%(%',A%()+,C&*+.%&&,B%)%$%%$%(<%%$'$%($$'%/%$%&%%)$%%&+,C%*&$)'%$&\
+item_the_armor_of_mannoroth_page1:50,86,111,159 #')(%(%$-'((%*&,E%$+'&%+%(%%,D/%-$&,@&&('*&$''&/$&'%($*$,(:=.$%\
+item_the_assemblage_of_houses_page1:0 !&%)+*%%.&('))$&%\
+item_the_baroness_missive_page1:46,95,120,153,184 %-C%&%&%$*#&%,D#%%'/$'%$*$.+,L'*%/$,B@$%&%%&$&,B=#$%$$&*($'%,*-\
+item_the_battle_for_broken_shore_page1:55,102,154 #:%$)-$%.%)($)%*,C%$;$-+)%)$:,D'$=''&+-$*'-,B:--&*$%<('(\
+item_the_battle_of_grim_batol_page1:76,187 #=$$/+$%<%--$%+)%'),M'):%%./)&)>:%'+)*&.&%)$%..%,I=(-C$+=)<;%'*\
+item_the_battle_of_grim_batol_page2:74,186 $>*$%<%*(&*)*($%*)%),B$/.'%&--@&(%).'$%+)%+%C<%%,M%$;%%A.(%$-'(%-!()*+:/%'\
+item_the_battle_of_grim_batol_page3:95 !*%)&.%$)'.$%B-'%.$*%.%.%,M')%&'%>#*($:='&$*)@-%-$*;%($;'+\
+item_the_battle_of_grim_batol_page4:83,193 $$&/<-)'->%=$*($$:,K<--%A'**$%+++%$/&B%())$*/,D$:+-*&'#%<$&'$'+:\
+item_the_betrayer_ascendant_page1:76 $)$--%@*&*%&*-''+(%,F&$($*&A%'-%(:%.%+%$-.A(%$)$\
+item_the_betrayer_ascendant_page10:87 &'&;&./<$=+'%/*%(&&,N.+&%''=%**&./%'&%\
+item_the_betrayer_ascendant_page2:51 !&)(..++%./,@%)('$;&*'.($%'%C&)+*$'%*$$)=\
+item_the_betrayer_ascendant_page3:79,133 #-&*%'&($+';.)%%''%*$%))%,A+=::$'%$(&&&,H='((<*%'J%%'+/&\
+item_the_betrayer_ascendant_page4:126 $-&&>$)<&)'-$A@+-%/@$'%'%%*/'$(,>%/+&.-;%$(+(%++$$*\
+item_the_betrayer_ascendant_page5:88,142 #).$/(&$-%*@'+++$'$()*,J+*%$&&$*.%+%+,M($)%&+&->+-$(&$'%=%($)-\
+item_the_betrayer_ascendant_page6:69 !%(%''.:$*%/*%'*-,M(&$*((/%-+-(%-<&=*&)$$\
+item_the_betrayer_ascendant_page7:60,126,209 $%-(&%%;++;)%(,H+%'-+%'*+%-$.$<,H/.<+%%@%.%*(%$=-',I&$/%%&>-+%$*;$\
+item_the_betrayer_ascendant_page8:104,161 #.&$*')C.&&&%)#/)(%').&/%+,O.-*%&(<%+%()$%,F$%*+.;*&=&%*<$%-:*''\
+item_the_betrayer_ascendant_page9:126 #(&:&%&(&&*%+$+.+)$$*<()?%*.%@'(),E)%)%*</%(%(\
+item_the_big_book_of_arathi_idioms_page1:67,131 %+*'.)%(%&:-%-)$%,G*))&)&+%.:$:/%&,D'(%):%$))$'\
+item_the_big_book_of_arathi_idioms_page2:57,92,141 #++&-=*/$&(%$),B*=.$.,C#)$(*&<%&/%%)&,@--&<$))&)'*$)$$\
+item_the_big_book_of_arathi_idioms_page3:104,189,239 %)+?$/$$-<;(#)=$)%)%?-$*,D)-%#'%%&%(=<%->%$&+#*&-,E%'&(&)%$)**&$(*,D$&%'&)$-$$+)&'\
+item_the_big_book_of_arathi_idioms_page4:78,138,188 %%)*&$$(*%#*)%%&>$$$(%(++*(,;.&$)$*%%'$)+'%.%+',C'&%%(**$$>%&/,C$*)%$&$$=%%)+%$'%-\
+item_the_big_book_of_arathi_idioms_page5:62,137 %.$'$%)*&$&+%+)%%#*$(%,A.$%$(*)$**$<%&&&-%-$/,D':')*.$+%$\
+item_the_big_book_of_arathi_idioms_page6:71,139,205,267 #-;&$($&&***&$&(&'$$-'%,E.$$'=&'%)%)*.$'$&(%+,B&-+*%*$**$'#($:&%&+&,@-)$$++'$*.&$%:&$%(,C*%($*&(+$%-\
+item_the_birth_of_the_lich_king_page1:79,119 %*$%.'%*:%-(&-%#%+*)%)(,D::$%*/&)%,;/$%(%&+%.%%+A)(%&+).(&\
+item_the_birth_of_the_lich_king_page10:0 #>%&-%($$<.$$C$&/%$);$$'*.-&\
+item_the_birth_of_the_lich_king_page2:76 #:'%***%='(/.)$%*),H&-)%$)$)%+$'&:%*)-%$('%%('*&'>$%-'%#)%\
+item_the_birth_of_the_lich_king_page3:88,154,189 #%*)$*$)%$*-).%)$'(&'=*%-$%,C&')&$%(%))$%*):%;%%(%,A$%%$&/&=$%,A&(-&%(&\
+item_the_birth_of_the_lich_king_page4:80,119 %(.+*$B/&&%(*%($*%**,G%:--)%$*,A-*%('#--)$=)*&$(*$%*\
+item_the_birth_of_the_lich_king_page5:59,122 %-'%*?-&%/-',I+%%+-?.)#+)%;,B$&;&%(%.&*=$$((%\
+item_the_birth_of_the_lich_king_page6:62,107 %.)')%-+&(:$%*-,D$(=&'+$.%-,C%*%)&&%..+&(&\
+item_the_birth_of_the_lich_king_page7:48,113 #%$'%)-*$)%%$%+%',@+%%($($)%**;%&(%);,D&'&(%%)*%-$&?%%*&$(%.'&\
+item_the_birth_of_the_lich_king_page8:0 #/*%$+.%*)$--%%;#&%(%%.%*$'((%\
+item_the_birth_of_the_lich_king_page9:71,161 $&+%.$.(%&%:/+.$$+,F($&(.%)'%)/*$'*$%';%$)&%$%&$'#-%$,>$'//(&%))<$;C$)<$)$%.&)\
+item_the_bloodied_glaive_of_voljin_page1:116 #)$)$/&$=+$%;*$$//)<$%(%'/&$&%'&*(,G&(%)%'$=$%$($%(&/%*%%(%$:($(%*\
+item_the_book_of_ur_page1:36,80,119,136,206 $$'%-%*$&&%,F/.+%-&))%,D)%+&'-:$',B%(&%,>%%%)))'-%+&)$=%&)$&&$&,E&%&%($&&\
+item_the_book_of_ur_page2:112,157,172 +&$$)%&-%.(>);*$&+$?%&;%(()&'%&,C+$%(*$+%:'),D$&&,B$)%\
+item_the_book_of_ur_page3:26,122 #%'$&$($$,E(*-&*$(@%'+(%%&+$+:-$(&++%,A%(&($'=%%+($>*%)&*\
+item_the_book_of_ur_page4:59,129 $&+()$<&$&*$>-$,E%%%%&&/&**)')&:%+-%'&,@((%()?%*+.%'-%.&\
+item_the_book_of_ur_page5:40,107,191 #$%%$-%%/%$+$&,C%(#-%')'&%()*'%(*$)$$*%,@%$%'$*&%@'()*$--*-(*%:,C$*$-($?+&%+\
+item_the_book_of_ur_page6:40,108,170,267 %$+(%#)<$'%,D$%*-/(%%)@&&+$-&',F%%%-$.%-#%>($$+%'.,C$$-$$*%*%)#&=&('**+;$%&&*%(-$%%,D%$*%%\
+item_the_book_of_ur_page7:64 '$*/&+%*%+.$&)%$.$,D-%;-%<&%A%(*/'&-&+)\
+item_the_book_of_ur_page8:59,117,140 $$$&'%&-*)%$B'$'$',H%&)%%:'*%%;&(&'%',C%%(($&,B&$(%'$&?%&)&$\
+item_the_collectors_schedule_page1:68,188,250 $*$$.%-$-)/&$*%=%%;$,/?--M/D'):=)+%%**%$*$$-+,@&*%*$(:$;&$(&%.(&,F$(%)\
+item_the_collectors_schedule_page2:66,116 #$-&-;&-$?''$&.%),B%''-%++/%'.,E%/$<%$.$>%/%$%>%()$$-/%)&&(%*%&.$\
+item_the_collectors_schedule_page3:34,79 #+&+%&'*,F'-%*+%$(-(&%%),/\
+item_the_dark_portal_and_the_fall_of_stormwind_page1:72 %%.)%)&%+%>)-%'%%)*,I':%)($?(*$$.&'$)$+$$*\
+item_the_dark_portal_and_the_fall_of_stormwind_page10:69,146 %$$*%-$%))($:+-($'%)$(,B')%'$+($$.%-?;'%*$%+$,E-&))+%$(&$(+%%=$$&($)(%;$%+$%\
+item_the_dark_portal_and_the_fall_of_stormwind_page11:83 #)$'&>*+.=$:%$($$)'>,G:%*-%-$+<%%+%$$($$\
+item_the_dark_portal_and_the_fall_of_stormwind_page12:66 #%(*-+$%&/;*$)$:%%,C$$?$*+)$>&((%(+%)&)*&((%\
+item_the_dark_portal_and_the_fall_of_stormwind_page13:54 $')%&>%'+$+$/$,F$%()'A)<$#%-&?(%&%-.%%))$/''($\
+item_the_dark_portal_and_the_fall_of_stormwind_page14:60,129,204 $%&->+&-&(%&'%:,C%)A-.*.%%:)&&)&,E($.%%&%/('%*%%(=+:$)%#,C&*%($'($'%*)%)&&\
+item_the_dark_portal_and_the_fall_of_stormwind_page15:110 %-&/<)&%%&%(&*=$-(%'$-$$-%(.*;,E&%-=$-*-'+$/\
+item_the_dark_portal_and_the_fall_of_stormwind_page16:78 $'(&-<%'$%>$$).$%+'%$;,F:&'%;%%#%(-+<$>\
+item_the_dark_portal_and_the_fall_of_stormwind_page17:75,126,178 %*$%.+&&B*%($'%)%)':,E>%*&(%&%**%+,F&'(-$)%:%)$-)%',>('?*$%.'$()%*&+%&\
+item_the_dark_portal_and_the_fall_of_stormwind_page2:79 #((($+&)=$(/#%)?&$)%,Q&*)'%%*%.(+&;&&'%)%&$\
+item_the_dark_portal_and_the_fall_of_stormwind_page3:69 $$#)=-)$+()(:$%(%'$'&,B'@-'$:%$%'$(*#%'%--%%.)%(:**($*'\
+item_the_dark_portal_and_the_fall_of_stormwind_page4:72 #*+$+&&$-%*%:$&&$.+%'&,E(%%(%'&>;($-$\
+item_the_dark_portal_and_the_fall_of_stormwind_page5:73,138,186 $'#(;+%#-$%)>'$.*'%%*,A&+(%**+$B$$$('&)')(,;*;&+&$*%)%(%%&,A%)/)$(-&$'%-&)%%\
+item_the_dark_portal_and_the_fall_of_stormwind_page6:70,142 %'+&-+&*%?:(%($/',@%(*(%.&-%+$%(/%%&*+&$',C.($))&$*/&(%+;$&./&$))$%&\
+item_the_dark_portal_and_the_fall_of_stormwind_page7:54,138 $'%+/*&%;'$''-,B)'*'$$($/'$(A$)&+)($&'$$*$,F$%'(%*&%-%&>%''++$$(.$\
+item_the_dark_portal_and_the_fall_of_stormwind_page8:73 #&&=*'>$&&%+$.%+%(*,G)$*%(&$**-#&(<$&&)$&'$)%&%$+\
+item_the_dark_portal_and_the_fall_of_stormwind_page9:87 &'$&($-$%)(&)'>%.($%($%+)(.%,?%'*%'.)$<)%\
+item_the_decree_of_the_scourge_page1:67,105,178,258,301 $%)$$.-%&<$($$:%'$%)%&,E%'%)$%($%($'$&',>%&'-$$*(*%&-%$($&;%((&+,B&-$$*$%;%(.%%%*%=%)+$&%+&,?%';'%;$+/,A%&%?+%%)$\
+item_the_decree_of_the_scourge_page10:23,98,143,187,226 $%)$$&#$,C&($)(%%)&%&&)#*A%&'-&)%%,E%$&-%%@&.$%,G$&''%<&$*(<,?*&&'/&+(&&,?%)$(;&.;'*%-&\
+item_the_decree_of_the_scourge_page2:42,61,130,227 #$;%'/&(&'(),<%-$%,A%+$$'&$%$%+%?$%+%+&'&*#',A&+$$.%%-')+%%&@(%@/$A-%,F-&''&(*%.%'%'\
+item_the_decree_of_the_scourge_page3:43,110,161,275 $($&*)$.$%*$,K#*-#%;;%*+&(=&&%,E)%*$*$%$*$$A%%*',>%%*$)-/%*%'$#*+&*)%@%%$).$&%))/(%+&,B/)$&A&/)\
+item_the_decree_of_the_scourge_page4:79,137 $%)$$+*<$*<$'&$%:$&*&&$-,C%%&$A%(''%A$*'%%&,=%')$$+%$;$$+%'$$$(+%*&-%\
+item_the_decree_of_the_scourge_page5:44,81,109,149,209 %&>&+&+$)),B&(%+%=%%&&,B<&*$&,C+$+/$&*$*$,C)($'<%(<&(:)$*,B%$-&%'%%(&%'+$('&%%&%'$&;%(&*;%*%/%&&+-\
+item_the_decree_of_the_scourge_page6:31,61,103,187,258 %)<*&,F/(%-$,H+)$@%))%,I%($$$.&&'=$%&%'(*'$+%%*%$-$+,G%($%&-)#%(*%(;%&)%)'&(&%,@%*&(&&\
+item_the_decree_of_the_scourge_page7:50,82,124,146,193 $%*$%+)>$+%*$,E%$)//%&,D(%'(#&-%$/#&,F)'$(,F/$(*$'(%#:%*,G%)%/=$E%(%$-%/%+\
+item_the_decree_of_the_scourge_page8:118,179,237,324 %)-/&$%*$&%)-$$/&$$:%$%$-'$A$($($;)&)(,C/%%%+'*)%%>$&%%&(&$,A$&(%'=)$;%#-()&),A%%*$%;$ADB*;C%',B%&$&$$=$%*''%%%%'\
+item_the_decree_of_the_scourge_page9:54,110,154,223,256,316 $$%'%$(:;&+)&:,C;%&&&*'$%=$'.%%,E%)%(%*%$*%*$)$',>$($$*&)(+''$+-%.#'%&$*',@&'%A&&%,E:$#(%+%$)/&'&((&+$,B%#%&'%-%)#%*$%@&$')&\
+item_the_deserters_page1:56,134,188 #%$))%+#%=$'%)&&-$%,B*'%*#&+?$%%(#&=$**()$$),D(*$*$%*%-%'*$+&,F-&\
+item_the_diary_of_high_general_abbendis_page1:0 #&.%--\
+item_the_diary_of_high_general_abbendis_page10:60,110,136,189,236 %%&/'=%$:((*(&+$,?'+=.;+%'&%),:(('(%,H%(&&$%&*.&&&(:%((,<-&+%(*')$($$,K'&&'%:)\
+item_the_diary_of_high_general_abbendis_page11:36,64,88,135,168,207 #*&&)('$&+',>('&%$%&$&%,A%/$,K-%%%%?$&$:%$&,G&?$+#+%%,=%/$&''/&-$&(,+%)')M$%(+&'$:$%*D%:%>%*\
+item_the_diary_of_high_general_abbendis_page12:49,162,215,238,277,302 D+)'%$&*$),I$(.%%&%&%$(&$;H'%$&&(%+?$%%C&*%,N$%&:%$('&E$+$$),?%'($,L#%'%$(&).%&,H$''''(&,@$'&'%$&\
+item_the_diary_of_high_general_abbendis_page13:65,118,148,175,248,294 #-&='.@'*=%*$,D%$*=$)(&&%*()$,G'(%'$%&+$&$,=%''&'%(%%,='*'$&+$>$&&(&&)(;%&%&,K%&))%(*%%($&*%&,B%+)%%(\
+item_the_diary_of_high_general_abbendis_page14:20,57,103,160,186,209,259,311,337 %&&)$$,>'%&$$&%%)*%&',B%'$)%*&%'-(%$%+($$,-%)%'%?%&&&&',a%+%),K&(&%),C))=)+*%(%$((,B$'((&-*''&=+,D$*(%%,L%*(&&B&$))\
+item_the_diary_of_high_general_abbendis_page15:n36,90,149,298,327 !$$$$*('=,K=&+-<)%$&)(,D'':&%)B%(%<'&$$'%,:&''-A&C/$$((%)?**H$?&:%%(&'*-$%:))$,?(#($'+,L('%%'%)$\
+item_the_diary_of_high_general_abbendis_page16:40,90 %%)()$$'%(:%&,>$(%)&<(%.&$(,J.)\
+item_the_diary_of_high_general_abbendis_page17:48,109,153,177,211,237,269,337 p,L*$*&$:$*%.$%*%$('')',;-$%+)'&*'%&(,C($$%%'&+,;C*'+$<,)&$&$+,L&'.(.%),>%+$%@-&/#&)$$>&)%'%,@&(%&$&%(/$%(*\
+item_the_diary_of_high_general_abbendis_page18:44,62,107,135,227,254,276,299 $&'*$)-$:&-,A&&&($,>')'$%&(%'%.&'*,@&&%-'&,F%$($.=%*(.%$*&*(<%%%(&)&)&$,I%%&&%'(,G&'%(',A&#'*,J+&$%.'*\
+item_the_diary_of_high_general_abbendis_page19:42,88,121 '(-=(%$&.,A(&/%('(;&',H$''&*''$($$&,=&(%#%&'-$%)=$%%-&&&)-$%\
+item_the_diary_of_high_general_abbendis_page2:29,82,96,173,207 )$(;(%,A&%(=$(%#&%**-%&&,C$,E+%%&*&.&(?%-$%)$$.%&(&,I*%$&.$,S\
+item_the_diary_of_high_general_abbendis_page20:37,142,170 #&)&+'%.()$,<%+%%$%&/%)&=%%$(&.%%*(%(;%'%&-%/%+,>%)&((%'%,@%.%%*$'$'$?$-%$**%$)'%'%+'\
+item_the_diary_of_high_general_abbendis_page21:63,120,189,213,233 #%&%($$-)&*<.)(.%(,>.$(()$&+$&($&>%$)%%,:'$%)&/%%C%%((<.,N)-*,D$*(,E%-(&+%-%)\
+item_the_diary_of_high_general_abbendis_page22:24,83,103,122,162,183,241,260 %*((,G$(%'+%?%$)&+**',F('),B($,K&A%'&)&,N$')%,G%(*%(%&$%=%%$('(%*%,E#&/&,=$&\
+item_the_diary_of_high_general_abbendis_page23:22,57,85,115,139,172 %('%(%,@&&*-$$/$&,A%'$+=&$%,;.(&+,J&''%&,G%%*'$(&%&,I%&')%$A&%**%%&%'$)\
+item_the_diary_of_high_general_abbendis_page24:61,121,147,199 #&(*%$)($:%*-$$)'$+$%,=$%&'#$.$*%+(%:$&)+,H&)'%$''',=&&')+($%)%&)&$&&$$%%,@$%'&(-%$&$*$&\
+item_the_diary_of_high_general_abbendis_page25:28,78,122,177,209,254 #&*(%:$,?*/''$'$&&%-$-($%,>$(&&-)%$$)/$&,E%)).%%.<B(,C&&$%:)&%,E$&&(=&''%(%+,D&%%($&($-E\
+item_the_diary_of_high_general_abbendis_page3:n16,87,110,143,199 !$$#+,>)';%)-A%'$@%$)+%%,C%&$:&,@%&%('*%$'*,@%&:A&)(&)*$$&,I$(*#$\
+item_the_diary_of_high_general_abbendis_page4:22,114,166,187,222,255,299,350 #'+$',C$'*<%%''$:$%'%%-*<'+'):',K%%%>>&+%%+&,K%%&'$),>$&&-(%'((,E'$&'-&($$,H%&*&:%:&-(,?&))&)%/%*'$+%,J(&\
+item_the_diary_of_high_general_abbendis_page5:31,48,81,143,158,184,241,279 #%/%$*&',D%%%&',>)'$/)),H%'$$-%$<&)%)%%'%)(%,J%%%$&,>%%.$-$,@/$&&$'$*$)+$$(+$%$)(%,>$'%(*&.%+.,:&(%'+\
+item_the_diary_of_high_general_abbendis_page6:61,140,163,278 #$&(($$/*$-.:#'*$%,D%-&'$&+%%B+&B%'&%&)%%%,G'*),G%%?%%)%%($%G*&$&'%*&$($%+I%+$/&&*,A%$((%D**%E)%)\
+item_the_diary_of_high_general_abbendis_page7:62,108,152 #'$&.)$&'$*'%'%%++%$+,C*'$&$''-)$%+,J$%&''%;'$%'$(%%$%,A%&&#%('&&'&\
+item_the_diary_of_high_general_abbendis_page8:n37,69,86,107,254,280,378 !#%$&&+(&%*'$,E$''&$'%$($,G$(),A')&&&,?%''&-$C$)<'-%$%%-+'*%+<(//.='*&*&()%$,K+#&':(,;%)><&?%)$&$&(%:C$''%-)%',G$&$&%(&$\
+item_the_diary_of_high_general_abbendis_page9:38,113,143,178,248 .'$&&%&%&)%%$,C$%'%/$+<+$%+'%%*(&+$,P$((%)(*$,B*%/&*%',G%%+&$)$$*&$(&=&*&'$'$),M%(&%-.%C':-$&\
+item_the_dungeons_of_dojan_page1:107,180,209 %:%/>$%%-.*;%'%*'&%.=*$/%'%$&,?.%$)$%>$-)&-&?(%)%%*,=%'(&%%+'%,>%-%'$%/%)$$*()&:%'%\
+item_the_dungeons_of_dojan_page2:54,100,167,227,310 $%&<%:'%&+$-$+$,D$(-$$$(*$+-$$(,C.&+*$A$'%)%%.%%+%*$,?%)&=$..*+$--$',@(*(%'&&$))%)%'$$*&)'+;%$-.%,?$:%'/=)$%(&*$$+'%\
+item_the_durnholde_challenge_page1:0 $C+%+.$$)$$\
+item_the_durnholde_challenge_page2:0 #D)$/*$**$%&\
+item_the_durnholde_challenge_page3:0 #E)$:/#%('#%\
+item_the_durnholde_challenge_page4:0 %D)$?.$%&'$$\
+item_the_durnholde_challenge_page5:0 $%?)&$%'\
+item_the_emperors_burden_part_1_page1:111,169,217,324,367,435 #'*'*%'/'*+$E%(%+%%%**-%(%+$%'<$$,A&#'($&*''%/%*$($%*%$(,@$:($%'$$';$'(*&,?%$'$;-:$$/')(#*%.-$'<$&'.&(*$)%,E(((%$=%%$+.,?/$%)-*<)/-%$%%$&$(%,B%$(($*;%*%':\
+item_the_emperors_burden_part_2_page1:79,159,218,294,363,429 %$$$%/'+'(&/%**$C(%$+#%),?&$&$<)@.$):%)++%()$(,D+%-)'%)>$$))(-$%,?&$$''$$*%%)()%?%%%*%$);%*%,>%'/'.$**$%;%.$;$$(%%$,?$)%.%$(+>&&))%$%((%*,@>*.*''%*$*%<$).$-%(\
+item_the_emperors_burden_part_3_page1:94,179,205,271,304,384,418,472 %$&$%':'+')&:$*)$C+$(%+%-%(%,>%$&$.)><:%()$(-%$+$$*-&,C%'&+-%%,>)$..*/%)'.$*+*%$,D&&%*$'%($($%,>&*&$)'=%)))$/&$).&)'$$*,E%('&('$)%'&,>%&'+%*)&&+%$&(/%%,B$*$*$\
+item_the_emperors_burden_part_5_page1:96,173,235,326,362,414,488,565 $$&#'':')'*&<%)*$>+%)$+%-$(%,F%$&%-)C)*$(%?*-%'+',@%'$+#%(/*$+%?$'$%)($,>%((&;+%(/*$)%)$):'$:$('&-&,?$(%(%:.$,G&)*%)'$+;%$%('&&,?$)(%)%)+$(%#=(')(')%%)',B%$($%(.%+$%;(+&)=%%%('%',B$)$*$\
+item_the_emperors_burden_part_7_page1:79,218,274,396 '%>'&-'*(+&$*&D$*($,H).)&$)*$$(%%-:%+/*-.-&(::#()%$<%)%**$,I%+%*+$<&$+%/%.$,?#''<(-))/-'')-$D$)$%='':%(%'%%*,K$()%&-((<.&-$%)'+\
+item_the_emperors_burden_part_8_page1:129,225,242,272,309 %(-'**:%)*$E'$)$'*-%*;%%>$%-%-%'$$,N&$&%</$%)%$*;%*&-%)>$$(:-$,H&%)%&,;&)&)%%+$,A&.%&+$%*),E*+%*$%:+).-#N'$'&''%%?%*')%$)%#-\
+item_the_emperors_burden_part_8_page2:76,138,196,255,297,343,387 #/(&$-$%)%)?(%-<%%'$%,H&)$%>$&=%-@%&',F*%)%=%$(%+(&*&',I%(%:$%)%)**%%%.$%,M:%)&%$*.%,J$)-*$+%)%$-,J<$&%'$:-&',E')$%)%$'#(#')$(+)$\
+item_the_emperors_burden_part_8_page3:97,143,196 #(&%(%-&%+=%%&-(&&&'$<A-%*,H&**%$*$%*-%%%,I$$)(+-;-.&&,H%%%*++(%$<%()-'<=)*%$($$\
+item_the_eye_of_divinity_page1:50,97,170,190 #%%)&*+-%#)-'&,F';-)%$*(+$,H%%*'&%)+-+*#.@*&$'%,E&%/,C/%)*%;*'+%%\
+item_the_eye_of_divinity_page2:16,71 %&%*$&,***$.%-%%+$$.%$.,C$+&\
+item_the_fall_of_ametharan_page1:72,160,216 #$)%:&(=$&)*$%.*(/%,G%+%-+%%*%*%<%$)+$$+$$-&(&$+,F'&&+/'$$E$$.%%%,C%.-.+&$/$=&$<&+%($)\
+item_the_fall_of_ametharan_page2:5,31,68,110,184,247,277 !,-$&'&$+&,D)+<$%*',F*+&)**%(*,B%>%&%/&+*$$-$''(*&&$,P$&(&/?+%;)%(%%,N&#+%&*'%&,@')&)%.*$(\
+item_the_fall_of_ametharan_page3:0 !%&&*<%%(%+&$+%&%\
+item_the_fall_of_corlain_page1:53,94,172 %$#&$-'(%*%(%(&($(,G.$('$%')&''$%,C)&*%$($)%$+?$$%(%'<%%'+$%,E'%)(*&\
+item_the_fall_of_corlain_page2:58,101,180,224 %($%(*&%)%-*&%'&(&$&,B$&%*&$'%*%+%.,B%)&%''%(&)&;&%)%;$&>'%%(#%,?%(+%'%&%:&(,J)$(%%%$%)$\
+item_the_fall_of_corlain_page3:39,112,174,206,228 %%>%$$'$-&,G(-+%$(/%'-%($$?%%(;,E%+(%%'%$'-%#%(.%%%'''$,F%%'+&'$+,F%&%&/,>&%*#%(&;%&%*+%%\
+item_the_fall_of_corlain_page4:35,49,99,135,178 $-('$%%$(%),C#'(,<&&&+$&($')'*)$),D$()$'($&%()$&,=$%&&&&%)(&'&-',D%(%#''&'%\
+item_the_fall_of_corlain_page5:29,69,138,252,287,322 #%$'#(:&,D$()%$&$$)/&#',C$'%(+');$$($'%)%>$%$&$&,E%'%+$%.$'+-/($($%+<%$(-$%:$)'$&+%%)%$,E+$(/%$)%,G$&'*$%)'&%$&,C%%%'$&.%+\
+item_the_fall_of_corlain_page6:39,94,159,180,232,260,293,319 #$+(&+%&(%-,B$%&&&'-%&)'%-$%(+$,E(%%($$;)%&($&.%(&'%%',J)($%,D$%(%$*%%;%*$&+.%,B#&&#&&$%$*,D#%&&&*')$%',?%%((*&%,@&-&+$%%?&%$&\
+item_the_fate_of_apprentice_argoly_page1:0 #&$+$%/;/\
+item_the_fate_of_apprentice_argoly_page2:75,156 #%+&)&$&)($$D%%)&)/**&,A.+&&*%-'+%*%:@%%-*(%,A%&%*'/&%%&&*<'(&&((*#*\
+item_the_fate_of_apprentice_argoly_page3:59,113 #$/&.%/&*$/)+&(,C$'$(-'&/$$+)%(),E$)&)%%''?%$%*%-'++<'()%$?\
+item_the_fate_of_apprentice_argoly_page4:69,179 $%*%'*&*&$*&$-%$>&$(%)$&,>%*&&)&)%$'&/'%$.$-$.+%*&$:(+&$++*,F%+-&*$(+-%*%#-*$$\
+item_the_fate_of_apprentice_argoly_page5:65,154 #%%($#()%&%+&$'$-)%/)'%,C#&'(*&%:$'&&+(<%*-&*$)(%($&,G$=$;%&)$(\
+item_the_feast_of_winter_veil_page1:64,170 $%($(=%(+$:%(%#(%*$(,C%;$%+-&%$)$$(((.$.#%(%>'+$'$+*%#(%,F&%/$$+%%)$-(%%?%(%(%+.%%+$%)\
+item_the_feast_of_winter_veil_page2:83,133,210 $%($/=%')*$&$)%$:&*$'-%$:,C$#&(%('$%?')%%%*,C#&(%$+$$'%=$+$$'%/*&)%**&%,A('%*&'%;$&%''%-$\
+item_the_feast_of_winter_veil_page3:84,132 #$-&-%$+$&?$-($+$+%#:%/),E%)%$%$>$%#%)%+&%,E&$%'+%%(%($'*>%+%)($'-$%)-%.*\
+item_the_feast_of_winter_veil_page4:95,191 $%/$+%$:.%;'$&(.&-@&$($%)$(,E%)(.#$-*$%(<)(*$';$%'-'%($%)$,H'*(%)%$'($&)$%*#&'($\
+item_the_feast_of_winter_veil_page5:64,140,208 &;%(%*'&'$*%%%+%+$%),D%.)*/)($&;$$&$&*#*%(%*&,E%;$'&*'$(/&&)=$&**&,?=$)%%-&.)%>&%;$$)\
+item_the_feast_of_winter_veil_page6:104,190 %(&D'*$(%.%($(+%#($(E&%$%&/%$**&,=-(.&)-&$)%:%(?&&%&'('.$%,B&'(%:)$.:%($$-%-+)&%$:\
+item_the_first_troll_legend_page1:91 $$)&$**-%)&%:'*-($*$-%-%+,M$+&$)+*($*$;'*$+%)&-\
+item_the_first_troll_legend_page2:63,139 !$'%.+'.*$(%=/()%,>%'$.)&%+;%&*'+<+*$((,A$'%-)$-'$+\
+item_the_founding_of_quelthalas_page1:59,131 #$()&%>&-*'&*$*$$,E&*)$)$$*%('>$%+.$(+'&,D>$%)$)?%&%)%?'&*$:'+(&$(#'*%%\
+item_the_founding_of_quelthalas_page10:89,159 $%:%/&-$$+)(C&$/.+$+%.,@.%($$)(&;$;($*%+#%))%,A.$%-?%((*-%%&+$$B%+&&:;%)'-$&\
+item_the_founding_of_quelthalas_page11:57,94,147 %$(')*$)((.'%-*$&,A/%-*%&&),C&*&*$$($$+%(%%($&-%,A;#))(+%&$*>%&)(+%$*+&\
+item_the_founding_of_quelthalas_page2:54,110,145,214 %&)+)$$*$$)-&((,I-;%())$+(%+/,F'$&:'$%(#&,E$%/&*())%-'$%=%$)%'*$$,@$((($&/%'/))+'&'\
+item_the_founding_of_quelthalas_page3:61,147 %$%(()%)-($@%))',F&%%.('%%.+$$&%B(#'''&%)-$)&,E%(<(:%$&%$%%*.$*$&\
+item_the_founding_of_quelthalas_page4:54,112,161 $%)))%:$&))%<*,@)%?$.(+-%%&')$,G%'(*$++&))&(,J:$)(%.%$/%*)+%\
+item_the_founding_of_quelthalas_page5:86,165 %'/.%/*+%(-*@$&*#%#=(,C%*++*($*D$%*()$'--%&,C&'+#)+%$).%'%%)($%\
+item_the_founding_of_quelthalas_page6:60,156,226 '&'(;%()*(#)&%:$,G'($*-$$?&(%)$<%'$)$*<&&*%$&.,E=&((%.%*&&)*+%%+(&$%,B)=%*)%(&).%\
+item_the_founding_of_quelthalas_page7:91,149 #%+.*$&$%&;+%-%%%)&$'$@%'%*-$,A&.>$&%%)%*-&+&(',=(.*$$:(<&%'&$*'+'%+$%*+\
+item_the_founding_of_quelthalas_page8:67,142 %*%+%)&)'$-<%&&'%%'&,I$.#*$/:$++)A&'%-$%(,A$-&'+%((%>@$&%)($<*:$\
+item_the_founding_of_quelthalas_page9:66,161 %%'):-($+.$%')+%+,F%--&+$%(</%%)'$E$%%;%%*/$$,A-%'%*+$&&&'%\
+item_the_founding_of_the_order_of_the_cloud_serpent_page1:92,138,194 $)%/*('$*$$/?$&((/&)'&/%%&$,D$**-&&$$=-$',@$$(?)'&)+(%'(%%%%,A%&%=$$**\
+item_the_founding_of_the_order_of_the_cloud_serpent_page2:30,85,140,184,231 $&&(%$*#%(,C*%.%(%.%(=((&,E$;(/%'%$%&%$''$*&&%',;$)%/(%(%')$%),B-%%<'-)$*),F(($''-$+%($$\
+item_the_founding_of_the_order_of_the_cloud_serpent_page3:50,90,137,178,223 %$%%$$&+'))-#%)$#*,C&#$('(&%<('$%,?$.('-*(%'$((&,?$&)$$).%&%(%$)%,>&$%&.'+$+$:,G'%$'+(%-$'&$+%%\
+item_the_founding_of_the_order_of_the_cloud_serpent_page4:74,99,153,172 $%'%-$''+&<&(%):%&'%%'%(%,=%%)'%),C$'&)#&&<$'$+%+$$%&),@)&%'$,>&/')&\
+item_the_founding_of_the_order_of_the_cloud_serpent_page5:38,90,124,183 $)&/%.&'%%$,B#%$%'(%);%$..&&,D%%)&'$&%%*$%,C$-(&=$%')($&#'$.%&(,@&'$(($\
+item_the_founding_of_the_order_of_the_cloud_serpent_page6:30,54,111,142,184 #$&%&)%&%%%,D))'&),?$')*'($/%$=%+&%',D'&)'&)$&',?$'&&(('%/$&%$),A'%&*'/%&($$.'$*$'\
+item_the_founding_of_the_order_of_the_cloud_serpent_page7:26,102 $)$)',I&&&<%**$(%(%$/?$%(#%)*&,B%&'$.$/&$%(\
+item_the_fourth_clue_page1:0 $%$(-*%)\
+item_the_fourth_troll_legend_page1:61 !()%.()%+.%/.&,J)'+%&&;*++%&*\
+item_the_frostwolf_artichoke_page1:70,131,252 $%/B*%;-%-F&$,C&(%=%/%.'%)%*>,C&&%.%.%$.+&$?%&%%<%&(($(<%)%?'%%(&$*+,=\
+item_the_frostwolf_artichoke_page2:66,119,176,211 #+%($(<%'($$..%-$.,D$)$)$$((&):?+,C$%+(%&$($'(#%<$$/*,D'*$$+$+*,G%'#.%'(&\
+item_the_frostwolf_artichoke_page3:73,142,190,205 ()%)*$)-&$')$>%(($$-%%,E*%.)%'%$()'(%?%-&)%&,@%)%)@&+$$.',F%'%,@''*%/$$-\
+item_the_frostwolf_artichoke_page4:79,96,118,170,244 %('*$'A$$%%(%)$&<&%.&$*-$,@%+,A&-$+,B$&%)$:$$'$/%*$+&,E%&'$$*>%/+&(.'%%*()(,D*%$\
+item_the_frostwolf_artichoke_page5:119,183 %((%'&%+.@&$&(&(+)'%?/'*&+*;%:,F$-+$(%%$.&$:$'($;-,D*'*$($+.:($\
+item_the_frostwolf_artichoke_page6:49,78,111,155 $B)%'$$.%))$,G-%'&%**,>*&(+%&($%,B)%-)'&%$&+%+,D$%);&(&*&'%$+<%\
+item_the_general_and_the_grummle_page1:74,139,189,227,245 &'/+$>-($%++=*%+,E$')+$%(%$)$%B%'$$*'$(&%,?$+*)%%&%:$*+*$,@.%)$)%)(-,A*%(,@%$$%#&)('\
+item_the_general_and_the_grummle_page2:31,78,101,129,200,232,242,257,278,310 %)%)*%(%%,A&$&&$(.%<)%(&',>%$$/$)%,<$$%<$(&$,A%*'#%&%)$&&>%$'%/*(*$($(,?$;>%&%,B,A/,?$'()&,@%*.$$-,G-(&:%*&\
+item_the_general_and_the_grummle_page3:39,71,88,139,158 #$)&*%$+/%&,D(&$+$&&$%)$,@&%%$&,>?$**$(%%/$'%#)%,B')&,A$$&%:$&&&%%.%\
+item_the_generals_response_page1:48,129,165,189 %--@$(:&&%%,@#'%%$<%$'$&($%B%$%%+.&#%'=%,C&*$&)$+'&),@%'%%($,H())+-)%\
+item_the_gods_of_arak_page1:0 %%()%(&&)%(\
+item_the_gods_of_arak_page2:33,86,123,169 #+&/+%,J%';&;%%&$($)*'%,B%%*&%'<%%%&,B%):%%($)+$*'%,B%)%%;%$*%$\
+item_the_gods_of_arak_page3:39,100,152 &'&-;&*#',C%)%(#%+$%($%*-%$$%+%*,H$&+%$($%<$#&''+-,D%(%%(;$$*%%)\
+item_the_gods_of_arak_page4:27,52,95 %)%:%,E%$+%(&%,B$%&+$%A%$&'),C%)&-:%%+%$)\
+item_the_gods_of_arak_page5:37,83,122,166,209,256 $))%)$$*$$*$%,@%-*$&&(.%&%(%,E&)%=$('%$),E$$&%+$&$*$(+%),F*(%%&%#*+%*%),@)*+%(%:$++%&,@%'.$%&$%.%)%\
+item_the_gods_of_arak_page6:35,85,133 %--(+(),@%$'($%/%($')(%%%(%$,?-)&$+&()&$+&&),=%#<*'(+(%\
+item_the_gods_of_arak_page7:78,119,159,199 $)$$%*-+($*C&('*%''$)&%,D&('+$*'$'*'&,?(@&$&&&((,H%*#%*(+&&$*,C&$)(%((%)$**%)$(\
+item_the_gods_of_arak_page8:36,50,67,93,133 %(((.+*(,=%',A&'),?&'&(&-,A%)($*+(%)%&,D&&)%$(%&*(+$$\
+item_the_gods_of_arak_page9:41,147 $/-#%/&''%(,@%&('(%'=$($&($*%)$++$)$%*%-%*%%+%*%(%,A%'&?%&&%'%%)%/%*#%(&($'&\
+item_the_green_hills_of_stranglethorn_page1:0 $%(*$=&(\
+item_the_green_hills_of_stranglethorn_page10:30,83,123,166 %$(%$)<,C($&'&=-)%-%(&$,E%''%/&'$')$%',A$)%$()%;%%(%&,B%)*%$&)-(*($(%$*\
+item_the_green_hills_of_stranglethorn_page11:39,67,91,157 $%)'($+()$,J+*(&&%,B%%/&,G%$%+%)&/&%(/%%&(&(&#.,C%%%*#%')*&)\
+item_the_green_hills_of_stranglethorn_page12:77,125,169 $$#*.:.%$*/$%'%%+'%)$%&)&,B#%&$)%+(%&<%%'&%,C%-&.&()%$/%,C%(%-%++'%\
+item_the_green_hills_of_stranglethorn_page13:78 %$&(%:&$&'%')*C$&*%$')+,G$&()&'*')&%$%::-&@&'&)&;$$'$%\
+item_the_green_hills_of_stranglethorn_page14:50,86 %($&+')$'%$'-&#+,D#%$&)&&*()%',?)'&*&%&%;*\
+item_the_green_hills_of_stranglethorn_page15:45,85,145 %$&&&)$%;)'(*,C'%)#.)&#.),D$$%&&$&%).-#&-%$'%/,H&($$;%$))%$-%:(/%$)&%*;$$=#%&%.$.&&$(/-$-/\
+item_the_green_hills_of_stranglethorn_page16:38,83,132,149,187,212,252,294 %)-*($+$%,G%)<)$$+%<$%,B$*%*&$*)%+'%/,G(&$,B&*)$.&'%)&,C-*(%,B'(&&';$&&%),E++%'%)%'$$+,F&*%%$%\
+item_the_green_hills_of_stranglethorn_page17:68,94,151 $'+%&.(<))$$+.#%(#%*,B%)(()(,>$))$=)(&.=$$'$(,@'%(#%:%'*;%$*)**#++(+%&%\
+item_the_green_hills_of_stranglethorn_page18:48,84,118,151,190 $%*(&($$-%$''&%$$(,C$*#&))%++,B*&$&(+%#'%',?&'%$%-'-%,A/($*.($*,E-%&-$$*+$$)\
+item_the_green_hills_of_stranglethorn_page19:31,67,100,157,201,226 #&()).$',@%(*-%'%(*,B)$*&*)$'$,@%.%&&)+)$':(%%$.,D$'%**%#$=+%&,D#)$*(&$,A$(&&&#/)'+$$*;)%\
+item_the_green_hills_of_stranglethorn_page2:37,89,125,177 %$'%'$'%$%-'&%,?&%%'%;%(%+.%-#(,B$-%*)&#:(,?)$&&*'A&'%-+,C$%$+?&'&%&\
+item_the_green_hills_of_stranglethorn_page20:47,99,165 %$$(*&/%+$**&,C$+$%(%%-%)%*%#'>,B$-&/$%**&%=*$-&)%,F)%&&-&#*)*$'-('((%*\
+item_the_green_hills_of_stranglethorn_page21:42,87,148,184 $%&%%(+)))%.,?*(-%%&-)$$/,D$*)%%.%&-&-&)/%,N)%.*%%-$$,D$:%#);$+%$=%())&(%'&.$%/\
+item_the_green_hills_of_stranglethorn_page22:71,121,167,232 %%'*$-/$$B&'$$**-&&,G%+'%+(%+%$.$$)%',@%(%/))/&%+,F%(+$'/($(/+%(%;&%$,E$$*$(&(%*%(\
+item_the_green_hills_of_stranglethorn_page23:34,85,139,189,232 %$.'&&%.$,C$+%&*$+%%>&$))(,='-&&$*<%+))%&',D$)'%(%'$&/($*$:,A*'&)$%+%+%*,E%)#%**%$<&:)'\
+item_the_green_hills_of_stranglethorn_page24:34,98,124,195 #%#&%-$$)$%'&,A%%$'&&'%@*.**%+&((,?:>$,B:(*$-($($/)%*'-$'$+,D%$))$('%\
+item_the_green_hills_of_stranglethorn_page25:37,75,130 $%-'*&&%'-,B-*&'$.$+%,A%*&&$=#($/-+-$&,?%(%%%\
+item_the_green_hills_of_stranglethorn_page26:55,104,121,138 %$%%()%;($-&).%%,D%%-%$*&(.%$<',D$+&,@%(&,B%*''$$):%*&#'+\
+item_the_green_hills_of_stranglethorn_page27:30,58,77,123,141 $$(*/',E$%&'(*%&,C$%'.,>-+$.:'%&.,E&(.,<%#&$)$$%&'-$%*))&#&&(\
+item_the_green_hills_of_stranglethorn_page28:61,96,121,139 %+%'+(&>+%%':%(%%,@*'%#.+%'&,A$/&+(,=&)*&,:%%*&(-%%'%&&\
+item_the_green_hills_of_stranglethorn_page29:25,75,118,173,194 %$()/,A'$&%)%'$-%/)$$((,C)&*%++%-$&,G%'%#((+$%***&%+$%$$,D%)($$,B''($%+($%'$\
+item_the_green_hills_of_stranglethorn_page3:78,126,151,180 #%':#%.(-%*$)?(%%*-+,G$(-+*)$'+$*$$,E(%*&',D%*)%'$$&$,D%*&#)&%)#%&()('&\
+item_the_green_hills_of_stranglethorn_page30:35,101,127,150,190,237 #%*%$%&%'-(,B(&'%'-&$@(%)%&*%$+)%,A'$%)$%'',@&'&'&-,;&&&%$'*%))+(,A%*$'(&.%%''$(($,C&\
+item_the_green_hills_of_stranglethorn_page4:37,80 $)$&/(&*,I&-*=%+%%,L$%$(&*%-).%$<-'%.%>&%)(\
+item_the_green_hills_of_stranglethorn_page5:84,138,152,195 %$$&&+'.+$<<':(('%'$%-($,A%%('%)$+%%*-&&&&$$($,?&$,D%($&+$%&%%#++%#,E($$)$%<*&($%'($\
+item_the_green_hills_of_stranglethorn_page6:18,46,78,119,152 $%)%%,>*)%)%*,C$*(.%(,H$)(%%+%%'%&%($,C$&%*&''%%(,E%)()%)%(&:%'%$&$$(*%%&\
+item_the_green_hills_of_stranglethorn_page7:100,128 $'$$%'$+*'$-$$))A%'&$;'$)'*$)'+(,D%#%&+&)%*,;$&-(=(?$));)%$;%+)-((%'+\
+item_the_green_hills_of_stranglethorn_page8:45,97,125,158,188,233 $%&&)$/'$'-$%*,A)&-*-%)''-$(&,F$)*%/,E(%)$$:&&$,C%%.$.%(,A+%)*%$**$$+*,B*%-)'$-()+%)*$*\
+item_the_green_hills_of_stranglethorn_page9:47,118,168 $)&'</'#(($-,?)&%&#-<*$'%((:$/+%%,G/;-*&%'($++,A)'%$&(+*)'($-%**\
+item_the_guardians_of_tirisfal_page1:78 !%%*$+$$?&($@(&++/&.,D%:(%-+'%:%\
+item_the_guardians_of_tirisfal_page10:83,191 %&$&*&<.(%@%'.*&*)-',G-$=)%('$+$B%$/;.$.$:$%/&'',M%>+%%*&-%&)&')*=($''(')&.'-C(\
+item_the_guardians_of_tirisfal_page11:95,172 %()$:)$-.%C&)*/&/+%$),Q&)/)%)+%/$(+-%&-/$',H&?&)%%'#'-($%:%)-&($(<''$+.$*$+%\
+item_the_guardians_of_tirisfal_page12:78,161 #$+$;')%&)%>)&$+)%$:)%,F&)'$;'%)%(@%$$*?#+&)*$,H&*$+&&'$'&-%%&$)'/%%+*%$\
+item_the_guardians_of_tirisfal_page13:102,198 #$/+%*%/$+)@$&-&+%&%($;**)%,K%%-%$+%/&(&($=$%(%$?%(%%'*&)$,O&))%$;&+$*=%&)&$.$$A%(%)%($+%$\
+item_the_guardians_of_tirisfal_page14:74,120,199 #$/(&).$$-:<&$((%(*%,F'&'%+=%-%,O$)/$%*$%?&-&/-$(-%),N&%%)&(&-$$B&)*-*&$'?)($-+*%%*$$\
+item_the_guardians_of_tirisfal_page15:87 %$-(&((('%-$;&)%(.;%$)%,R*$+'(-&-$$*(+@$.($&<%'+C.+$-*&&'\
+item_the_guardians_of_tirisfal_page16:96,148 (%$;//-$*%:%%.)$$*+*%(%-$,L+(%.&%&%***&,M-$/(*(%*%+\
+item_the_guardians_of_tirisfal_page2:129 !%*/&-*$?':-&&*&+/%%=<.&*&$*$%:,M&(+)%)%.)-/'&)<($>*/(<(&+&+(%)$\
+item_the_guardians_of_tirisfal_page3:108 !%+*/%&+$$)$*%';-'+&*$+:$=%(),L(/.+%'**&)?&*-'*&(%F/&)'+%/'$(A&&'-$%)%<%&:%\
+item_the_guardians_of_tirisfal_page4:0 #)).(%+*&--(&&$&?)&\
+item_the_guardians_of_tirisfal_page5:71,178 %$&*+$/''=%&;)+&&$,J-'+@$/.&-%$++$$>%'$+%&;$%:$$,G(%'**$.-&&:&:%%'%\
+item_the_guardians_of_tirisfal_page6:57,154 !%*;:$:&*$$+'%,J(.-)$//%(?$*$C&&('%&')&*,C';%&+%)%$.-$;%+$$+$'\
+item_the_guardians_of_tirisfal_page7:87 #$.$/:$/:$)$$-/&$-$'=,M*&'$&/-);%*$.(/*%+&\
+item_the_guardians_of_tirisfal_page8:114 #%.+$$*-%%':'$($.B%*''$-%%+>$$/$,I'':).&&*%@&():;%.($*$\
+item_the_guardians_of_tirisfal_page9:90 #($&-.(.B%$(;'%&)%''))&%,K$'+.%'$*%-?%%('.::%%)+$$*\
+item_the_hordes_hellscream_page1:20,50 $%'%&,D&.&(($&%,A/%&(&($(*%)*\
+item_the_hordes_hellscream_page2:19,50,77 $%%&%,C$()%$;*$,?%&)%)$$($,@%+&(\
+item_the_hordes_hellscream_page3:18,45,78 %-,D*'$&%&%%,C&%<&%'%&'&%,;A\
+item_the_hozen_ravage_page1:62,104,161,234,318,394,430 %%+$$-;%.=(&+,N)%.%(-$&+,J&*$.%*.&*$/$+,J*#='-('%/+'$$-**%+,E$'''')()%($B%%(($&-&)&)/%,D%.%<$.&.'+)%$=%/%(,F)$%<(%)+$,@\
+item_the_hunter_of_mages_page1:92,186,222,345 $'/%/$&(+%''%:A&*%-$%*.,L(*.(+%&=*='/'$-'&B$:,C&&*(:$&),F$$($+;'F..&(%?..*%<&-%/(-&),D$%;))'*&($'%?/%')-$+$')?-%%\
+item_the_hunter_of_mages_page2:77 !&%($(&/%&'&%)=%('$).%(&&,E'-#&(%'*$&\
+item_the_infinite_treatises_page1:74 &%->#;%$;;%/$%+$-,E$<$%+%\
+item_the_invasion_of_draenor_page1:62,123 %$%)$$)(';$+&+*$*&),A$'%).)($($+/%/$),F*&&$.%$)*$$?$)-$%#'\
+item_the_invasion_of_draenor_page10:97 $.$&).+*'$+$%(+?%)-.(%(--,B%*()&%*$*A$$+(&+.%$;<\
+item_the_invasion_of_draenor_page2:0 $&$+&&)%*$&)&;%)(.)$%(;$B&%+$+#*+%\
+item_the_invasion_of_draenor_page3:68,131 $;$$)($<$)*)*%)$%;,F@%)*$@)$/%+&%),B($%./&&*(&&$(%-%*&%'%*&*.\
+item_the_invasion_of_draenor_page4:48 #$(&&;%($'%--&,C%+//-$)-%'%+.+(\
+item_the_invasion_of_draenor_page5:111 #%%:'%*;&%(:%-;$$)(=-$**-%/'$,G&-*<&())$&-%%;%''%$*$\
+item_the_invasion_of_draenor_page6:76,164 %'+$:*$&'&+$&-%=+%(*,H%))/$%=C$&%/&$(-%&%&$&(+&$(,;:%/-*&<$/+&.+'$+.\
+item_the_invasion_of_draenor_page7:0 %&%%&$$)*+>$*.B$$*++:?%*$*/'(%+%'\
+item_the_invasion_of_draenor_page8:63,108,175 %--'%+%&?$$%%*%+)$%,A$+-*(%&$(*$*,B%+*'.%)'%A$'$)(%(%',B*/&+@-&-(*%(%+;(%+(%*'$%*)%\
+item_the_invasion_of_draenor_page9:72,142,221 %$..$B($%&):&-$(*&&,B&$%'&+%$($%B%&%$$'(&%+-,E'%.%*(&&'$)*$$-'&>%'+/),=%:$%*'%:%%%&(\
+item_the_kaldorei_and_the_well_of_eternity_page1:105,196 #'*'(&&%++$&(>%'%:+(')./%%:-,D((*&%A%'%#'%+*%<&)&-(%*)$$*,A$$(.)%#;(&;\
+item_the_kaldorei_and_the_well_of_eternity_page10:93,176 %'%*&)%/.%)F/%%-(%)&;&),D/$'$$+'&-.&'.%)'*%%*/'%,F%.$%-.+%+&-\
+item_the_kaldorei_and_the_well_of_eternity_page11:53,109,151 $$&*<#.+''.$$,J%*)'*(/*%*)%)(,A$+**(/&.,E%'$/%%(-$*%*'&$%*-\
+item_the_kaldorei_and_the_well_of_eternity_page12:117 $$(++)+B$%(&#%*+$)A'%-&#+*&-%.%%+,A&$%%-&(%&%;$&%%''(&'%*\
+item_the_kaldorei_and_the_well_of_eternity_page2:63,176 $%)%%($)$($>%%'($$)*%*,@*%+%&*(*($>%'(%#+:)&*-&(%+&*(&%%-,D$:$+(%/?.%&&%'($%@/\
+item_the_kaldorei_and_the_well_of_eternity_page3:71,141,193 #%/+;)%$(+:(**&&-,D'*$(+*+$*;(&;+%-,C$(*%'?&**$$+$%(,@%*&(>%.(-$+($(\
+item_the_kaldorei_and_the_well_of_eternity_page4:106,187 $%;')($$&(%=.$(.>$(%%*'%+++'%*,C%'*&+%/(%)%$;@)%)%-+$,C$%./%((-%(%:%.&-\
+item_the_kaldorei_and_the_well_of_eternity_page5:44,111 $%&*&&%.%%)%-,C&$'.)&'B$&(%-%')&-,C%&')$%*&+$$$-$%;%$*$&*&((\
+item_the_kaldorei_and_the_well_of_eternity_page6:112,184 %$*%('<&%&'$-$'$-@%%'$'&E$)<$%;,H$/.&)$$/).$'$''$(*&&%+,A$*/*$*)%$(*$A%($$/*$\
+item_the_kaldorei_and_the_well_of_eternity_page7:73,123 %($%.))<%(&@-(>&,D%/*$(/*)$(#%(,D=%('-%*:&%+*)$$()%)%*/(%-\
+item_the_kaldorei_and_the_well_of_eternity_page8:94,160 %%>%%'$=%A*$$'<$(-$$*%%'#&<,B&'-%')&&#%?$-%-*%$),D)$+;*$&$A;(%.-&&&<%(&'*$$\
+item_the_kaldorei_and_the_well_of_eternity_page9:47,98,172 $%:(-#&-$)%*,G$)%(%+%/%+%*+,D%&*.=%-($$'%&-*%'.$+$%,@%*:&*(*<$%&.$)+%%\
+item_the_last_guardian_page1:62,147 $$-('+&$-&&$.-%*)&,A.*%$%+;%;$-$-$(&$*(-%('(,C;%)%:)-%%.%'%&\
+item_the_last_guardian_page10:0 %/*($.'$A&$%%%*%$)*$$)%(@%%$*(+&&&%%\
+item_the_last_guardian_page2:60 $%-*)%(%.%$%%(#'-%$+,A-;%/$$;-%)$:$'\
+item_the_last_guardian_page3:48,111 %$-*'$''%$*%%%)%(,?$%%-$(&'#:$.$@$%$($.,>)%$(($@)&$*'%(%<$)(-'%*\
+item_the_last_guardian_page4:40,77,150 %(&%(.&+&.,A*+$/$+$(',>.)+%-&&'(%*:$*$*($)%(,A%)$/&(-$$=&$'%.'$(*\
+item_the_last_guardian_page5:47,132,218 $(<%('($&)$$.,E($(*&*)%-$$')?(/$%&&+$)%(,E<%.*$?&$%)+.&*$/-&#%($&,C(&&(&$*(+&).%%+\
+item_the_last_guardian_page6:92,141 %)%%(%*%=()'*$%'%=$&$&%%*&%*+%%,B$&*&$.$*%(%--*,=))$'#*/$%%*$$.)$%:\
+item_the_last_guardian_page7:46,190 &/*%-'#)*:,A%%')&'%*+$$)&+%-%%*;%'(%%.%%'=.%'%;%)>$$$'.$$*,C$'*/**'$=$%$&(%%)\
+item_the_last_guardian_page8:88 $%*(%&$>$-(*%.%*%$.)%/&)(%,C*'&#:('*%'\
+item_the_last_guardian_page9:78 $%$+%%<$&%$%(%@%$*)&*%(%*&,C%$''&%.-)%*$)$(>%(*$A)%*%-)$/\
+item_the_last_stand_page1:61,117,178,256 $+%%>%-'%*'%*$%+%,H#%(%%#*/)%--*&%.,@$+(((%($%+*)<%;,C#&*%(++$&/.%)%?%$'%-%*$$,@$$'\
+item_the_lay_of_ametharan_page1:71,173,233 %$&%/)&$*#%-*'$)$%+:#%.,@'&%*'<(#%-@:%*$$:''&*%'+%&*%&,E&$)#%)&$*$$@)%-'&,I'$%+&+&=&%-\
+item_the_lay_of_ametharan_page2:89,228 %&%:<%=&$@'$($?%:+)$&,E%*.($$@%($%')$?%$((%)+@&$&'%#%*'$%($%(%B&(-$$,D%-$*'$%*$%-/%&$%%*\
+item_the_lay_of_ametharan_page3:87 %%@$'&%($F$'(*&>%(%%*%)$%,B%%$.'%($$&$@$'**%@&$)(%+(*%\
+item_the_legend_of_elunahir_page1:66,89,102,114,189 %$$($*@%*-&*%+(%**,@(-&,H%,C%,C-%$%(@)$($;($$*()'(&$-,?&$&'#(-&*\
+item_the_legend_of_elunahir_page2:80,94,130,163 %'($'+&@+%*&*)%+%$;%.%,@&&,C%'$'#%().$),@)$%$%$''=,B%#'/%'\
+item_the_legend_of_elunahir_page3:53,112,165 #%)-.+;*&#)#$',D$%*&%*%+$%->%:$%,F$'$&)$$/%%(&)$%-%%&,D$+)%-&(\
+item_the_legend_of_elunahir_page4:88,129 %)$''%*%*/A)#('%%&.($=$(*,A$))$%+%'')$-,A&%(%&(%(%'%>*$(&$%$'&(%\
+item_the_legend_of_elunahir_page5:58,103,139,173,202,233 %$(*''$;%)+:'(%,E+:&*$(;'(,D%'%(?$($%(,@&.&&)&*%*,<*%(<$,D%%+%(&;,C$/&($$')/%($%%\
+item_the_legend_of_elunahir_page6:47,110 %+)(*&(*($-,E($&(('%*/%*+$)%%&($$,F'%%-$<%+)((*'%-*&-\
+item_the_legend_of_elunahir_page7:96,138,177 $$$*$$+*)'$(=-&%+=$(&$;$*%''+,@(-$)&&%'$.%(,C$'&*&#&+$-(,C$)':(+)&\
+item_the_legend_of_elunahir_page8:81,104,147,173 $$$&%'.$%)'%'./-+%.&)$-$,H$&$$(%),@(&$'&$*$*<)$,B*$&)&)%,?&)$$\
+item_the_legend_of_emeni_the_kinslayer_page1:32,65,95,127,164,192,248 $''$+%.$,G'&%'%(%%&),B'(&(&&*%,B&*%(&%*&,E&/%:%%+%,D&+&+%&',?&'(((.%$+/$-)%),A&%&($$-()$&\
+item_the_legend_of_stalvan_page1:73,144,207 $%$-/.&)=$'$&%%%&'%%-$&)$,>)'$'=$'$(%)$+')*$)$%+,I%*&%$'=%#%*%'$-($%()%,D$-)$/$':$%+\
+item_the_legend_of_stalvan_page2:62,130,185 $('#''$&:$'*+$*)%$*,H$)&')%%()-%%&$*$:%($$'',E&:%.$&+($&$*$%'%%%,D(;-\
+item_the_legend_of_stalvan_page3:98,170,208 #')<'$&'%$)$&:&)%&'%>&%(%/.$%+),?&$$/($)#%>#%)%*&($;$$+,G(*%:%'%)%&,C/-#%-&'$&$&-$\
+item_the_legend_of_stalvan_page4:64 $#&($&$%+%%'*:$$(%*&*&,G'<-.$\
+item_the_legend_of_stalvan_page5:1,2,45,90,126,149,184,199,275 !,!,%)%/'#&=$%$$+%,@/%'.<(<,B$(&%$*%/*$,D%$$%(%+,?;$(%)%*%',A%$,D&-#%+%*$&(*&&+*(%=($$&',F$&$((&\
+item_the_legend_of_stalvan_page6:1,2,32,58,115,209,210,211 !,!,&).%<,D(&$'$%$&,E)**&$):+%:*%$(,C&$&+%'+$($+/$%'=%*%%%&#<%%'*$%$&+'&,),!,!\
+item_the_legend_of_stalvan_page7:1,2,36,63,105,130 !,!,%(*$&(%)*%%,@&''%(%'&,A%%@&&('&-,E/))+,>#&'&$&-*%)\
+item_the_legend_of_stalvan_page8:1,2,31,45,119,140,198,216,225,251,274,275 !,!,&'&*%($%$'&,>&',@$#&-+$$'%?*))$&$=((%),E%%+',A(%*%--(=&&&'-',C&$(&,A,?$&'')(%,B$%%#&(*$%%,.,!\
+item_the_legend_of_stalvan_page9:1,2,23,59,115,159,195,196 !,!,#.-$,C*%(.%'%%,L%-.&.%('*%+$(&&,B$())(%;%$)%&*,>$($'*-$/$%*#&,),!\
+item_the_legend_of_the_horn_page1:51,103,161,225,269 %'$%($$(%-+&'#%/$$,B:$-'$'$-%($(*($,D%%-(;(%&%>()%+$%,=*%+*&):$:;-(%*,C'($<-&*%%'(,B'%'&%'$$&)#;%(.(&\
+item_the_legend_of_the_horn_page2:38,93,128,179,235,315,381 %%';/*)%,A$%'&=$)%'&/-$%*$%,@*$/-+$(%%,>$'')$(%(:%)/$%(,@$))%%)*(%>$%'('%,E$($)&&;+%%)<%'%&'*+/$*$&,B$%%-$%'<$*.(&'()%%)$,E$&(%()+%+>%*\
+item_the_lich_king_triumphant_page1:72 $'+$%-//;;%)$+),M(&;D:+%(.(=%++<.)%\
+item_the_lich_king_triumphant_page2:59,129 &)('?.)$&.$*$'),A/&-.+&$*)>)%.'),C.%&*&)%'&'*%D(**$$$'+-%(&&\
+item_the_lich_king_triumphant_page3:83,139 #:.$'%-()-%A$%)$%.$-&,L&-.E.%:$$,M:%&*A('%::#)*$$.\
+item_the_lost_dynasty_page1:55,162,271,393 %&&*<%($*/)&*%,C%-)%(%*/$-$(*($.+-(%$&%($=%$'&$$**,B%&(($$--$.;%.$)/$$:%/$+<$$--$%+,=%$(*$%$*$$+(%):%)%-#$)$$&%;-%-;%%($(;%*&%&,?%'%':#$++#$;&&*$:%&'/&$*)&&$+$\
+item_the_malice_of_maldraxxus_page3:0 $$%'(+-:'$&+$&\
+item_the_manastorm_decision_page1:52,154,260,285 !#%&$&'(%%*'$+=(%*%,;'&'+?*%%$'C&$%'+&/&%&+&&%(%/(,B%&/$(&-)'(/%%.-+%A%&%)-$*&-',H*&'',H*%&:)-$)'/('\
+item_the_master_page1:0 %(/*$.($$+'*-#%.%)$$>*%-%;&%$%&)&$&'(&\
+item_the_memoirs_of_lord_thorval_page1:55,130 %$$'%+%&'')%%)'*#&*,E$*'-*&*%@$&$$&(&'+$&+(),=&$%+#&(\
+item_the_memoirs_of_lord_thorval_page2:44,123,167,206 $$&/#&&$.*$%*,G+%*'=$&%)$&'*$:($+%+*%&,B%')($(&<%&)',C+(-%($%&('%,B?%)\
+item_the_memoirs_of_lord_thorval_page3:35,63,77,114,188,235 %*%)(*$:,A%))-$,H$&%%,=$.(%%)($-#%,@&+$)$/$)$%&$+$%*-$&<*),F#(&%:$($*$%)%%%(%,@%*-$*$$\
+item_the_memoirs_of_lord_thorval_page4:59,113,170 %$()&%%<)%)%$:%*($,B$*-&'%&&&).&*%%(,C/&%+>$&%%()')*%,C$)$'&$C$&&)%($%\
+item_the_memoirs_of_lord_thorval_page5:41,114 %;#&'%/$%'$&,D$(&%<%+$%$%-%$*'%$+%%(-,L&((=%'&)-$$-+%$=&#(%--\
+item_the_memoirs_of_lord_thorval_page6:19,57,119,149 %/$',<&%&$$.&()(&$,C%%*$$(($-$$&?''%%+%,H&(%*%*%,H$%%(*$*\
+item_the_memoirs_of_lord_thorval_page7:45,65,88,144,182,213,247 $$$)<$+*$'(%&,D$'%',F&'(+,C%'$A*&%+%%$-%)%,H$*%/$$(-',F($%'((%%*,A*)%*(:%,C*)&('&$&#+\
+item_the_memoirs_of_lord_thorval_page8:56,98,121,156,192 #'%)%+.%$(=%)$*%(,>&)%$%*);%%/,?#&/%#(,@'$(*$&&+&$',A&$&+'(&('',A)%%/%((%-%'%*)%(%+&\
+item_the_mogu_and_the_trogg_page1:40,101,122,156,196 $')%';%&$*'$,B$*)%**$@/%?%$%,D)%'$&$,@&*%&/%$+$$,A#'%%($%&;%%%(%,@$&$('&+&$*$$=$'%%)$%$A&%$((%&\
+item_the_mogu_and_the_trogg_page2:99,157,200,224,321 %$%$('$.'-&$*%$@#'%%)%%%(($@%$$%'$*$&,@$.&$(*$$'%*/&('+(%$,=%%()$%(>&%$+,B%#:*&,A&+(%+)%(&&($;&$*$$>''(%%*$'*$%($%,A'''$/%&$$&(&\
+item_the_mogu_and_the_trogg_page3:87,129,163,184,210 %%%$).&($-$($$*$/''.%(&;&'$-,@%*'$;$&&-%&$(,@'($&<%$)%#,@%%&$$),B$&&$%*&$,C%%&$%($$\
+item_the_mogu_and_the_trogg_page4:25,97,133,174,210,237,298 $%*.%,E%(%(%-@%(&*%%)*%&)$'&%,D$%+$'.*%),B$%*%%)$&$.*$&,E$$)$&$>-$',@%+*(%&,B'*%(&>%&&%)&&%%(-$%,E$$*(&(%\
+item_the_mogu_and_the_trogg_page5:68,122,161,203 #&$)%&B%%%)&(&+%%&%)$*,G$*)$$*%*%$*&'-%$-,B$$/%&;&*%(,@$$*>%)(/%%,C%&%%&(&)$<&$*$$\
+item_the_mogu_and_the_trogg_page6:56 #%#)%$-%)'$$A%(%%)%,A&(%%'$\
+item_the_new_horde_page1:81,148,193,238,268 !$(+$$:/+>*%%.(&&D,H'&%.&'(&@&)+%%))+*,=:%(%'(%#+.$(&,A/'&&(;:%,I*'')%!,M&$*%*+(%('&'#\
+item_the_new_horde_page2:95,189,248 #-&)=(-''#/:-%%'%'-&$+(%'%,K$%&%/%''&-'(%%%(C'&>)$&%')&.,@+'$':&&:&*%:%&(,C*&)+'/%=(%)%.'$%\
+item_the_new_horde_page3:86,165 $%/'=+-%+&:B$(%%'($&,O(&.--&/.$((;(%%;+%,D(&'%)-%'%C+(%%'$*:'?(\
+item_the_new_horde_page4:72,167,226 #/*&$><:*'$*:'%,I)'%'&-:A;-$*%-+)%+$&/,K>/&''$'%)$/)&&,K%</-&;B-#**$%/%%+\
+item_the_new_horde_page5:61,120 $+$($&&<+*)%'%-;,@*'&/&-%:(&'($$),G&)-$%%%)&($''+I$(.$%/%%&*$$+(*)\
+item_the_new_horde_page6:105,179 $'$.$$/+B-+&/)<@%%&/&:),C&;*)#-=$&&++&.$%.,J-&&+/%*$'&K.(&&($+.%)&)%+\
+item_the_new_horde_page7:88,170 #*&@+('->-A&$&)%#+%',J;%%&#()$*>-%($*/'%&'(%+,D-''$%+B.-:%>%<$(&*$(;\
+item_the_new_horde_page8:125 #$/&*D+.%/-$E%&$:&%&(-/&**%%:,I(*%&)&?*$/&&/;'%\
+item_the_new_horde_page9:86,202 #.)&;/@%)&*<%(%'.%$,O(%)=;+':-()$%:?%.%:)+$+%),N-'%*)%-);;)&+%&)&($-\
+item_the_old_gods_and_the_ordering_of_azeroth_page1:101 $-%:)&(&-=%--%)&)%=-'*')$%(,?'%*%)&$*:%%:&)-\
+item_the_old_gods_and_the_ordering_of_azeroth_page2:69 %$%+&&')%/?%-$'%..,E':%+$($>')('$%&?)$(%-:$(&)>%%.-\
+item_the_old_gods_and_the_ordering_of_azeroth_page3:72 #$:.$&'**';*)&%/$&(,F&&))%&%$'.+B:%B.%D+$B%/%\
+item_the_old_gods_and_the_ordering_of_azeroth_page4:56,123 $&+*))$'$$;%*%$-,E&$-&-**A%*-%&(%(,F%&-%-*.$&*\
+item_the_old_gods_and_the_ordering_of_azeroth_page5:69,172,226 %$-*%%(@%*$*(*''%+$$,D(%&(($&&***%$*=%-&*%$*=%$%-&$)&&,F%$.>)<$%()%$+,B$*&$%'%.$'%\
+item_the_old_gods_and_the_ordering_of_azeroth_page6:39,116,186 $%*-$'$*$&%*$,A$&&(&%.-(&;%**%/)&+),E$%%)%$+$'$(%%&/$*+$-'*(,D%(.$*-%(%/($-&+&+\
+item_the_old_gods_and_the_ordering_of_azeroth_page7:52,107,172 %$$/=%++#(&:,E$*&&'%($B%$%%'%(%%,D%**&)$)$%;%*'%'($$*(,E'--.-&<%&)(%+$$:\
+item_the_old_gods_and_the_ordering_of_azeroth_page8:0 %$+'$$)%$&<%+'%-=)%-\
+item_the_paragons_page1:33,134,195,265,328,394,470,536 $(+$/(&$,D))*:&-/$&/?%$:$%(%*%'.&'&,O-&$)$.%C(%%-%,P-&$)$+$A(%'<)&:,K-%%($:%@(%&-%/,K-&$($+%<(%&;$-%+%,I.&$)$/$@(&':.%%*%&,L(%.%'+<.$'/&*$&,M$')%&''%&=$&&&$;.%+%(\
+item_the_pariahs_instructions_page1:41,116,198 #'('$$($.$%*)$,B$&%&;)$&)')%&-%>&'%%&,N.(($+('.%&&-)%:&;&%*%.,?'$%+%&*$//%%%$&)&&\
+item_the_pariahs_instructions_page2:47,62,94,149 #$+$<%;%$*&%,I$&$$,A%&'*%')%,G$&:$&*$<%''$&*),H$%)%%+%=&%%\
+item_the_pariahs_instructions_page3:27,100,151 !%$(+)&$,B%$'(&(%(''$=&(&)*($%*,O$(($(?%($$'*$&*,D-$*-$-%<&$+%&A%&$'&$&-'+'.&'-\
+item_the_pariahs_instructions_page4:49,137 $)$+$=(%+%&),H%)%-(<%%+D%/?/<%,M'#'-.%$$*\
+item_the_pariahs_instructions_page5:55,103 $&$)$&+%+%'&$:$'$*(,>))%*(&+$.$+$&,D'$&'-'>#&$-)%+%;%%&-)&&/+%%\
+item_the_relics_of_terokk_page1:73,121,177 #&$%($$:*+:)-)%;%$($&,E%+(*%$+%+&%%+,G&-;?&-.')$+,?$&$-$>%%(($)%-#%)+/)/*+/\
+item_the_royal_chamberlain_page1:16,65 #-%(,:('%*%%+$&/*%+,C$&%&-?(%%(.&&($%(\
+item_the_rulers_of_zulaman_page1:58,86,138,185,226,283 %''$-&:%:%(&$$&&*),>='($%$,C);&-%$*:+$*,F):&$($+''$*-,B'/%$(/-%'$,C(.%'<'=&%(%(&',D$'%-(+$*&.%(%)$+%(&$&\
+item_the_rulers_of_zulaman_page10:118,167,243,279,345,405 %$+$C)&:&='#%-($$?$*&$*&((+(.%$(%%,D$+'$'+';)$*$(,C)%)'>*($+$&(:&&&$)'$%*%',?)*$$+*$%(,D()%;+$/$$)&(%))$(*#,E$%*%'&&*&<%$($%%()%$),B;*#%)&.$*$'\
+item_the_rulers_of_zulaman_page11:114,177,258,314,369,442 %$*$@$($-$'$/?)$%*%%--%%&&*%%;$$.%#),A-/$)$$>?:%:&$,B%'-'&:(%%+%'&A')%#'%&%&%*&,A'&+%)%%<%(%%$*%.$,D$$')%-%+(&('%%($/,A-$*/)%*#)('(%&/$%%($$&)',@((%$%)&$$&;%::*/#$@&)$&%*$(%-(\
+item_the_rulers_of_zulaman_page12:83,164,280,297,365,393,414,459,502,538 %$$(%'($$'#%)%&+=%$.*$$*/%&)%'%,:'$$)$%'+@$%'&)%*$$$%;%-A&,?%*#=&(%-$'&&*%)$*%)$*%?$%*%''%:%+%)'%,E%-%,>:'%%&.%%'+>')$<&)$,@%&'%/(,C&&')%,@&%+$+$%*'%/*%,B(:-<*'',C:%:&('$%$,C('@''\
+item_the_rulers_of_zulaman_page13:103,134,172,211,313,340,360,378 $%*$A&$$($%+*&%<$/%#-+$<%%*/$&',B<%$&&'+,B%($)$/>%,D%$('%;.%',G($+$%*%+:%(>'($'$*+>((%**$%'$$,F%'+%&-,@%%('&,A&&%(,?%%&%(%*')$\
+item_the_rulers_of_zulaman_page2:107,167,268,296,371 %$*$B%*%;-)%%=$&('&%($**''=$/%,B%#((%&.&.*%/-%%+,D#%*%-%:%=%=%A%&%/+(.%D,F$$%(&%-,G&'*%<&:$(D%(&.$$)(,H$)+&-$/+$?-&.%.$%)\
+item_the_rulers_of_zulaman_page3:132,201,230,310 %%*$?%-%'%>/$'@$&%%'$?'*&&$-%.$%/%%+%$,J%%;%&&*%(&%**$%+%%-$$*%,D')').,D$*)%*%%(%*%)?$$+%%(*&.)%%,A$&(-'%-+$\
+item_the_rulers_of_zulaman_page4:82,183,204,260,364,452 %$*$A$*$?$&$''$%*))$%*$-$&',@$(%+='/(%*$$;(*%?+%%$=(&+%,D'-*,@&(%$'#-'$)**%$*.,I:*$*$$('+*%L?=$A$((%)($$,A%$%-$/%&(+%()&'%)(;&($*$$))%%,C<*%)'%=%$+A>>%\
+item_the_rulers_of_zulaman_page5:63,121,169,242,279,331,361,416 %$+$@%).%((#'**',I%+&'$$*-&/%..(',B+)$(*%%-$%)%%+,B$**+&'&*A)$%*=<%,F$.)$$*'$$/,A%;)':#&))+(%%,C$;)&.,C%$/*%A(+$$*$%',E*($(:$)(%)@%+%*$(&')$&)$+)%\
+item_the_rulers_of_zulaman_page6:130,158,223,254,343,361,449,516,576 $%-$BJ*%+*&$&&$AD++$<%$+'?*%,E$%-&)$%,E$'%+'/%%&-(&)%/$$*$$,H$*$/$%%&&&,=/(&$&#(.-%.$%<.%+;$;%-$%,?%%&$&',=$%#*%))%(#((%/%%;%&/.)*(*$'$,@&+%/-+>&''%&(%)(&,D$&.$&-%%&-$')#%+$%'),C&*%<$''&(&\
+item_the_rulers_of_zulaman_page7:130,172,227,294,401,479 %$+$?<)$'%>&%*%<(:$@)$$*%($$@))$%/,C&)%*$@/%(,A-*#--$%($&*%(%$($,E)$:$')&;%$$'.+$%*-,E%.-'<';%+$($D$'&$*%'''*%=.%,G>%&&%'(:'$/-%<%*($'($,C;($#%+%&$)$.)%))\
+item_the_rulers_of_zulaman_page8:167,235,304,390,426,476,549 #&)$=)$*&($/&($(:'-/%)$+)&)%=$$-;$$E&$*$')</-#(,?(&&)'&>&('.'(%'*:&,@(%$-(%=%()+*&%%:-$%,B+$/&)%+<%:)$/'$<*'$&&&,F%&&'%)?&$,C%$'/$&$*'&'%'.%%,E%(%))'%$;%+$B$&*+$&,M%)(\
+item_the_rulers_of_zulaman_page9:107,215,256,294,314,359,408,497 $%-$?/=&+$;$$'$?*$$(<&+*&*),A;*?$(/#%.<'$*':*()%*;%)+(,D#%&%;'&$=((,=%%%%)%+%($+&&,?+'&&,?%&%%&)&%+.$%),G&($.)$&%$:=&,E%<$&(%-%-:%$(')*$(-&'%(%=%,A((%'%\
+item_the_sacred_mount_page1:72,133,197,267 #$$(((**&&<')$(:.%/,D$%($-.%%%;($&&$.'*,C+&&.&'))&%+$-%:'%,G%&%.%*%($$./$*$/$&&'%,K*%)$(#:%+\
+item_the_sacred_mount_page2:73,129,210,288,342 #&$&'''*-%)*%&;%$.*&,O-/*$(%/)%%($-,J'$%(%$+:-<%+>%('&+*'%,C$+&*$*)(%*(%<&)%**(%$%),D$)')%--'*&$)%'%,J&$)$D%;(+''($&((%$\
+item_the_saurok_and_the_jinyu_page1:68,119,185,195,231 %$-((%$'%#-='%<'('$,J$+&+$-%+%*&%$($',A%$-)%+%=$(&%'%*&$%&&%%,F'%%,+.$&)$&*$%',E$)%*A%%%)/%).%'$&&\
+item_the_saurok_and_the_jinyu_page2:41,63,95,158,237,276 !$-)$)%;$&&(',=%&$'&#&,A%.)%-$&,E&&)%(-+$$'$$=$$')%((%,C&%%+)$%$=%+*/*%*&$+-)$',?%%*(%$(#%)&&$),@'$$'$&&/%-&')&\
+item_the_saurok_page1:82,178,275 %;%#($*.%$-E$+%('#.$-,J%&/'$;&*+($$+%B%-$$+-($-,M%)=$*%);--%*'$;=(:%$(%&,J$&-$*$%<*%$'*%&.(%*\
+item_the_scourge_of_lordaeron_page1:92,152 &'-&'(<=$%(#%++)%(*&*$($+',G(%%(.:%-+$$($($&%($,A)&<$(+$-%*$($+\
+item_the_scourge_of_lordaeron_page2:77,148,214 %$$'#&*(*?/'+(<($$()%,F*.$)A%')$)))%&*%&+$,B:%-$%-:;*&/*(%),=:)-(%%$%)$(%$\
+item_the_scourge_of_lordaeron_page3:41,92,141 &.)$:($%&*,C%*%**%@-&&%),C:(*-()$%'(/,A)%$%(&<*'%%)<\
+item_the_scourge_of_lordaeron_page4:85,141 %&$)'('<<%((&+%:%&%+$$')(,C%%((-%%*=*&$*'%&,C@*)%&.'?%(:&$&('\
+item_the_second_troll_legend_page1:54,73,99,149,185,234 $)$+$;$-$$+&*%,L%&'&,D--'#,G$('-%%*<$%%)(%,D&+&)%$+$&(*,=$)%+&)+&)&-*&,@%/)&%)%#''\
+item_the_second_troll_legend_page2:27,53,80,153,169 !$%%.$%,L$(&*'&,C$&%*%*$%,B&+%')((''&$D$%(+$&%)%&,E.%,?)$/\
+item_the_sentinels_and_the_long_vigil_page1:68 #$$-$$*;%('(%-'%$:$%-,E%.+$&($/&);*%*%&&(&%+\
+item_the_sentinels_and_the_long_vigil_page2:79 $:$%)$(+$.'&>B%$&%'+),A%=**&&%+?&$-;%)$$&&%*&'$%'($&\
+item_the_sentinels_and_the_long_vigil_page3:86,149 %&(%):%%+#%&>+-#.*+'(%*&,B%+)))(%(+$.@('$%,C&$*$*$+)%-$':%%(+'&$&'%*%\
+item_the_sentinels_and_the_long_vigil_page4:45,125 %$-/)+$$/%',D%+&%%)$$:()($$(:$.'$.-($$,B'<(*%?)$&'%-\
+item_the_sentinels_and_the_long_vigil_page5:76,136 #%)%-.)-=%(;$&>&'(,D$$(--&$*;&($$)+.,B$&&(&-+$%)*&(%%.)%'($$>)%+'%'($%'%\
+item_the_seven_kingdoms_page1:95 $*.''%%*'&B&&'@*'=*(%.$,F=.&'+&$(/&C%)'&&&&.%-?&&)%&-.%\
+item_the_seven_kingdoms_page2:79 $'$/($&($@.)$()%+%/*%,H$;').*$*<#;+&%*&:%/(=.$-;&%.$%\
+item_the_seven_kingdoms_page3:97,183 #;(:*)/%?%--*&.%.)+%),F$%(')&-*(&*)$/$+$&.=)%,O%+$.)'+%@%B%+$)+%-&\
+item_the_seven_kingdoms_page4:85,176 !$:%(:*(#+(($A-#.-*$+$,B'-(-(%$*)%*+')*$'*%($-*%)%,I+($&-%+?&:+)$\
+item_the_seven_kingdoms_page5:87 $%.%(%.($('.$%(:%C%(%(*%$,E%*%).%):$')C)&*'&%/&)+$:%$*A%%;'%\
+item_the_seven_kingdoms_page6:81,152,192 #$)$.*$(/%<$&/;*%'()),F'%%'$>$)%/($(?''/,I&*/&(&(&',I;)$*&-@%%)&*')$\
+item_the_seven_kingdoms_page7:96,177 !$:$%:()%-+%*@.$*-)%).%+,C'*.)(')A$&*#%*($%.%%*,L%#.)'*$*%C&*+#>-$'&\
+item_the_seven_kingdoms_page8:67,131,202,273 !$'-))%-+%+%)&*+$',K*&&(%)#&=&$-&$&-(&,K&&$$;*/%&&:%+%-%/,L%(-+&&.$>&);<'%,I(/+$%.:&+$\
+item_the_skull_of_tyrannistrasz_page1:58 #$*#%:&*&'$$.+'%'%(,B<%)$$%%(-$$B\
+item_the_state_of_lakeshire_page1:25,54,147 #(*)%),?*.&%,N$;$$-$>%%&*$*$++.&%))$&::,E+)'-%%($*$$)$@+)$.\
+item_the_state_of_lakeshire_page2:32,105,173 #$($:'%',G&*.%+%&%+($.(&:%$-'%,I%;*(&-B;+&'(+$,C($&-(../(%)%;'-)&$\
+item_the_state_of_lakeshire_page3:60,159,210 #)+-)$'):+'&+,M%-:%+*$$B$''&)$($+($/-%)&-,L*'&*%*+$$--&($,A$%'.')).%I$/D$&';#'\
+item_the_state_of_lakeshire_page4:67,118,151,224,254 #'%-%.(('.%$-$&/',Q$$)/%.++$-/$,B'*''&*&),@&'-+&)-%<%%---&(&,I&'.%*,K&*:%(%*$$\
+item_the_state_of_lakeshire_page5:56,134,169,230 #&&&$&+%*$')$>$''%,F%&$($'-%)%/$'%'-%)%+)*%$,N)&*/''$,F+&-($(%*-*(%/&,M&('%)&#$*%\
+item_the_state_of_lakeshire_page6:71,160 %%(#-&/)+%$-$?%%-&,L%%<%%*$;*?'%'$**.%$+&+%&,G=;-.%+*$\
+item_the_story_of_morgan_ladimore_page1:70,158,203,266 #*/%#(%)*&($*$%<%-%$,M%'*%);*&-*$A)+$%-%*.&,I$%($$')'*$%($%+,F%%'$'%''%%-+(<$*%',M)&:&')&\
+item_the_story_of_morgan_ladimore_page2:11,78,129,250 #,B*%(%$)$%./)%:%(((($&,C)%)$-$%)$&=+(%,B$++%#(-&%)&-(--+$<$%:$%*B%)&*%%)%$,K&''&(&&%(%A%%*&%\
+item_the_story_of_morgan_ladimore_page3:33,96,151,231,296 $.%:%%($,E*&.+$&C%'$*''%/,C&(.*&/&*&&+%&),C--%*&$)>$%-(+-';&$',J$+%.+.'%&%&>&%'%$,M((&%.%?\
+item_the_story_of_morgan_ladimore_page4:51,98,175,262,317 $))%)%)=%&(&(%,D-+'&-%&&)(,N#-%A$$&'=&%%(*%.%*)&#,L++%)%&*%>%.%+')$*%>&%&,K-('<%+@*&+'*%,)%%\
+item_the_story_of_morgan_ladimore_page5:53,88,138,196,227,279 #)%/)%(.%(&$*(,H-(+*($,I%;()$*%%(%))%&,F&%'*$./*)%(%)(,L#(%)*&&$%,D-*%%(%$'+/%*$(%,D**'%?/-\
+item_the_story_of_morgan_ladimore_page6:100,169,220,284 $&+.)..)%(+A*%/$'%:$%&%&+,I&.%+$)&?*$*)&=%*,F*).-$'>$%)&+,>$(&*%$&/$)&*-$$<.%,D-$&=&-'%*=+$\
+item_the_story_of_morgan_ladimore_page7:32,124,219,283 &$$+$$.,M$&)$.&&(%-'--=%)&%+@(((,G-&$(&->*&-=$%'&++*'$-%%#&,N)$$*'%A$+&()&+%'&,H*/;%$(*$%-&\
+item_the_story_of_morgan_ladimore_page8:9,70,234,289 %$(,($&).+.$$.)*$&;$$,F(-***?)%(.)&-%%@$($%*%%*%)*%'&?+&(*$+=&*'&$$%.,A''+')&@$&*&&$,N$)&&+\
+item_the_story_of_morgan_ladimore_page9:68 %-=/&'+&%($&(&-$'',G=%%&(?-.&-.%?%%''$)-\
+item_the_story_of_traitors_rest_page1:0 #%)%+=$($:(/=.\
+item_the_story_of_traitors_rest_page2:0 !:%%.-)(':&$%&C;-=-A%'&)%&-&.'+?'/&$/C%*$=%)$%()&*$*$&*\
+item_the_third_clue_page1:0 %$A$)$/%*%\
+item_the_third_troll_legend_page1:60,125,184 $)%&/$)%=.&%'+%),C'(%'*%+$+)'&>$<'&,C$+*'(&&-&(%'$;)(',=$%*(\
+item_the_third_troll_legend_page2:49,82,137,204 %$++$&**%%(=&,A-++)(%,D%''$.*%($'=$%(%),C)''$-)-$?%#((&%*$)*,C&%((&$\
+item_the_third_troll_legend_page3:66,112,184 %..%%))$)$%*<%$*$#%-,A%(:%*+()%+$,E-'$)$$)(+%#+)=**%*+$$,@-*%;)%*&(%'\
+item_the_third_troll_legend_page4:31,65,113,136,161,206 $%%+&=*,?%-%$(&)(%%,@&+$&&&;$%%-(%(%,A&*&(&,A%'&$%'(,D$'*)%.+&%+&,D%&%\
+item_the_third_troll_legend_page5:33,80,133,178,209 %%'$'$;%$-,=&%)%$)'&;$$()&,F$&$'$+%+?$'-&'&,C$(&($')(%%)%(*$,@%%)-%(#)$%,>&(%+($):\
+item_the_third_troll_legend_page6:41,84,138,164,202,247 $%);>%)%$%,C++#%+$%;+$,E%($%+$<$%.(%))',D)'.%*,?%.$(%:&**,?$*'&'*':$&('),?%$%&\
+item_the_third_troll_legend_page7:43,84,138,175,225 $%&%*'&%:+)&%,?-$-*&$$-*$*,=(;('%)*+%%%;$',A%-%%*'%;&,BA%-()%:$%&#'%,@%>$'*)-%<+%\
+item_the_third_troll_legend_page8:78,112 $$$(?)($*%F&%$$:&'$*'$%,B%$/%%(%-%,E%'*+%+\
+item_the_thunder_king_page1:69,157,190,251,302,313 #$$&'%%%''*('&$($$>$%&**%,E$$'&*%)&$(.&/$&*$D$&%%)''*%&,E&(&=%+$,C$+%*$*%-<$/)&)$'$%,?$&'(/%/%&'&&$-$,F,C'$$-)=*:)&:%(%\
+item_the_tiller_and_the_monk_page1:106,154,219 %$'/&&;'$(#'$&&&%';&(;&)(%**(($/%,E(#%.D%'(-$*$,>%-&:%)%'(%<$'%&%*)$,D+%('$./;$%%%((*'&*$($*=$$%%&(((&'*%*\
+item_the_tiller_and_the_monk_page2:27,56,123,183,237 %%;%-,B'<-$,G'(($&%#.+$*%@&''$&$',J$'%-%+$$:)?'.(',?(&*%''.%:)$)(+,@%'%?%**%$/\
+item_the_tiller_and_the_monk_page3:37,101,154,200,223,258,275,308,365 %%&'%.)%)'%,A+'<&$%'$$=%*$%:$%+$%,>-%$;%''%$*%(+($,E%')$&./$$*$.,F+%(,G.%()&/%,F/,C$&;$/*&,@<$*$&%)$)&**()%$,I%)+-%\
+item_the_tiller_and_the_monk_page4:20,42,60 #$(($%,A;$'$,B&$%'$&,=/$.(%()(\
+item_the_twin_empires_page1:114 $(@(-'(%)).)'$)$$)@/+&'$A&$*,I&$*-.%%:-$%:--$%--$$'\
+item_the_twin_empires_page2:55 !$%)+%((%$:$$+&'%,L'++#(+'$B%'+$+%;$%*\
+item_the_twin_empires_page3:66,129,183,234 #$;%-/'(('%-&+)*(,B$%)&+*)%%)-*$?&,L&*&<=')$+$$),I'*;&+E%;,A&(&-'?&<-&$*$\
+item_the_twin_empires_page4:64 !$*(%%'-$-&'/%($(-&%,D:'%$*B&++)%+$&.)%-?$$(*%)+%$\
+item_the_twin_empires_page5:73 $).<.%?$%)='=$%),?'$*:$&''+.(D&:%(\
+item_the_twin_empires_page6:62,129 #&$=)(<%**.)%+&,@-&'<)?:'*&'-,L-*-)$$)*%-&)&&$-<%*'&+$%'$$(\
+item_the_twin_empires_page7:74 #)'*;+%.'%=':%')%-,@'-*%):-&$))<'')'''\
+item_the_viziers_invitation_page1:14,89,111,135,167,215,262,271,326 $),?&)'$&-#&''%/$%#&(*$$:($%.$%,C$'&$%&',?%%$)$$'%,C$+$&)-&,F&&$)'%(&)$'/&&(,A%(%(%/&$&$&$$)(%,H,>#&&*$$/%&&%%$/$%)*$,D&%($'$%\
+item_the_wandering_widow_page1:111,203,284,324,400,451 #(:-(*%:+$='()$$'%$+';-($(;&&,I-&)%+%%=-%%+%)';$$&$**%+((&,C&=**(?&>&%'$&+%#.=,D&+&;&)&*&',=&+'%'))*@*)$<'%)=%&,<%;'&'+$;%),Q&$-%%-:)*-$$.+($(%&->'\
+item_the_war_of_the_ancients_page1:80,122 $%.-&%+()%..%&%)$=%&$)),D%+(%*%'&-),E:!%'(&&:%.$+('$*<$&*$%*'%\
+item_the_war_of_the_ancients_page10:96 &:%)'%*.$%*'@)%'%((&(&(<%-',>%.&%$(&<D($'&*+%*$/%&.\
+item_the_war_of_the_ancients_page11:88,152 $;)$$*$$-=(%(%*<$&%(%+%#)*,D$%&')-'+-$$&$A*-,F)%)$%+:;$%++%$+%&$+%+)\
+item_the_war_of_the_ancients_page12:86,145,223 %$$.*)).+>$/**%>%<,H$'$%)%-%*'$($?%'%+,C$&.)**&*%$)<.*$'.$%.,F&%(%)+&%*=&$%%$)$*(&%/&\
+item_the_war_of_the_ancients_page13:59,154,197 %$$)*($)*$C#+($),D$+$$(%&($?&%$'&<%*)#&+'(($*.($),@$($))%*%)+&$(,A++=$)*'$&+%($(;&$($\
+item_the_war_of_the_ancients_page14:55,117 #.'-%&:&$(;(*,D)&</$$'(<&'%+&*,D/$%:&-?)+%.\
+item_the_war_of_the_ancients_page15:78,142 #<+%$&%.%%+/)%$*.-%$&$,I%;'%$)&%($&<%.'-$&(,A%.&%*$;<%%+/$%-&).:%&$%%'$''&\
+item_the_war_of_the_ancients_page2:90 %+$/(%-%)%.+$$'%G/%-%%:,B$()($$+;+$-$-/%)%.%'\
+item_the_war_of_the_ancients_page3:60,142 %-)&+)<$&%&(%;'%,B%(%.$$*-?&(&$()$&>%$+)&,E->:$/&-$@+&++$\
+item_the_war_of_the_ancients_page4:96,170 #(/;$%+*$%<'*%=::%($'&*%%,F&&--'-%%*.@%(%);$&,C%&&-%%:%.'&)%($.+-'%*$$($\
+item_the_war_of_the_ancients_page5:58,146 '&$%/$&</(&;-$,C$=$$*<-&$*'$(%A%)*%%***,C&&-%=%**&$($A(*'&+$&\
+item_the_war_of_the_ancients_page6:81,159,207 $$)/(**;&)&+.'$--$:,H#($.:*($%>**:;.($&,@)%.-:+$=,H&$(.+($(&(<%%)$&/''))$*$$+\
+item_the_war_of_the_ancients_page7:44,121 %$&%:/%''%%.,B;&&-<*%+>&.%$(-'%&,B-*%+&-?:'%%';$)$.\
+item_the_war_of_the_ancients_page8:54,132 $%*'.@)%+$*$$'$,A&;&;($(%&:B.+*$:,C)-%)(+%A$&%%-%*)$%(#%*\
+item_the_war_of_the_ancients_page9:88 $+%%&.$)-=)$'+$%*:-%'$(-%,B.%/*=$%&$*=$&%)($-?\
+item_the_war_of_the_shifting_sands_page1:41,120 %$$&(#+)&$)$$*,E$%(&)$%($$-=%$'.%')**-,M$$'%$)+<$&++$./$%(\
+item_the_war_of_the_shifting_sands_page10:70,114,163,220 %$*%'$$;((B-$)&%+',I%%;*#%F*$,C%&((&&=(&=)%,?<($@*$:&*%',J.($.)$=&+$'\
+item_the_war_of_the_shifting_sands_page11:57,101,148 $$++%$))%-':)%%,J$*'$-&&(%(&'%&,B&*$':)%-$$-*,B&&+;(&*&?'$'+&%\
+item_the_war_of_the_shifting_sands_page12:36,118,176,215,247 %+%%'%*%*,G%.*$%)+%B/$(--)%%*(%$,F(#&/'&&%.)&%)%'%($&,C')$++&)*&,EA)-%,E*;&%\
+item_the_war_of_the_shifting_sands_page13:56 #$*'%%$%)<($*)*(,G')B$%+%$'($)%$$($)*$%%&\
+item_the_war_of_the_shifting_sands_page14:54,131 $#(*%%;*$&($&%(&%%,G$++%%*$/$&/'%*%A$-*,I<&*($\
+item_the_war_of_the_shifting_sands_page2:74 #%)-;)($&/)%:&'$:%%($,C$%$/==%%($('%%%-&&$\
+item_the_war_of_the_shifting_sands_page3:60,142 $*%)(.$-%+($&:*%,E%$*%C$:(*$:-$+$*$%-/,E$'#.&'\
+item_the_war_of_the_shifting_sands_page4:80 %$#*%-&;%(;<&'$*%('.$-,B?.%'$(&)$+)&($%((\
+item_the_war_of_the_shifting_sands_page5:50,109,134,165,195 &/%%(/$.+-&),=*$-&)%()%%(&;%(-$,B%(-%',E%#.&/%$,E-$&'&''%,C&#:'%--=&*%%)+-&*&\
+item_the_war_of_the_shifting_sands_page6:22,97 $&+),C.)$%('$%?(%)$$&$%-%&'$*$',E$&$-.&-%)?+$D&($%-$$)\
+item_the_war_of_the_shifting_sands_page7:54 %:/+%)$+'$$*$$),C$$&&%.*($*%+%/%)$(+%$(\
+item_the_war_of_the_shifting_sands_page8:71,135 %:%(-&&$)**%&)$)$$+-,I&')$$*%%:%%>%)$%(%&&,F%%)&)-$$($')(+%$)#-&@.-%$)$%+&%'\
+item_the_war_of_the_shifting_sands_page9:33 $$&(%&+;,C+$%'&(%+$%<:;%//&$'\
+item_the_warlord_and_the_monk_page1:58,82,118,139,202,249,294,332 %/$...)%)&/%),C$&-$-,B%.'$)$$*$$),A$()&)$'%,(&$C$)()(/&(+$%($-,?$%)(''%*-%-+,B%*')%'(-)$'&,G%*(.%(%+',D))&/$'('\
+item_the_warlord_and_the_monk_page2:24,61,121,222,304,328 $%+&,L$'$+%)%&-,I');-.$?$+)*(,B)$($%)$%*<%+/):%(()-%*&.(),M&$<#*((*=&&)%%&%$)%'''*;,B%&&',M$*$-(()>*&/$*''$\
+item_the_warlord_and_the_monk_page3:20,46,134,172,219,255,310 $)%-',/%)*%(&,B$&'+%%-&(%$*+$.%<%/-&$*$(*,D?>*$,L$)'+-%()*$(,I$'+%*%))%),@'$;%*))B%$&(&),>%%&&\
+item_the_warlord_and_the_monk_page4:39,80,117,207,248 %%*%*+)%&%,H)(/*($'#-%#,A'$+&$&/'*%,B)*(%-$%++=-$'(#&;+--/%,A&$+.&%-+($,D%%)($%+<$%'&&)%&%(&\
+item_the_warlord_and_the_monk_page5:68,101,132 $'%+$):)+/+$)*%)$*$$,>'$*?%+,B')$&('$(&$,?'+#&')$)*&')\
+item_the_white_stag_and_the_moon_page1:54,94,154 #&%**%&*A%.*%'$$,=$$+$%)*&-%,J&'&&/++$$.$$*+$%,M%:+()*%&%-%)&%$/\
+item_the_white_stag_and_the_moon_page2:25,83,152 %%(+-%,=<($-$%)*%$))%(),H&-*%'$$<%%+/-%%'-%$,G$;)+%$-$$**$%+&&*$*\
+item_the_white_stag_and_the_moon_page3:45,107,160,212 #*$=%).+'$,H*$'*)-&-++$%-&'&,D'%)%>.&&(+&$,K$%)&*('$&*%+*+%,D+(%)<$&.%'$&&%\
+item_the_white_stag_and_the_moon_page4:88,128,181 !#))&$+%$)*-%&&&(&%)$%.$%%'.%%&,L))-&/$*(,E$+$:'&)&($%*+%$,G%%$)>%)$)*($+)%$)%$\
+item_the_word_of_zul_i_page1:13,55,111 %.',)$&+*$&)&-&*,D$+$?**$%=(%$($&*,.%&/&.&)&'.A-*)%'%&&%'%\
+item_the_word_of_zul_ii_page1:19,63,96,119 %;',=%$)%=&+%)%+,B%+'-%)&$$,C$$''&(,C$(/$&%(($)%('%=%'&$+\
+item_the_word_of_zul_iii_page1:20,84,150,183 %=',=%%':%$(-$%(*%$(;%$(&%$+,++)(.%&)+B%**)$(,D/$''#(:,C%$*$<$&++%$'$.%(%\
+item_the_word_of_zul_page1:33,84,125,152 $++$%.%,H$&%%%)$(&*&(%%'*'$,F%&$&&&(($;'$(,@&&%%=&%,=%+-/%$%<&&$+%)\
+item_the_world_tree_and_the_emerald_dream_page1:63,160 #$(+%(((:%.%&'$'*,M*%+/&)$&?&.&&+)$++%--$.,O%-%.%%-$(=((&&*\
+item_the_world_tree_and_the_emerald_dream_page2:106 #=%.<$+&>%--($-.;%-$*$%((,I>%&'%;$->+%(A%(&&$.$$')%\
+item_the_world_tree_and_the_emerald_dream_page3:106 #$(-&+%&$*=$>&$'$$(:%*)%&.%)$-',K=%$'.'#)$&$)+%*%&*#%**&''&'''$\
+item_the_world_tree_and_the_emerald_dream_page4:75,141 #G%=)$/;*($($$($,O&-.%%/+=*%)%#:,J$**+)&$)@%%..'%+$($%\
+item_the_world_tree_and_the_emerald_dream_page5:103 !%*(%%$<*$%()*&=%$:-&-&$)%($$*',L%((''+)$&)E&*)$$-$'*\
+item_the_world_tree_and_the_emerald_dream_page6:0 #@$<)$;&%))%*(%'$%/)=&()'+(%))%-%\
+item_the_world_tree_and_the_emerald_dream_page7:99,165 &+$/*(%:'$)*&+$%(&?%./($&+,G&*-$.:++.+$-$$-,A)%+-;'&&($>$&:*$$*\
+item_the_world_tree_and_the_emerald_dream_page8:62,161 #%('.+;-&($%*'$*,I$)#%.;$+*$)%:%$;&%'+')&+-$/,G&$-&+$$.%+&'($&)&F&;)&*'+&\
+item_theolen_krastinov_page1:20,55,103,146,190,215,255,279 #+,J(==$),D):.%%**&*$,J%&./$.&-%,I$&+&('&%$*%(/,@+%)*$,B/%'+&+$.%,D:$%(,D*&*')&<%)%%&\
+item_theotars_note_page1:57,151,182 $>'/$%*+($&''%)),?$%*%'&%)&&%;%$-%$*)(*&'(%=-&)%,B')%%&')%%,A(/&\
+item_third_history_scroll_page1:69 #=+%(*%$)$&C%)/%&,F%%((:/=)/%.%.%'\
+item_this_is_my_runeblade_page1:59,116 $&%%@%$''%%(%$*%(+.&,<%'+/%)()$%(*$%$'$%$(,>'$#'%.$&$*$(++$%('=%\
+item_this_is_my_runeblade_page2:39,81 $(&'$()&.$%$),>:%%'*>*%,E%%&&+'+$$B'($&'*%$%.$+)&'\
+item_this_is_my_runeblade_page3:68,173 %%#'<$$'&/%''&$/&&&'*%',@%'$(((;$%-&'$('.&<'#&.%+&%&+$)%+&,E%&<.'\
+item_this_is_my_runeblade_page4:10,53,76,86,125,150,156,205 &,>>&.*$-$&',C$%'*$$(,@,@&(%-)%'-$+,A$&)$&#%',A,/>&*($''&'*$)$&,A$&(&)$'%$&\
+item_this_is_my_runeblade_page5:77 $&$'$&-%%'*.&*'&$%(/$)/%&,C$&*#&'&=%%(%:$%))$$(%-%$).&$$))-'-)(%)%\
+item_this_is_my_runeblade_page6:74,96,150,174,236 $$$)%&$%&('&:$%#;+:''%)&',A;&$%,B$%%*$(%&.$($(*%+&,H:$%'%&,=%&+$%*%%&%(%)#&+)%$)-#&,@)&*%+/*%;%*'*-%($&\
+item_this_is_my_runeblade_page7:60,109,162 %(&'%&(-**&-$$+%$),D$&*'$-$/&'+'&(,B$((&/%-*&:$'$*',=&%'%+&?%%%%*%&;$&&'*-$&.%%\
+item_this_is_my_runeblade_page8:81,121,192,216 %*'&&'(*%+%)$&=$''-&:%*%,B')$#/*$&)%*$,B%*$.%'/%<%%').($-&%%,D$%'$'%/,<''&:%$$&%/%$+%('%-$\
+item_thukmars_intel_page1:17,47,119,174,229,269 !'%,G$&*%.%*,B)&.*&(&#(&(:+$$('*,R((#%.&$(&&$(-$$/&,F$%'+'%*%(;'%'(&,K$$-$$.%*/,I&:&+%+%>%''*%\
+item_thulgorks_orders_page1:33,80,128,140 #&.$$$('$,L#&$&%)%:'*'$%&'',@%&*$'%*-&()%(%,G%%),-\
+item_thunderspine_nest_shopping_list_page1:0 #<*)'%;:*:+=$;-):-+.+&A$'#/:*+(\
+item_thungrims_instructions_page1:96,127,169 #?(%%(($)'=-&+%$-=$$++$%;,D*+%$-*%,@'(&?$'%/$$%#,B($=%$+&;$/\
+item_thurmans_letter_page1:40,75,122 %++#&+&(%%-,@$&%%'$&($*/,?&$(''))%&$%+$&($,D%'-$'(*$%+%+(&&&&%'\
+item_thurmans_letter_page2:50,174 #$'&)&$*'&%.$-%+%,?$+$%-+(:B%)%%&:$(>&%+$%(<&(%-%+$-&/,*$&)&->'''.%$\
+item_thurmans_letter_page3:72,126,158,167 $.?%($+&&&C%$''$'#)%%,D$%&&'(&+%%%/%&&$&(%,D$%&'-)((,C&%$,+$&)(&+'%%=$(#)(%/'$:)&%'''%%\
+item_thurmans_letter_page4:20,52,85,134,228,271 !(*',A&($($&(%%'%,B)&(&('$($,E%%&$'%))%.)+$$+,B&*$(-*)%-)%<.$'->%)))$&),D%'%*%%'((%%*$$,F(-'%$\
+item_thurmans_letter_page5:46,104,147,182 !+)$%$%(%($.'$%,I%(%'%&((:?')&/%,@(%&*'&&/$*$&,E$%)(&/.,E'$&$-%%$+'\
+item_thurmans_letter_page6:15,31,59,94,133,151 !$%%,C%$,G%+*'(,G)$()$(#&($,H$$&;%$%'**%',@&&)(&%$,))&&*?%$&);\
+item_tiffin_ellerian_wrynn_memorial_page1:59 %*-+($.*$;$)&'#&,D%$'*&;&%())$%\
+item_timeworn_draconic_tablet_page1:27 #)$%++,C$+%$&;:$A&%+*%%\
+item_timeworn_journal_page1:41,79,178 $%-$&-$%'*%((,@$'%.=)+$,A&*'=$)&$..(#=%$$&)%-$)'$+$$+%(%$,B&*($<*%%:*%)/%)$&$+$+%$)&'&(%)\
+item_timeworn_journal_page10:99,163,188,268,330,390 #%):%%$)&*?%&%%'$/)%$&$*/%%*+%+,F%+<*+%%'*&(=($(,E(%%/$%%,@+%%'$':)*:%*)%'%>%)$)%,D$%&&&$*.&'$(/%%&%(&*$%,B%;*$$*-)$%'%+%*+%,C$*\
+item_timeworn_journal_page11:73,148,186,245,276,357,409,447,518 $$*)<%+#+*#&(<'&-%+,G$+-$'(---%)$'/'+''&%%,C%&$$)%(&$-+,D.)%$$%*:-#%(?$%*,@$-$$$()%'&,@(?&-(;'$%)$(*+%'$)-%%(,D$./@$&($&)(%#(,@$')-%)&($(',@=#$')&$%+?%'+*%+)$),D)\
+item_timeworn_journal_page12:42,96,180,297,328,338 #$')$()'&-%$'%%,?$(-*''$)*&%;$$),E%()$$+)('-%+-;:)$*)%'$,I?%$&$')*&)%?('*%$.>*-&)$$*(-$%))$$,B-%*.'*$,=)%%,(\
+item_timeworn_journal_page13:92,167,219,247 $%-*%%-%($%*)#&=*#)+#&*%%;%%*,D(**%%%$%.'-%.+&$$=$%'%*,B+%%/.$($'#)$#*($,E(&$*-%,C#&$%)$/\
+item_timeworn_journal_page14:98,156,218,253,308,355,396,419 $#-).%/)$%*'$**(&&('/&(%(($$-,K&&$$+%(($%/$>$%*'&$,B$%/%$'($%+@%$)(%(&+,@%/$&)'$&'',@<'%$(&-)$(:%'&',B((&((%:$%()$+,A%'&)%*))$%-,D+$%%(,D&$&'$%\
+item_timeworn_journal_page15:53,114,138,204,239,286,315,343 %$*)+$(?%%'%%%'&,C%&%&'$*+$$'>)%$*$$+$%,A%%(&($&,B$%*-%$)%+)$)+:$)-*,@#***%&)),D%*&+)$%*+/)$%,@'&$-%%$&&%,?%$))%*&,B&'#&*&(%'$&$%\
+item_timeworn_journal_page16:84,125,141,224,304,352,395 $''$=%%)$%(%&%:%&%@%'$%/(%$),@&$&((/))&%$(,A#%)&,<-%%*$$'?*/+-.*'%%)-&$,E&#';$-(&$'$)%''$$(%;*%&$*%)&,A$%'.%*$$(-&%%*$%,@%%&:&)($**)%,@)%$&*%'\
+item_timeworn_journal_page17:99,171,254,337,389 $''%>$';(%*$%'B&(*'$$'-$$%*$%),H%)&'%'&;&$*)%(>$*($)#%,D&'%&)+--')%(%((''<-$*),H&')($%$('$$+%#**$;-%.()%%*$%,B#$?#%-%$$+*&*#%)$$,>&'-$&$&$)$*%;%)(&(%$\
+item_timeworn_journal_page18:72,121,151,204,271,340,376 #&'%-$/%'%.%$'+$$.&%*#&+,B$-($%:)$)$$)*$$,D*'$&'&+,D%)**%(-%:%$+('$,?&:$&((:-)&:%)%*%),B&*%'$&:%&($)+/-')&#.,?&?%$'.$%,F%$))'%%*%'\
+item_timeworn_journal_page19:68,133,186,232,284,366,386 #&(%)B#%%'%($&(.%($*)),>$&'$%;-+;*+%+%%*,F#%&-$%<.(%&'*-,A&+(%$$%'=$)),F%-'$$%#+.&*)*%(,C$-(--'*&$/)+')&.&)&'%%+,?$&'',D#%%)($$%%')'%%\
+item_timeworn_journal_page2:6,24,77,159,179,203,241,276,327 $,+/,F%$(#-.'%%%(&)$&''$&,@%)%-$($$((/'%%($$)$:%&($*%$$:,A%$%&'$(,=%':,F$$)(*%&&)$$'%,B'$%%*(*%'$&,C$%%%%)$&'$'(%:*-$,C#%$&*$$)=%.%&$;#%&&*&*&&&&$(%(+?&''*&\
+item_timeworn_journal_page20:62,124,218,259,361,400 #%*.&:'$%&%:%#+:',C%)*%%%(%((#%*$$(*-&*$&,@$$)%'.)*$$$?$''()$)%=+&*$-%$),C%)$$*+'))(%$,A&$'''*&'')>$(*$+#&$$=$&$&$%)*%%$$$'&%%&,D$'%+%*)%$;,B%&()'$(&(\
+item_timeworn_journal_page21:64,115,185,228,274,297,316,365,420,455,527 #%;=%-&-=&$%($'%$'&,=$&)%=&*$$$&((&#)$,A%%(()%)&=$$'+%&&$$-$+$&,H$*$%%):&#%(#%&$$,A)%++%%%&%'&'$%&+,>&$++,C$&$($$,A$&)%$&+&#+*)&$$(,D'%*(+$(&$)&=;+,=*%+--($,D$%%%$:='%/+)<$&*($&,E($%)*$($'/\
+item_timeworn_journal_page22:60,96,161,182,203,242,287,301,310,331,369,423,455,480 $&(&*+'+&$)%(.&'(%$,B$$'&%)%$$)$*,D%*$(+&+%))$$<'%%+$$),E$*#&'(,=&$%($,D%)%&$%)/$$)%$,C$-(;$%$%>*%,A&%#,A$%&,-;#,G$&$:)%%&&$)$,E%.)&?&&#)%)$*),B(%('%%'%(&,A%'%'+(,A#'($%)%<$%('\
+item_timeworn_journal_page23:108,158,205,279,337 $&(%<*(?&.&%.%&+)'*>(%$$(+$%)$%,D#%&*$$%+*/&%**%%,@%)$%)-$%(&%(&-,E$($(-&*/+%(&>&$+*&+,D$%%/$*($&%.%'($+%*%,C#%&+%&(&$('$$%)=%&$*$+:'&\
+item_timeworn_journal_page24:98,125,175,232,310 $&(%+B$++)&-%$:-)%+%+&)&&/,A%(&*%$',D#%%&$&'%&$:%$&&%%)%&$%,>*;$;*'/%$-$(%%,D$)%'(++')%%A$+%<&'-%$,E%#&%&$#&'&&$%=&-&$($$)$&)&(&\
+item_timeworn_journal_page25:50,128,168,189,242,316,355,392,416,475,516 %&'&'*#%($$($$-(*',@)%'%.;$+%.((%%($$)'.($%,G%(%)-%'-(%,E#%%%#),D$%);%*+&')-&),C$$<$((>')'.=('))%),A$)$$)(%&)%$+$&$,>$A$&%*(&$,B$%&.%',C$&).%$)*;'.&*($,C$+)%'#%+%$((&$,A&#&%($%:%($'**&$+).'\
+item_timeworn_journal_page26:88,196,233,275,371,401,452,503 %*$(.$%(*+*;$'))%$$+/%/'$(,@%.)&:%#*$$*)'/$'$('$&@$$%&&$;&#%&+%$(,B)$'):#'&$%,G&-*/+('&$,D.$-$-%()%*:)%$)$**$/%$.)%-*,D''$$:$'$(,@$&*$+$$%)+$$($$(:,B$($&%)-$**:%*,E$''%-)$%$&(&&%\
+item_timeworn_journal_page27:27,47,58,124,164,185,201,267 &)<$%),>&%($&(,<,A$%'$:'$'$&('%?$*%$.&&,E%*/&>$'%'$,@/,K$&$&,A$%'$*%)%''%+<&*(%+&$&,C$$%($**%+\
+item_timeworn_journal_page3:88,158,211,277,333,391,432 $%.-%$++#.(/-$-*@%(-$&,C%('$$$+%$-$&+'%<)%%)-%,F%-$%/&$+/*%(%%%,E%)&<<$&(&)&($-(%)$,E$%'%/%&'$>&&&$.%*,A%(-'$)%'>$$&)#%&*,I$&$)='+('%,D%#&.#&+%$($&'%*\
+item_timeworn_journal_page4:97,213,279,326,413,443,482 #&+)$(*%'&*&)$$->%()$$+)+'()(%,D+*%&*$+:%&'$:*?%%'&%$'$)*+&$-%$$$*++&,=$%($+:$%*/'%&%$$$())%($,C%&$%**'/%$'+%&$$,@%$)'-#%'>$&$&$.&'':+%+#&)%&'$,B$$*&)$$'+,@%#%&%)'%&)$$$+,C%$*%*'&$-#%())%(&%'\
+item_timeworn_journal_page5:110,166,212,276,329,394,469,492 #$'/;$')%%*'($+$B%'**%#(%*A'%&%(&%,@'<%(%(&%$(+'%&$+%,F&$*'%''%<%%'%%%,C%&&'(.%$('%(>-&(*),>%'%&&%)%%$-&'*'%)$(,A&$*$-%$<%*<$'&''%(%%,C&:%'&)&&&$*('$&<(*')-,F)/$,E$$)-))%'&$$*&-&#'*$(%\
+item_timeworn_journal_page6:82,145,203,304,374,455,506 %$:.%*%(&'&)$B%))%/-%),B($++;$&($(%&#'.&-$),@'$)+%'&<%'&'%&)(&',@()%=$$%'.+$)%;)*(#(;-%)%*(%'%$,B&$)'$)$-'&%<%&''%$'(&&)',B''&('#%'&&$*&';$$($)$#%<')%$+,@%&%-#'$&%$@)%$$%)%,B(&'$)%$((%$&\
+item_timeworn_journal_page7:44,108,177,229,259,292,368,434,475 $%*+%&(/%&$%'$,C%=$/-&?(%$&-%$),F+$)%*)-;)%$)(*%+*,G'-$(&*%)<)%&#),B'<%$%$$,J&(%.$(.',?(=$%'%$+(/)#*+'&;&&$*,B'($$'%*$($=)$+()+%$),E$$%($/$(*&$+$,C%'(%&-$+\
+item_timeworn_journal_page8:55,124,166,316,380,421,463 %*$&(=&)'-&&&)%,D$%%+$*/&%=%%*$$+-&)&$,D<#%%&&'+$&$),E$+**&*=%'$&$$(@+*%$>'%:/+%(<%*)$:&%+/&*$,C'$(*($B)/%%%('#&.,D$%'#)$$-.)%$$%,C()/%($$$-*,G#%&%)&'.#%$(&#&%&%%\
+item_timeworn_journal_page9:49,131,190,261,349,405,447 $%+)+&%&$(;'%'',?$$)(($$)'%$$);$)&(%%$)+-&'',I+$$($%&)&'$<%(**%($,C$$$')$(#';$&#)%$''+')($)$%(,B%--&'%*&+*%($%&/+:(#+(%.,C$/)%+'$&*/&(%')&,A*$&()#&*/$'*,=%$$($&-%$$$&%\
+item_tinkees_letter_page1:12,46,78,227 #&,?&+$$)*$-,F&%%-$(%&%,G'&$&#?$>>$C;*)%(<%*$&(%=*$(/$&&&&':+%&%'($&,*\
+item_titan_console_page1:60,99 !'-.$(%&@'&$$+)+&,>($*%&:%%%(,J'#)=%+&.$:$%;%R&$&+&&\
+item_to_king_varian_wrynn_of_the_alliance_page1:56,110,147,206 &<&-:%$''&/&(',A'%*'&*+*%&&#*)%'&,A%)$&*%$**$$,D&%)%$%)%.%$&$%>%&%*%#,E$(%&&-%/%$\
+item_to_king_varian_wrynn_of_the_alliance_page2:60,99,142,183 #-.$++)($((($%)$%),B(>((((%),C$$'%$*%(;-&&,C''%&+%%'+&&$%,C%&%%%)/$%'$&((&$@%&%%'\
+item_to_king_varian_wrynn_of_the_alliance_page3:36 %*<&'%'&',B=/+\
+item_to_thrall_warchief_of_the_horde_page1:47,108,139,195 $-*.&$)(&)&)',>'&-''*+)&'%$*)%'',H$)$&*$$)*$%,;&%*&%%*$*%$'$%?$'&($#,?$(%&'-';%$\
+item_to_thrall_warchief_of_the_horde_page2:72,112,160,211 !/:$*.))$);'$%)$&),L*:)*((&),B&$(&%(%(<.&',H&(&&/&''/''$%,L')'&%+/$$)$&))'$>&'&&(\
+item_to_thrall_warchief_of_the_horde_page3:33,69 #.+')%)&',;>.+.,E(*&-$)+%%$&&#('&&*%.'$&+%\
+item_together_we_are_strong_page1:40,90,142,251,325,374,424,460 #%)$$**%&%+&&,B((&+()$-$*$/%%&,=&$$$:%'*($:%%$%'&%&,>%*('%>%)&=%$+'$-$%/'>)*%)$*$&*,I-*=-$(-&%(>$$*-$%+,@%('($(%')$//$%,E+)'#&*-$$*(((#%&,A$-$&)$%(&'),@%($>%-$$(+%)%$%\
+item_tombstone_page1:0 #:<\
+item_tome_of_blighted_implements_page1:0 $*%)/$-&(B&;#%*$\
+item_tome_of_blighted_implements_page10:23,60,86,126,135,152,179 &$'+,G%(&&=)%(,F&(%-&$&,@&'%$%$*%*$%)%$,E',:.),>''&%$.$,B%(*$$+%:%'$'+\
+item_tome_of_blighted_implements_page11:100,190,258,300,339,402 %<%*:);'%%)%'&+<-&<(.$.,E$%&%*&'(%C%%%&%($(%%&&A%)&&&%)&,@%$-?'$''$<%(&%+*%:,C$*&;$$(%&/%*,=*)%+%%.-%,A%+$&%*(&=$%)(*$($%%+,@(%&&&+%$;)%*('%;%%(%)&(\
+item_tome_of_blighted_implements_page12:96,130,177,261,285,313,354,431,500 %=$-:))%B$.<+<%)%+*%%,D&-*$/$%,F%'%*&'&;%.%*$&,>&&-%$*-%%%%*/$>:%$*$/%),H(-%$&,D%++%$%,G.&%+$<$+$,F%&%++$$+<*%-;$++$*$$),C.+'$$<('<&'$':)%%%&,B%)%+-&%\
+item_tome_of_blighted_implements_page13:40,116 %$%)*$>$&(',B)$%''*$+$;$&$%(%;%('%((-,D$*$(/%&$&)\
+item_tome_of_blighted_implements_page14:79,111,176 %@$+A((*$/>%(%):,D$&#%&'%&+$%,C/'%:=$&*%.%%'%&*$(,B'$*'%&A$*#'-%:%&'$&\
+item_tome_of_blighted_implements_page15:85,232,250 $/(+&B/)$*--%$%*%$-+$%,B%*(+%&<%$+%+)*%'$%/$&$'$%)$=&$%)$'#%*)%-A*&-&-&,C.%,C$%&$'$))$()&'$-($-%:\
+item_tome_of_blighted_implements_page16:109,201,265,299,358,403,428 %=%+:)*(/&*=%$)--&(%A''$.,E.'-:&(%%+$%(%*#$)*=$$($$$/),J*'$:$:%@%$.%.%&*,A%%--&'%&&,A''%*%$*)&%$+%;&)&#(,A&%);+'+((+,@$)/&,F)('&$:%.)%:%+%\
+item_tome_of_blighted_implements_page17:100,166,197,233,323,341,402,427,439,475 %B%+/(A%)$$+&$=;$$*C*,F$$%(/%&++%-%#*)&%=,H%%&'$+%/,B$+>=%$$,B$+/+$%%%($'$))%)%%$%?%$&))'%'$($%,A-&%,A%(*&'+<$$>%%&%$)&,E$&)(%&&,A%,A-$%(%'%.%,H$'%($\
+item_tome_of_blighted_implements_page18:61,113,200,262,300 $%)$$+-%'$/$C&#'*#%,@%)'$)$%()?$*&&*,?%'):&);)*$$*//*C%-%,E)%&*$*$(=&($)%)$-,H&'./)%$.,B'(%%&*&\
+item_tome_of_blighted_implements_page19:83,194,273,316,414 $%(#$;*&($($.&/&+@(%#+'%%,A-%$/%<;$%$%<&$)%.%+<+%)-%'&%++,E/(*$*&*$))*;/(%.+$,I%&&%$%;*$&:,H%%(&-*/(%<$%+*+(&'A%%+%'%($,E/$&&%((%)$:)%=($*$%&\
+item_tome_of_blighted_implements_page2:73,122,170,231,356 %?$+A&%'$&)&$*%%+%&.,C(&$('%@&%*$')%$,@.+$%'%$<**&',B(%(#&</*$$%*:%&.,A$$;#%('%?$)&%'+(='+)&''#*;$:A$(-*%&,A':*$)'(\
+item_tome_of_blighted_implements_page20:91,146,178,196,278,339 %%($$/(%@&%($*-'%?;$&&%=$,D%%.$&)+A-&.%,B'/%(%%($%,D%*&,A(%)&'%*--%*-A+*'%+&),D%-*%.$$')>.&$)'%,B%+%*$\
+item_tome_of_blighted_implements_page21:56,174,232,287,372,434,523,533 $%*$$/+)/&=$%%&,E#(+)%-$%+(&/&*%:*%-A%)'(%);'&(&(,F'-.(<*;'&$),I=$%+&?%*.(&(,A-/;-'%%+%();$$+/)$*&%,F(%;/%>&-$+$.%%,E+%&%$)$$&</:*$*%+(%%)%<*%,E,C&\
+item_tome_of_blighted_implements_page22:107,160,209,265,301,385,441 #%'$$<)($$*$.>$$-*&?%/:;%%(+&,@*%(*$%-*/%)&%),C($'&/%$))%#)%-(,A&$*.&'$C.+$$,K$%#--$$&($'%%,@$(<$%+:$:*<-$)-''+&(,E'%$)-&%$*+%+%*&((,?$/.$%'$?$%%.%\
+item_tome_of_blighted_implements_page23:47,105 #%%$''$*?$'&$+$,D//&-D$%&$&''%),A$-/&;&&&&%)%\
+item_tome_of_blighted_implements_page24:83,115,202,231,253,366 $%($%/)<%+$%$*$<)?*%$.,D$%+&;+,E&*:/E)*%&+</&')%$(,G.-$%+&,A%)*',B&&.%$+*$%:$')%;%&%<$%'%$)%($%&*'$((')%%*,?&(($*%*+*&.+.%-A&$*(&&$&'%\
+item_tome_of_blighted_implements_page25:33,82,124,171 #&*/-$&,E$&&&A)$$-%%+$%,E%'&+%<#%%$'*$(,<&(%/$&($;%$'$&$,E$&%%%$%-%(''''\
+item_tome_of_blighted_implements_page26:74,163,255,305,396,464 $%($$:)(=*&-$*&:%+(,E$<%%$/)*$/)A$$)+*$&&*$*),C)%'&$+%C-*)$'-((%<&*)%.%,A%+&*(<*+/,G($%%+$-/%(*E$(&?$$''$((%)%,F$&($+%$)&</)-)%%*$',D%'%%&$-.\
+item_tome_of_blighted_implements_page27:63,129,203,318,338,418,464 #%'$$:(+*&?%(%'$:,D$%)+$(.%'%+=*%.$-,D$%''#+(($+&'&?%$'$%<-$),A%'%*%)%C.($*&'&--(%@%$&#.$.%+%**,B%'&%(,@(%/%/&(-$%+@$(-%((%*&,D.--&;$#%+,J&#))$%/$<\
+item_tome_of_blighted_implements_page28:142,256,338 %%($$/)&'+%$$:$+C%*$=(%))$$(%+.D-%+'$'$$),F%.-&$-)?'&?+%A%$.$%(%)$*<$%/,F&/&$%+(&-<%B$&&+$*)+'&,?&*%(&.$$&%+/&$$&*\
+item_tome_of_blighted_implements_page29:51 $'#'+<(&.&/&,F+$-&(%'$://%%$&*\
+item_tome_of_blighted_implements_page3:117,146,211,300,350,463 %;%*:*%)$)%$+C.++&>.+($%%+%($,G&$<&)%(,?$..'$)-&$(;*$$'%#&),E%.**%)*%$);&'%)+%A'-$$)&,C'#%)<&*>+),E$($$<.)$'/*%%)$*@%''#%*$)$$;;-&$$&,D<-$.%$*$$\
+item_tome_of_blighted_implements_page30:140,187,243,296 #%($%/(*&&*/?%*+/)$.*&&')&&<$%+%(-&*$*#'*,A/+%/$&$%.$$*$$,A(;--$&-++%(.,A%(%#%-$%<$(+%%(.,?$.$&$)')%&*%+&**<%*:$%+.<'/*-$%\
+item_tome_of_blighted_implements_page31:105,197,283,401 #%'$$/)';-)%&$..-%H$%%/$%$*$.,D%.<#+*$&*::?(:*%#+%%+,E&::$')$=-$/(:%#)()$$&$#/,B%**-$:%&/&'+$B%:(&>'$('$&/.%$/,D(%$)-@*&&*$'%)$'$%@.%$'%\
+item_tome_of_blighted_implements_page32:82,151,281,393 $%'$%<()(;)$$$)+=%&:)$(,A$;-%&+$%-%-->$$)%%&,B*'*')>$%)%.'$:..%*&/&*:.%%*$:$$-;,D'.*$/(&*)#+$=(=&-($(%'/$%*-(/,B%.?+$$+.$:&$(%%&&\
+item_tome_of_blighted_implements_page33:43,124,205 %$)%-)*%&&%'&,D$&+$&($:'%*#%'#&>.%$(%*/&$',>%*('$)$>/$+)=-)%*)'$%,B$&/&&$)$&\
+item_tome_of_blighted_implements_page34:109,166,263,348,428,451 $%)%:*-'$'$%.%'&)/%%-?+%'$*%%).',C%)%D')&''$+$%)&&#,B&)%+))=-%**'($+'$'(.'$<%'%,I&&$/%&%*&$:&'&/-$->$-%'%,E-&*'&%+/&*>&*)$+.)&%,B%(*',E$%)&%))-%&\
+item_tome_of_blighted_implements_page35:87,186,266 #$*$>)-($)$$&$B..($()$;,B$&$')$#++$(#:&$++%:)$=$$&+($%.$%),B>%*//%.&&'%?%%($'%/$),=$$'%++?.(%&%'%*\
+item_tome_of_blighted_implements_page36:98,197 $)%+%*%*#*%&*(**;&&$(='&'#&$*$$),A'&&$)(+$%(/;&%)&(#)&%+%'$*=%)%+,C&$*&((%+$$-/%)$+.%.+($%&(\
+item_tome_of_blighted_implements_page37:88,104,165,280,381,412 %$*$>)(-..(%'.+-%+%#-+,@%%%,E:*$--)-%)--&#),B$&-%-.'')$%'(?*%%%)$<+#*%%%($*%)$$*+$,C%(&-A$(>/#(>+%''$))%$&($$)+$,D'&)%(+$,G)&).\
+item_tome_of_blighted_implements_page38:70,158,179,278,380 #$*%=)*%+$/$)$%*)&+%,D(-&$.::/%(&#)%-)%)*&('%%*,?%$)$(,C('$'$&=.%#<$'%:/&:&&.$)$($$((%,B$%&%'$<&$'/%)--@$&/%;)'&&*$%*,B$&\
+item_tome_of_blighted_implements_page39:47,98 $'-&%$-:%%&(%%,D%*%-&*$*%($%'*.,@&%)%*)%/;$+%:.$$D<<%&>\
+item_tome_of_blighted_implements_page4:83,172,240,350,426 %=%+=)';'%*B'$/$%(%),=:)&%(;?%%&*'$>%'%'.&..&,<%(&'%+/&%%-;).&($&,E&%>/*$(((>/@&'*A&%%&++%/&%,@%('+%'+%>%$)*%-%'+%%+$,D%%)$-((%;%(*&'/(\
+item_tome_of_blighted_implements_page40:89,196,215,250,270,301,368,399 %$*$=(:$*$>%#*%.%(C$+&&$,B#&+%+)$$-?(*&%(:B%%)$<%(&$*$%(&,@$%$*,D.%)&$$'-%%,A&:%,B*-/&%,F%-*%'%'+($=%&%%)$:&+,=&)%%$(-%,E<%'.+$%')>%)$'%$.-%#*%%\
+item_tome_of_blighted_implements_page41:94,166,228,263 %$)%;)*%%*&:+%B%$))$++%%*(,A%'':%$(#%(>-%-%&+*&%,H$$&$($$.=&(%.&)&<,C%&&+$($(/,E(%:'-%%$%&%\
+item_tome_of_blighted_implements_page42:22,76,104,155,199,213 %&')%,B'+++=&%%$+*%+,A%#%(%?,C&)%%%''%/%$%%&%)&*,A%&$%(&$;$%$+$&$',C$%%,@'%%%+$:'%'$\
+item_tome_of_blighted_implements_page43:116,163,211,266 %$)$:(+$%()%?:'$-)'=-$%.$%)%)'-)*,<&+%%#))$&(;$&),A)-&$$')/$&)%%%%',@$&&$)$>%(%)&#)#%*$',A&$&/+%$='&%%*)<+%'(+#%\
+item_tome_of_blighted_implements_page44:92,141 &*<&*$*$$(+&':%$)*%*$<$$+%-,A$%'/&%*/$&*(%%%,A'&$'%%%\
+item_tome_of_blighted_implements_page45:110,169,192,228,327,362 $%)$B((&$*%>*$F$$+%+$$(*B%$()%,A%$$-*%?$.&&#*')$%&,A$&&&$($$,A$&+$$+$$**,E%.(%$+$%(;*.$A$$)%&*&$.'$%<,K%('()*$'$%,D'%.%)$?)%*<%%$'+%\
+item_tome_of_blighted_implements_page46:14,35,108,142 #%,D&$&%(%),<&%$-=&%(;*$)#&+&*&/&,A'%%&$$*+*),=$&*&%'($'#'\
+item_tome_of_blighted_implements_page47:103,190,259,322,371,425 $%*%>))'++;A%*%*$$*$@($%-%$,A+)%:+%-.<%*$/*&?%+,I--$++$$*&=%%))(+%$%,E$%($-$(:%#%&*%%*$*&%+,C*&%:$*-*%<,D&'&*&>&'(+%.%&,C'*%$(;%&&\
+item_tome_of_blighted_implements_page48:33,98,137 %-+%)+&,B.&-&-+&*;A$$*$%,@'&%--'$*&),B$%?$($-&%$%\
+item_tome_of_blighted_implements_page49:72,98,176 %$)%A')&%%(@%*$-&&(,E%#&$&'+,F&$()$%):.(%;%-&(-&&)%&%,A$''%-$-%)*.%$'%B*$=&$*)'&&--.\
+item_tome_of_blighted_implements_page5:120,159,190,281,325,356,396 &;%+;)*($($%>$*%.+(%**A$:'%'&'&,G%*$%%($+%%-&%*,.&+'$&+,J$%$(.%$*%($*$$($$(&'?$'&*(::,I$&(;=%*%$&%,D/*/&&(,=$.($%$;&-%,D$&%%)/.\
+item_tome_of_blighted_implements_page50:55,129,169,244,309,364,448 $*%'/<$$%%*)$)&',D$%$'&%;$+&*>$$%)&$*$.&&,F$-'=/%%,I;%%'%/<$&)$%*;''$%(&-,C%$)$()%*&.%&%&):+$$,I%(%$'%)&?%.%*%$'$%,B&%/%.(((&$*$@*%*++$%&$$+,D$%'+'$$%:$%&%)+*\
+item_tome_of_blighted_implements_page51:93,154,213,283 #$*%>(-'*%A%*(:*+$$*$:&,F$)%*&'$$)?%-%&)'$$),B%$%%$+$A%%&'$*(*'%%,D'$.%-;%($+'%?%(()'%,@*$$;'$$<.*($&&:'\
+item_tome_of_blighted_implements_page52:76,169,197,246,287 %=)%)(%'&%<;%.$$+/,G'/>:%$%)$$>%)$%%((&%+=&$*$,F%(%%&($+,B$).&)$*'&$%-%)&,@%$(&*+%'$-%,G%-$.%-%$=%'-&&%&\
+item_tome_of_blighted_implements_page53:30,92,144 %'%&'+)+,<'%/%%+$';%'(%'$'';%%,;%())*%%>$#&*$*$*-,'<*@&/$$*$\
+item_tome_of_blighted_implements_page6:148,187,213,301 %>%.B('.</&.%?%-%%&%)%.-@*%&(%&(%(%-,F&$)%%'&*($)$,E)%(&&%%&,?$$%+(%-+$%:?&+.&?*%*%*,A&*&)&)(%#%.&\
+item_tome_of_blighted_implements_page7:70,110,155,207 $%.)&&'%@$++&'($&-%.,>-%.%%'$'%.,F$$%((%'/+&$+$,E%+%)$$'($$*%&&''%'%,C&=%&'&*-)$$/%$+\
+item_tome_of_blighted_implements_page8:91,176,203,230,277,344,364,395,421 &>%-=))-%%'A$-&$'$*%-(,G&''-$*%)%&(-%+?%'$*$$'/*$%,A$(%/%),C%*($/,C$*'$.<%(($$+,C.+%+$%*&<#&/.$%:$%,@%.&,D*;-<,<-%+%%,F&(\
+item_tome_of_blighted_implements_page9:124,146,190,280 $@$-<)'&$)$C*%%($-B$*$.$&(&'B&$%,F$(&$,J*&/?@&&,?%:)&$/&*$*)&$?%%)&->+$+,D$&#&)&#%)$'%)(-%%*\
+item_tome_of_divinity_page1:51 $%&/.&*%:'.%,C%)$%.%$$&/&&&%)&B($%*%&\
+item_tome_of_divinity_page2:88,145 %)('&*($&)<$&'*&&).$&*&&*%$',F;/D''$'%$-$+%,?&&+%'*\
+item_tome_of_fel_secrets_page1:0 #($)<%+'/$&\
+item_tome_of_fel_secrets_page10:57,129,155,207,234,260,302,350 #/$$:):%$$)'**,J'+$+;&)&)$&?'=%(%,G(&.:,?//)&*%*-.(,D-/%$,I$%&$)%(%,B:%-$-&#.*,B&-*((%)&&*$$(,H.%'+$(>&%'&(&*\
+item_tome_of_fel_secrets_page11:29,70,100,140,155,170 #$%&':,J%*&%*$%$&$')(,H$%&&$)/%$',;$&%&&C:(,D'&'$',-%-,=/%&$*\
+item_tome_of_fel_secrets_page12:84,121,172,227,258,349,432,483 #/$$<)<(;&+.;%)%($*,H$*)&'+%-',B'+(+$%)@$'*%',@+?+(%$')$.($$&,F:&**&,E%%'%(>:.$;:>.#('%&)&:,C%$*&B.%&$**%%;*%$*-%*%,F-(%&/';&(',N$+&*'&(*$;/\
+item_tome_of_fel_secrets_page13:94,159,173,194,240,282,350,394,414 #;$$:):$$+';B$*$*'&&'+$+,F+'-)':.)<%%)%*,D($),;,W$*)%%((%-$'&',I%$+&)'&?&'%,B(((%:&&-(-+&'%$*%+%,B.&<%'&;'*,?$&#*%,D%%+)%&\
+item_tome_of_fel_secrets_page14:76,134,181,250,277,314,345,376,455 $:$%:*)&#(C(:%'(%&*,C$%'($-.$$.(%%-+,M%$*$$-&=$*&($$,E.*)(%A:%));%%(&,C'&:,L%&%+%:&)&(%,=$*&$.*%),>'++%$&,K%'+%(&/$$%;'%A%%+$&'$)%(,D-&/&.%&)\
+item_tome_of_fel_secrets_page15:52,141,165,185,211,245,283,361 #:$%.):'<+%#,A$&<$&.$&*$$&A$(&)&&*%(%%%&-&%$',?&/$*,C&.%*$,/.**(,@*)%.%)&*,>&('+&&)'&,I'/'#)$:=&%%:*%&'%*%*$',C$&%%')$&&%'&&&-\
+item_tome_of_fel_secrets_page16:72,124,182,222 !%-;%-)$-&(%./)$($&*,A(*%+-$.%*'+,J%$'%$/&(%+($%*+.,J*&&;+$&:,D$&;&$')')%&($$\
+item_tome_of_fel_secrets_page17:98,134,163,222,240,297,357,398 $&:@->$-/%+#'*/+$(>+$,E(+*&)&*&,C'+--*,<+*&-('B%$+%&&#*&,?&$(&,A'%'%);$&-&%<.(,C%(&#()$-A%''*%%-(,>(.@=%&%,A%&&\
+item_tome_of_fel_secrets_page18:98,151,223,265,317,390 $%.<((;-+%*>+%.(%(%(&$,T&+*&&$)%?(%(%),B&&.%=&/--&*;%+%,L./'&)&(&,J(*)&+'(/*'(&,E%+.&))B%-$(%'+&)%-$$,@;*++.%-(.%*&'/%\
+item_tome_of_fel_secrets_page19:45,84,193,274 #%./'/'+$',F)---$)%*,A$+*:..%@%%%-(%-/''(/.+&'&%,K$&(<($((*&*-$=%)--/#',>&*')%)#\
+item_tome_of_fel_secrets_page2:39,65,126,193,227 #<$$/;),E%&%*&%%),?&(&(&-%.&$*&+&'/,G(-$&%*@/%&*$'*.,I%&&%')%/&,D&&&&$/$:\
+item_tome_of_fel_secrets_page20:67,142,202,218,258,295,340,356,396,464 #'-/(*(%%$%+.'%*$-,G%-+(-('(-%-$*$(/$$($$,J$'#%)+%.*'%+-*%(%,F$%'',>.*%-'$+,L%(('$%.+,K:*%)/%(&'&',@'(,C$'*+'$)%&%(,F)&$$(%-&/*-&)%'%/%,L*($*&($*%%+:$&))$$+.\
+item_tome_of_fel_secrets_page21:71,147,226,269,337,391,456,489 !&->)(+$%:)%)+%&.,H&%%*(%=-)B$'+&/)&$,G;&*($)*'+%%&(%&<'&&*$,O&:('%+/&,L)&.&.*E>)%+&+,?$-%'%-*(%&*%+,N:'%&-&()+)%=$&&&/,=($'$-&+%#,G=&'%;\
+item_tome_of_fel_secrets_page22:83,132,239,273,312,394,449,504 $&+<)*+%$:.($%/$$D-+%,/>&:%.',X%-+%()';-%(&'+%/%:%C*&+&.&,E)&-($.%,G*$-)'$)%$&,H%.)(-A&(&(/%%*(/(,S&;-&%*%-+*&),F(./;'%'&'-(&,G$&&('\
+item_tome_of_fel_secrets_page23:58,126,165,258,293,352,406 !&+;(**(($-+'&+,=<&'+..&@%$--(,G'()/)%'%,K+%<%+))&-=%(&'%%-:#%(#'/,J';%$*%/,D&#&*:+%%*$.$.&%',H$&=-%/%)+/&,F%$(&&$(($*&%)&\
+item_tome_of_fel_secrets_page24:61,102,141 %.)&+$;%)*=&$(,G%%-=$-)',G$-)(-&$+,H$&D$$&&%%(%\
+item_tome_of_fel_secrets_page25:72,172,224,291,354,410,441,506 !%.<(*'&*%*'+<(%+,F(:-'&%-:+-$+$&*'%?%:$%%.,M*%*%%*%%(%:$)%,K<*%./%'*+**%&&-,E&&(%&-;%$&-*$.%-%,F:+%'&(&+=%$;,E;.',L%*%.$*(&$&:%+&.%*,J&/$&((%\
+item_tome_of_fel_secrets_page26:66,125,193,260,281 #%-;)';)*$$*):%,I%*+)+&)/$')*%&.,A$&+/%%);<*:%(&$,K:+%+&+>%%&'&-/%,F%+%-*&,(&$*/+&>:*:&(()$'&\
+item_tome_of_fel_secrets_page27:n46,119,137,177,244,282,335 !.%$+-%%/<,E%&$&&)%+.$?%'$/''+'$,L:-,:&:&&*:&./,)B&:)(<<&**&$,G'$%'#+/&(.*%,*A$&$)*((+&')((-,&#\
+item_tome_of_fel_secrets_page28:54,98,153,229,272,315 #&-;((//<,J$%-%($-$%)--%,<'(&=.&)&(#&*',K%-)&-((%)%/*%%/%'+&,O&:&)%)%;&%',?'%($;&&/$&(,F%%.'&($/':+\
+item_tome_of_fel_secrets_page29:90,142,185,286,357,393 #&-<)*=(&/<%/&.$.$&,N'-%.%+)&%.-,I(&(:.-#&$,J%+.'*)%%+E>+;%.%-$$).,L%//&=%%$C(&'%%*%,N'&$'/()&%,D:'&&)<+#;+(%*$--%&':\
+item_tome_of_fel_secrets_page3:65,115,140,224,249,338 !<$$?-;(*(&'.,K$&&=$$%.)-'%)$,A%&%+&,H%*$'*';-%+$&*&=%*'(&''*%,C%*)%&,D&%&-)'%)%%-$$-?%&&<&%+$*$++,=&#(:(*(%&%));\
+item_tome_of_fel_secrets_page30:90,157,241,289,350,410,482 !'.?(.(*$>=(++$+:,L%'&-E$&'%$&:(*$.),B-%+*$&@%*+$%.$+%@%<.,=%+$))&*+%*%'&+,=+-/$&=%+('/,N<*'.*)%)+*-&(,@%/''&/&*%-$&=%+=(%,A+&$+'>%+%)*$<-%\
+item_tome_of_fel_secrets_page31:41,69,101,151 $'&$(.:)(&,B&'.$%-$(,<$'&%%&%*&,H'*')-%';%$&.%-&,)=':\
+item_tome_of_fel_secrets_page4:64,148,168,211,232,302,353 #/$%:(;&%'*&./,K%&'$)**('%$)(.;%)&(+<$*,D$%$),F'$(((%:$$(&'$,F'.,G$(%(+&*(/(+$%')(%%-$-,?%:('&$.$*(-$$,H%+($)$$';*'&+$+\
+item_tome_of_fel_secrets_page5:79,103,182,238,275,337,413 #:$$A(+'.&'%('%C'-,G$&$)',I>)*&%'$+$-%+%/$:*),N).%('$-/+(;,I:*&'$:(,D($(<&+**%*+)(%,K(#+.&+&/$%)'+>&(.$%,H%%*)?;/'-@$&'-\
+item_tome_of_fel_secrets_page6:63,124,179,198,275,321,388,438,461 !:$$/((<'+)&$*,O&-(+%(%(/%%+$$*+',C-&.%--=/%&,H((%*',-/('$)..')-?)*+%,O%'--$)&;%/,D+'/:($*%@&?$',H(/$'%)<*)%/,@%$&.%,E%*<&/%%''+:&*$&$\
+item_tome_of_fel_secrets_page7:48,103,127,192 #**.*/%&$$()$%,@%(%%/$$)*&&-$:&'',>(/*%%&,/?-($-&)*/%%*+$#*,?:+\
+item_tome_of_fel_secrets_page8:106,175,218,244,287,346,418,500 #;$%:*/=+&-)%E(%$($-*#$*+,J%&(%+%-)$'$B&-%%%*)',B%/'&'&%&'-$),B$%))(&,D'$**/<.,F-&&)*&=%((':$(,D/$$*$%--'$);%+&%+-,J&:*$$*=%*$&%)>+%=&%($%,D'&($%<\
+item_tome_of_fel_secrets_page9:70,102,140,170,189,236,317,346,376,430 #:$%;*:)$+'$..-,I&*%$%%(#%,N('&(&)+%%(,D(:'%)$',?;&%%,;%%$/'**%-$'%),D%)%.$.*&?%.'-%:%%(/&+,;&--*+,=:+$%(,H'/-%+=&')*$,I$&*+%$-\
+item_tome_of_the_ancients_page1:0 !($&.$-&@):$%\
+item_tome_of_the_ancients_page10:126,168,234,302,376,445 $+$-*-;%*:*$$)#%'<&/G$%'*'*&%)$*%%,H%$-$)%*&.,N&&&%)&-$'%./-)$%),P$&=$-:$%A.+$&*-,A$&&(%%)&F+:%$)<%**,C-$*)+$%:$%))@&+$%*&&'$,'&%&$&<%(;-%$(@$)'%&%$).+\
+item_tome_of_the_ancients_page11:125,228 $*$.)<($%';%+B%($*&;.&$*-$;*:,O$&)%)**&)='/)D%+':$(:'%,O$%*)&/>&.%)%*<+$)%%((\
+item_tome_of_the_ancients_page12:130,252 $)$+)*'..=*$$(%(>)$$)A$&&(*.)%.%)%,L$(+/('.>%.&&$&*-F$+%*$+%%(+($($$,M+('%%-$()&.%&*@$/%*)$\
+item_tome_of_the_ancients_page13:65,210 $%*(*$%($%C&&&-+*,G+'$$=$&+%)%+-%%%-&$C%++%&+/?%%+.*%'')&'%,I&(('@%%+$-+%&\
+item_tome_of_the_ancients_page14:94,178,255,287,352,397,486 $)$;(+%$-$-K.'$'$)%((&$%&($%&,<&/%&(&'*$&;$'($-@(%((&',J%'%%&$&*%&+?%')&.$+*&%,M#'(#&%(*,K%$(*%*%)&./%<%)&-$$,?%'%'*&*)&($&,J*%)%%'$$*$+$&($&%+)%%.$$-:&%(&*,A\
+item_tome_of_the_ancients_page15:66,121,180,199,261,284,304 #$*$=&-'=%%)$(()%*&,@$'+'+%%&&&#?%%%'$,G)%%%*$$-*-&(&($+%,J%%'%,D%-$B&.')%(<&'%(,A'$'(+,@%&),G%'$+B$(*$&$+%\
+item_tome_of_the_ancients_page16:49,127,170,220,266,338,413 !%*%<)&.''-%,E&'%/)&&));*/*&#)&)%,O$*(+')&)$(&,H%+):%)-%')%+,C$;:--*,O%)+%'#((&$(#<$&(%)&&(/,H&$)&*$)-&((?..%&+$$',G(&.%'-)*$)%)<+%)*-%&\
+item_tome_of_the_ancients_page17:62,82,96 %&*'$%/%*+$*$*.%%,K&&'(,B&%,B/&$::H%()$):&((>%$*$&.)\
+item_tome_of_the_ancients_page18:68,100,150,191,201,214,244,269,288,337,362,390,454 #%+%@)+&$A/'&$*,I&+))$'&,G)%*%&&$*%&-%-&,I-&&/%+()$%,B,A&$,A&**+%,I&%&$-%,E%%&),B$)&(';*A%%&,D%(&**,A%%'+*%,E$)*%&*.&+%+&)&'=,E-&)%%&)%*%*>*&\
+item_tome_of_the_ancients_page19:65,110,150,168,218,250 %&*.-&%&)'-)'&*&%',E%**%'&-%+'%,K;$:(%')(,F%%'+(,+--+&'$&$+.&%'%,?-&()$'%*,B-'%$\
+item_tome_of_the_ancients_page2:103,138,245 %*%;%(''*$$//@$'&:&%@$;&.,D%)$''$+&$,K*&**$&%)%=%.+)&)E%/$(&%(*$%(,M'%)%+(&$+&*&?$$*&)'$(&\
+item_tome_of_the_ancients_page20:73,138,155,183,210,241,270,304,337,400,434,461,493,548 !$+$;():-=&/;,Q$-$$<%*%E%&%*%/,I&%&,E&%-(&&,G%%')%&+,A$%(+$&.,E%%&-&'+,@.-*'%*%,B&)+')$((,A-$$-/.+'%-&*'&,L)(%.'%%$',D-*&&(,C&-)%&#+,G*-)%*%&+*')*&$=,)C$=%&&*\
+item_tome_of_the_ancients_page21:63,81,228,257,292 $%*&)..)&%@.+$',A+&,D%(&)&)%(&/&-$'()=&'*$&.F$($'+)*$(*%%($&+++&,E&%&'$(&,K&*&($%-&&%&%,<''\
+item_tome_of_the_ancients_page22:77,92,134,204,251,294,371,469 #$-$?)**)**$B'**''%,@+&,=$+*%'+$%*&&&,C-A$&)-%&(//(*%',J%'(-.%%$$/+,J$&)/$/.)(&+,+@+&'%%)*&*E$*$*(&*&,>:-($(/&/%)%@$%%/*&&.)%%-,K%.'%)$$+-$$'$B$).$*-$'*+/&-$\
+item_tome_of_the_ancients_page23:106,143,205,243,283,346,375,416,444 #$+%>)/>&()>(-%%.A&*$*),H%;-(&+',E))&.%>'/$$*%%*,N%%'$(&$&&).,E%)*)%$-$$*,H/#.$(-;A('$**(,>&:&)&,G&(')%$)*),N#'-%''%,C&$($)\
+item_tome_of_the_ancients_page24:93,174,215,292,360 !%*%;);&$'$)-)%(#'@$*%)')$(%,D%-&+'$.+F('&);.*%,F&-'$(&(**,J&-%&)%%*'%+(-+%<*+%**,=%$*-%&&()*$%(E%'*,K-&:&&A%&*'):*%-/%.$+;+)*$&)\
+item_tome_of_the_ancients_page25:64,150,239,261,333,354,389,446 #$-%B)?&&$%''$%+,I&/'$*+'+(=&-(&%%.&/($,M**(&$'$$))F&+*-%&;''',P$%'($(,B%/''(+&/B%.&%)''$$,D&%%&,J)&(%%*+&(,B$%*%%%)&+&<%&(%),J'$'.$&*%%-$I%'*%''\
+item_tome_of_the_ancients_page26:66,87,138,169,216,264 #$-%;*/%&%+&-$'+%,J.)%,B&%(+$-&:@$&&&,@%%$.$(&%&,E&(($++%&:'$,L%*($':%(*'$*,H$&$=#-=$&()-*&\
+item_tome_of_the_ancients_page27:16,67,165,194 $$&#,C%''#*)&&)-$$*-,I-')+%-&&*D.*)(&*(&)%)$(&,K'$'%*&,J$%%$$)$@%(%&?(%+*%*&\
+item_tome_of_the_ancients_page28:78,155,214,271,289,383,430,443,468,490,555 !%+%=)-$**-%;%-%-%,O(*::)*-$%))$(%(&%=,K$*-(/;%)(%:'&,E%)*$$.-)$$.$;%,K$%$*,D$'&)%&<&&''%*%(+;=.%-+-,I'&'+/*&+*%,F&/,/;),I&%*&,F%$)$%-&*$?*&%*%+'&,G&&-('%@%&+*)((\
+item_tome_of_the_ancients_page29:51,86,113,193,217 #;-=($'$**%&*,<&)**%%*'%,A&*(&,O$)*+%%&$*;;*#()$%*%+/(,A&/&&%,B:.%%(()%''(%%+%$=..&$+%&\
+item_tome_of_the_ancients_page3:102,170,209 $)%**'%@%)$*&*$($/%+*%$-+:,R'*$$($%-:+(-*%)%'$-,E(($.&)%(%($,A%(.$)&A*#*&$--@&%.-+%\
+item_tome_of_the_ancients_page30:58,101,153,234 !%*%=)*$():%'(,K%%&&&$=&%%$)%$(,@$&'*%%+%-*$&)%&+,A+$--$.>%%($*&(&/*)%)$,F'+'$*&.-(';%(*%$*(%.%%+%\
+item_tome_of_the_ancients_page31:87,171 #$+%:(>%-(#*$$($%'-:%:.,G%C&-$-$&B)'%)&/*%:,G%&).$-%$$%+:&\
+item_tome_of_the_ancients_page32:32,102 !$*%*&&('),?'+%(&%&+%/*)%$$$(-$)$%*,?&%)%*(')%\
+item_tome_of_the_ancients_page33:55,152,171,240,260 #$*&/+(++%'&()&,A&$$%)*>%/$*-(+(.&-((&(%+$',L$%$(,E$-$$(%$<%%(='%$/%(%&,L%'%&,E(&&$-%\
+item_tome_of_the_ancients_page34:86,186,264,340,386,464 !$+%.(((-.(:(*)'*'%)(,O)-)+%-&':&'A$&-(-;$%.$(,N-&&/*%)&''%&A'&@*,L&&$/$)=%&+*:%(%<),O*/'<%'&&%,M%%/&'+%(&&&*$$*@%%&')$-&,D+&-)(%+\
+item_tome_of_the_ancients_page35:73,151,214,257,349,370,414 #%)%.())%(:(**($&*%%+%,@#(&)+;(%&)($')F)*(,I'&&*$'@%&)&+$'+,R*-')%*(%(,L%&-'(%/%/&F%&%/%-$'&)%&*,H&'&,J*&(#%'-&$*.,I$'&($%*%=%&&(#&&@$-\
+item_tome_of_the_ancients_page36:114,224,281,341 !$*%=((+;'%%-$$(*.%%<$&+&'$%&-.$',M%(:%)%-+B*$'%&%)%<&(.&')%*%'*),E'&/'&%*%?<%,O)*+%'/')%(*$&.',E+&(%$\
+item_tome_of_the_ancients_page37:106,148,188 #)(*':.%$#(/*J%+%$**$&)'/%$$,L(+'($*$&*,N*%&.$(&)($,G$/+%-'\
+item_tome_of_the_ancients_page38:66,112,136,149,221,314 !%*$/*?()+&'=%),E'(&*':%-%&*-%,-&$*$',H),A)%*$*>$+'(&&$;%%(+'&,D+=**$;$&<&+)%-$=$-%/,K*'%)&$$(:**$D%%%(*('>:\
+item_tome_of_the_ancients_page39:74,142,231 !$)&-)*<+&.-).$&**,B&:%.'&*)-%;$&((%&,J$&*&+&+'*.$'+<%+*&-%*..,=&($('$%(((.@-%$-:-)%\
+item_tome_of_the_ancients_page4:128,274,409,473 $*$-)>%$/%&+;-&&+$$/<B$$+(%$=/,L;+%&*%)$$(*'%&/)()&-A&&/%.%'><A%(%%(%',G%;)---%+$(*%($$(%-%$E.*''%+%>&)&(&(%/,A/(&;*%-=%//,I=<%/*%)%@%%*$+%)%.)%=$*%&($($\
+item_tome_of_the_ancients_page40:30,76,144,155,198,224 &%(-(%),B$(+&.$*%$%%)%,K'&''%(&)(&-$&'=$%&%%),H+'',&$%%&)>%((+%,B%))''&,D$.%%)$'%)*&).\
+item_tome_of_the_ancients_page41:73,167,241,283,379,411,494 !$*%.+*'+(/$**((($(),C%+<(..*$')B&$'%?/&&$&(&,D$*:?)'$)=%(()%-,P.'-%$)'*)%,C&)'*&%-D+$*)$$)-.=%#+/.,?$&#-))<,@(*;&$?%'&%))%$**&(*:%'&,@&)(&*\
+item_tome_of_the_ancients_page42:58,141,165,225,272,313,371,413 !%+%<))(*-+$$)(%,?-(-)?+'%<(++%''-$.,F$&*',H&-)%=-//$%((%,H&.**%&)+&%)%,E+-&&%+$&$%+,C&$+)<$(<'%<,N=%%%+)%&&&&,E&H):+%-$%*)$&(+\
+item_tome_of_the_ancients_page43:74,102,235,280 %%*%/(*(:%%+$'%+-+%,J''&'%*%,D+%*.+-'-&-%C%$*$$.:'.&?:&)&$.%*%,I'#($-%*(%&&)''$$,?%('-%@&(#&%*$%*%)\
+item_tome_of_the_ancients_page44:56,121,154 %//-)$%**%)(,L%.+%&.$/%='$-$&$,M$&&+))*),=+$$+$%(/($G;(/%&*\
+item_tome_of_the_ancients_page45:67,143,188,276 #$+%+(+++$--&'A'(,=%%-)&+.+&&)%/&:*'$$,L.%*$&*/&(,N*)A$($%-%$(&(B%%*%;%.,K%#)+*&&+<%+%\
+item_tome_of_the_ancients_page46:48,110,164,222 $$)%.(<)*&+,B.%*/%))&)=+*%,H-*&()$$)*%%($&)$&,C')%$--$:$&'&'%(%%,K%(('(%&%(#+%;%\
+item_tome_of_the_ancients_page47:44,81,156,195 &>%)((*.%%,B%:)%.%$&,H&*&+/%)$*+$?&%%'(%&$(%,F%%%#%'=--$,C(&*&(-.'%%%)$-&&%\
+item_tome_of_the_ancients_page48:101,139,159,240,266,282,323,365,424 #@%'<*&%:(?+*'&$)%:&%$/'$%',B*;*%&%*&,E%.',A$$'+'%''&&$&$+$*%*&.'&+;,N$:)(,D(&,C<$-%+&)%,K(/.&&(&(&,H%$$+&$$)$*%?$/(&(&+%,++&+C%)\
+item_tome_of_the_ancients_page49:75,134,216,279,354,446 !:%()(&**&*%%-$*$+%/+,B&&#'<&)$-(%%*(%'+,E%*$$&%/)%>=&%+'-%/,V%*'-%.-/(*$())$,G'$-(*)%@%'(**&;-)%,D*/*%(%&;(&*?%((%%/%/%$(,K%:%*%$(%+%+&/)$+%($-\
+item_tome_of_the_ancients_page5:64,163,226 $(%-)<$)$*&...&$,E($($%:%$/*+@'%)$)&-$(=$+&,Q'-('>++'..'*&,A&%)&(==<+$?&'$%+.$&(-$$)$'-;&$(%%*;$%)$%:)\
+item_tome_of_the_ancients_page50:79,121,192,276,309,378,396 #=$(((=%*.&C;%+)%,A*(*(&(%%*%-,A'*)&)&CD)#.%*,M%)-%.&(+/%%+---($(/,N)++%)%,H()%*+):()&'$&+&*$&(&#,?)(,E$**);($(-')%%'$&\
+item_tome_of_the_ancients_page51:58,118,165,209,243,292,391,428 !>$(+)*-%'$%+$,N)'&)<%&%'-+&**,J%%#=:%-)%)%%,B.%&(*/%.$%(,@&%-*:&,G$&'&$:$&$(%--%,J-)-*%*'%<%)&))-%/*$+&:('%,G++*=%$),?&*'&'.\
+item_tome_of_the_ancients_page52:61,119,168,227,294,331 #?$)+)+'+(..&,D$).-(%*%*+&&%&.,C%&&**$(;$%&-,L%+.<=('%*)%)%,B'&'#++/'/%#&*))&')%,E)).)>,E-($%\
+item_tome_of_the_ancients_page53:82,125,179,231,267,300 #?$(+):%$*+)$()$)=$*%),?)%%%&/(%+(-,A''&'%.%&%.+($$-,G-'*$+&&$)$%(&-,J*)$.)&(%%,B%$*++%',G/&&$=$-:)&\
+item_tome_of_the_ancients_page54:103,152,219,259,338,416 #=%)()+$(%.-='%*>%%$)$;(&&,L%((*'%$-%.-',F(+((&*-%$/&+*-%:,D%)&&+&-),K%%)(+%-':$$'$%.+#%(=.$,H%**$<&$++*%&*%&)$'*$'*,I&*''(J-$%'@%*C%(**&'-$+'%\
+item_tome_of_the_ancients_page55:120,203,272,330 $A$)**(<A)&.-%&&%%+$)$F$%+#&-),B)%/+%&(&?$%&%*$*&-$&:$'&,G=;)$)$:%%(:(('*,I&$')&''$&<&&-&)+$,C%'<%-+%$>)%&*>%$*)%&'$%#)$(+%\
+item_tome_of_the_ancients_page56:82,183,231,317,364,399,459 #>%(+)>%*$%<).$&)*%&,G$&())%)%*$/&'B'&$-%.$)'?$$;(,C'$$)+%%)#$'$&+&,J-*&)%.%($+$%/%;+$..(&$,K%&)/'<$(*&,I-)%-$;',@+'@&%(%-$.-&&*&,A%(&$+$('%&(\
+item_tome_of_the_ancients_page57:69,127,189,267,346,391,445 '?$(-(=$*#%'(+$&*,H/%$:%+#&+.'*+%$,B&%<'+$)($=%-%))%,D%)*=*$+$$**&)%=(&*&.,B'*$-&/=);%(*('%.&&*,B&$+*<'++)',>%$&'>$&%(%/))&,J'$&&:'($+&\
+item_tome_of_the_ancients_page58:64,118,177,215,281,324 #;%)-(<%%':%'-),E%/+%.=:&&(,G%+$$(''''$*$+&(((,O/;%(%&%%,I-&'')&%+$%*&&*')%/%$,D&%.'()&%$$($$,J&/$&*.+%):'%\
+item_tome_of_the_ancients_page59:36,69,101,154 $(%&(-+*,E'&/$%-%',C&&&&&&%)%,I&)()+&'@%$&+%-',)=+?\
+item_tome_of_the_ancients_page6:69,130,250,288 %*$+)<%$&&*'$'$$-%)$*,I+$(+%(%%;&%((/-,E/*#'&>').$+A.+%*-%('%.&&($/$&),K.*&*$+%),E%('&$)A&%'$'%-&%.$@$%*&($-&\
+item_tome_of_the_ancients_page7:67,139,189,341 $)$.)*+%>%(%*%**(,D&+*#%)&$<%/(.$?*,M--$*%%&+(/,M$*)$*&*(%%.%;$'(%%%.%*&C%(&%&:+&(+%$>%+($'+-,I+%&')%*$+F'$)%)%+*&+*&$-\
+item_tome_of_the_ancients_page8:113,166,241,320,414 #)%-)-%*%$*%/?$&((+-$-&%*&$)'$*).,C(&+$;+*'(&A,?&-(')*=))$)$'$%'$($%)%,L$+%.'/-$&=$;$*&*&$&*,J%%+-%+%=$((*-?(.&%(-$*$'',?&#=-+%&<%\
+item_tome_of_the_ancients_page9:94,204,282,342 %*$.)*$*%*%&.%$;%:(%)=&$%*,G#%)'%(%.#%).-%$-)'$D.$**%')%$+,T'%)'+&$*)*>$*./'%%,Q'+&$)/%$-$%(=.,K&*.).%?%%+-<%$.(%\
+item_tome_of_thomas_thomson_page1:23 !<+$,A:\
+item_tome_of_thomas_thomson_page2:38,71,169 !*%+/)'',H&&)&+*$,J/&$'+&&'-/*$@+>$&%'$/%%&)%$,D(&*&.\
+item_tome_of_thomas_thomson_page3:92,167,216,228 $%))/;.&;&%-)$:&'>(*%%,F/+%;$%&*/%*(&+%'%%(%,J&+)%&('&/%''$$,H%)&%,*&&\
+item_tome_of_thomas_thomson_page4:38,112,173,249,270 #(&/%)&)'$%,D%+-%&>//-'%+*(,Q;-$&&#*+%-/+%&,I*(&$-B%&@%&'$A$*$%&,E%+$&,C(&&)<&$*+(/\
+item_tome_of_thomas_thomson_page5:51 #()&(';&&-*%+(,=(*(+:'&%-\
+item_tome_of_thomas_thomson_page7:53,115 !'&)'%'%A$)%)&'%,D%+%)'(>$.%)''+%,J(''($)>*&$(#$+\
+item_toothgnashers_skeleton_page1:35,97 %&$$*.%;,D$-)%$*%)?$$+$'*$-,E%&:/%%)%)%$))+$*\
+item_torn_note_page1:25,90,155 #$'&-$&,C#&+*$)$&(.$%.&*+$%'$',B$&&%)*&('.%$'*$(&+%&,K&&-%%&\
+item_torn_page_page1:63,91,127,193,235,247,282,321,356,377,397,429,501,561,608,644,673,692 %$%B*$$.@/,W%'&&'&%+&,>$$%')%%&),P&;I%:>&-)(,H*$'*%%*+%&*%,@,E((&(%)'(,H)*&*$/'(,F&&=#&&&)$,F',Q(,P./)),H%''$&+G+%*%%*(&('<,B%%+.+$&A--&,O&(*+&:=-,E&(%$*$;&*,B%(*=&,B%)%%,C%%%-%\
+item_torn_page_page2:56,85,129 !*&.+'+A%&$)%%%%,?&&-%'+%,B$$)&-/%$+&$&-&,/?&-C$(%&'*+$/%)\
+item_touch_of_the_banshee_page1:30,77,133,181 $:/)'%)$$,*$$&;%(&+**%%,H&&&%':-$-+-&($,G%>')'%''$)$%&,J'<%(&'$&)&B%):%(&&(\
+item_touch_of_the_banshee_page2:59,161,240,340 !''*%*(')(-&%($()%%,A&<*++$-$&($$*()&'':%&+.%.&)&,H?*<;'**&..&(&+,P*-)+%%.%&+-'&$-*%@*$&*($)+,G:(+$+#(%*$*&*&-=&%.\
+item_touch_of_the_banshee_page3:72,102 %.+$%B%+%%&)$%(%)&'$,O>-%+,C'())&$**%)+*';&;'%)-$\
+item_touch_of_the_banshee_page4:67,164 !%+(%)=.*$..)%;%,AA+(%$%**&>-()$>/%%))&%(,H&(+(%*%%&&*%\
+item_touch_of_the_banshee_page5:17,29,47,119 $B&,)%%+',&&)(,?%./.'&+'>-&-$-&&,E&)&-&\
+item_touch_of_the_banshee_page6:0 #$&'-($%)\
+item_trailworn_scroll_page1:91,142,217,287,314,332 $%;%()$(=&')$B-''*%%'*$$,M%%/$%)):%&&-$,K%#)-%&%&'>%$'$%?$%)/%',I&*)&)+.$+?%&+%'&%,K$($$*(*,@%(&(',/'%E%%&&'\
+item_traitors_communication_page1:34,83,128,191,236 %/(''$(%&,B%<$&**%+$+.',@(<%%+&/%)$(,C&$%(%$*-'&<%%&$+%..',:B%:$'$*$$,K%%'%&&%%'%\
+item_traitors_communication_page2:50,75,135,153,203,253 $-%-$*%%')*'$,M&'+$*%,@%%$'($%%;&%&$)$*%)-'%,B%'(%,@&%'&*-&&/$%'/%,B'(&'%*$)%%%*&/'%,@'\
+item_transcribed_kul_tiran_journal_page1:66,115,165,212,271 #$')$(&&&'%'&%)%-=$%+'&,>%''&(%)?&)%&#)%($,/E&%'&*(&%)&,H)$%'(($(*''%&&%$,C%$.&&&&*&$)''(+'$),I(-%#(/%%&($%#'()%&%$'A&&(\
+item_transcribed_kul_tiran_journal_page2:70,136,169,207,241,317,341,401 $%')%+%.%%-&.%&')*'%&,H&*$%$%($%*%$*%'(-%%&%'&',H+%(-($'),?&$(%';$-)&,?$'(%'&:%&%$,?&-$&%&(?%&(&%.$)*%'@(,A&&$&*($,@$))&&%$+)%;$%&$'%)*,E$'*)%$\
+item_transcribed_kul_tiran_journal_page3:27,72,120,166,245,287,387,429,482,601,640 #!(+%'#+,A%'$:.&)%$),N'%%)$&'&*+(',P$($'&$)'%*%?%%&$*,(@%'&(*%$-*$%+>&%+%$/%&,@%'(%%-%''*%,L%)%-$$+/&$*%*&$%''%%'?-.')%-&,I&./$;%*%,H$'(%&%*?&($)$.$,E%$'N$'%'?**$-)+$'%&-%%B&$&&%('&%%,I$(*)'+%#'(,I($%$'%(-<%#(%-+&(&\
+item_transcribed_kul_tiran_journal_page4:34,84,147,178,276,329,356,386,479,528,597 $'));'*,A&%$)*$;(($&%)%',D%+/('%&&A+%$(.%',D:'(#&$&&,C$'%/$A&&('$&#*<%=)>$'&)$%&'%,E%$&;$'%$&(&(%(.($%,AH%*,?$&''%)(&,C&/&(>%%/'%*(%@+$)$&&*'&(%,J)'&.%&'-/&%,I&$).($'$&>&*$%&+&'&+%,D%%&;(%&$;&(+E%&)%\
+item_transcribed_kul_tiran_journal_page5:16,45,99,149,204,261,293,370,445,506,581,618,643 #'&%,?)'&('',H((+()('$$'('**%',@-.)&)'%%?%%*,@%&+%*%''#;%'$)<&,?$%'*%&*%*%)'($$+*'%$,@-(%%$&.%$%)&,(D#''$)$-*%&$%>.=*$%$,?%$)-*&%)/%+*@+%+%%,J((?%((/%-%&+&&(%,A'$%*$+$&&*)$(($&'.'''(*,K$+*&/%&'*,@/)&%(%,;$%&(%+%&(\
+item_transcribed_kul_tiran_journal_page6:12,120,155,224,288,303,325,350,367,397,452,543,595 $&&'$,*%$-$$?&'%%%%;&)+=%&&'+%'()%%&$&)$&%+,A$&**$$/-,C$&$#%/'/%&?%')%(&%-',G($$'-$'%('?=/%/&,>$+,?'$(''',?($&)&%$,A(&%,B(*%&(),G&(&&+%%$'$+)*$($&,K(#))%*$&=%%(-:;%:&'&%*&$**,?%'-$*)%&.*$'%%*,B*(\
+item_transcribed_kul_tiran_journal_page7:69,139,181,211,284,338,386,447,479,510,547,584,621 !$(%($%:($'.*'$%)-&%$.,E&$)%*+&$(&=%()-&(%($,H'$*('%**'$*)$,>+'-',K%)&*$C*$+(-*%*+(($,D%>'%&(A%'%/&,E)''%(%&)'%)%&',H%/'-$%&(%'%/(%%:&(&,<*$$*%.*(,?&$&&#+%%(,F($')+%*'%&,C)'&%+%$&=,B&(-%%'*%%',E-%%$-(&\
+item_transcribed_kul_tiran_journal_page8:14,33,120,130,156,194,261,282,320,333,359,384,400,416,453,477,492,513,533 #,G)',I$%%$&&*/(%.'$&'+/&$'*/';*$',:$%&,.%$&&%%),F$&&''&.)*&,C%&&+&'$$.($<*%((+,P'''&,D&%&($*$'':',@*,A'&%(&%,F%)(%&$',B'&%,@%'&,B'$*$%*)%:,D((.%',>%&,D$'%%',E;%-,:(%>%$&()'+\
+item_transcribed_kul_tiran_journal_page9:9,24,33,48,61,81,120,181 !(%,*;'%,*-$,*'+%%,*$&')$,('%*%,B&-$-+-''(',/(';(&$=*%)&)'%+>%,%%)'&-&$\
+item_transcription_a_most_famous_bill_of_sale_page1:74,366,426,450,515 $$'+(:+):?$./&$),H%)$*;=(>)'$)&$(/*<-$'%+%&D%;(***(.$>.&*$)=)+%(:))%(>&+$B&A'M()*&/%*%,G>-&</&((()'$,G%:)&%,@@$/'))B$'('&+(,?%++'%C.$%(($;*'+&-\
+item_transcription_the_emperors_burden_part_1_page1:127,196,257,378,427,508 #)+(*%).&+-$J%*$*&%%-*;&)%-$$(=%$,K&#(-$(-))$.$+%('%+&%',C%=+%$($%'=&)(-&,H&$'%=.=%#<(*&$*%@:$)@&'')&()$)$,F)-)&$?%&$*;,@<%%(/*?*//%%&'%&$(%,N&$**$+;'*&(<\
+item_transcription_the_emperors_burden_part_2_page1:84,161,220,295,365,430 $$&#&:&*()&=%)*$C)%$/$$*,?&$&%.)>/$).$)*+%))$(,E)$.)'%)>$%)))+$%,A'#%''$$*%%()*%=%&%(%%(;$*%,>%'-(-$*+$%>%+%:%#+%%$,>%(&-$%'*?%&)*%$$)($*,@/*=)&'$*$*%>%(:%.&'\
+item_transcription_the_emperors_burden_part_3_page1:103,192,221,288,320,409,446,512 ##&$'(;&+'(&:%(*$E-%*%;%.$)%,F&%&$/)../&'*$(>%$+$%)+&,L&&'*.$&,@*$+.*/$)(-$..+%$,C&'&)%)$)%($&,+(+&%)(D$***$:'%):&*'$$+,B%)*&*'%(%)&,>'&'/$)*(&.%$');&$,L%*$+&\
+item_transcription_the_emperors_burden_part_5_page1:89,162,228,316,352,408,482,562 %$%$%'/'*('&:$)*$@-$)%+%+$'$,>%$%%-(A()%'$?)-%'-&,A$($+#%)/)%+%@%&$%+)$,?%)*'+*%()+%)%($(=(%.$('%-&,?#)%)%</$,C&+)&*($*=%%$*'&&,@$)'%)%)-#(%$=(&))'(%&((,C%$(%$*-$+$%<)+%*>&$&*'%',B%*#*%\
+item_transcription_the_emperors_burden_part_7_page1:71,200,253,356 $%;'%)'*'('$+'@%))%,D).'%$(*$%'-$*.%*-)=:.%'+/#(($$<$(%))$,B$*%)+$:&$(%.%*%,A$%(>'(().*&&/*$@$'$$;&&'%(%(%$),@%''%%*'':+&.%%)'*\
+item_transdimensional_ship_repair_for_simpletons_page1:0 #C(*%>&*\
+item_translated_correspondence_of_black_dragons_page1:76,156,174,204,240,287,320,357 $&)%;$>($(:B%A%*%,?$$'$&?$&*%+&&&.$$*;%%'%(+,D%%(,F&*%.$,K%&&)%&&**,H%$%$%($($%%:.$'%',C($&)%)$'),B&%;&*+%)/%(,#+>.\
+item_translated_letter_from_the_embalmer_page1:41,66,73,96,181,260,279 #/(A(%,N%($&(%&,C),)&*$$$,J%)$($(')(%$&.(*.*#)$*%*%+,M$&')%++&)?-&)%)&'(%'*$,F%'&',C%\
+item_translated_letter_page1:44,65,79,103,182,261,280 !:+@*%,Q%*$&)$&,/*,A%'$%$,M%)$)$&(((&$&-').+$)%)&+%-,A$&':&*+&*-*&)%)%&($')%,L%('',@%\
+item_translated_sunhawk_missive_page1:57,104,169,189,218,239 #/%%*'.'&*))('&*,>&)%-$$%)/$&:%$,A/$')&$'%-<'*+-%/,>%%+%,C$&($(*+%%,>)''%%,?*.\
+item_trapped_in_a_strange_land_page1:28,101,190,275,379,424 !&.$$-%,E&*:)$%/)(%$)$%=++$,L%-/-+%:.=&):*+)$*+$&,?%%'&++$(+&)%=%%-%:&$@(%,F.$$//?%)-&)%<<*+'.%-'%-,C'+&*;)%-%(,C%&*;$-/%$&-%\
+item_treasonous_missive_page1:44,68,96,133,176,203 #&&(&)$$($(%&(%,I%&&+$$,E%-%((%$,D%/+($-$$&$,C$*&$**/$%+'%,A$&'#&%)$,H+$*&$)&&*&\
+item_turning_the_other_cheek_page1:62,161,199,245,300,343 $%)$;%#+.%$)%$:$($/,A#($;$)*')<#)&()%'-&&'%*%*:$$('*,>;&:&'&)$,C&'%)-#(*%*(*&,A&'$+:$)&(&/%*%),A%&&.#'=$#&*:%$,.\
+item_turning_the_other_cheek_page2:0 #<($$)(')(%$A''(#%=%*.\
+item_twilight_correspondence_page1:47,128,233,261,301 #+.$&.:'.&,D'*%'.$$.-%>+%@+&'&((,A-$%*$</**'%<&'%%.%.%--%.%#=,C%/%/&%,@%$'%&(*&&*%,K)$*/-$&=%-+&(%)-+%&((&&%&\
+item_twilight_correspondence_page2:46,98,146,157,169,197,302,383 #%.+%#)-)%%'$,G()%%.&*%))),T%%-%$-(%=#+%',C%&&,.%%%,<%&%-%%,K*?&%'.+&-&$/$$-%$$&;/$%+>%,Q(':$&+-'&#@-()<$%*%,I$)')%%.\
+item_twilight_correspondence_page3:34,99,127,142,160 $'%+$(+',H%-'(-%*'&-*%'+.,K&($%&.%,E'$',>B,=$&(%\
+item_uldaman_relics_page1:45 &())%-%+%%+,G&$&($%%%.*$D%%)$)($$@$&$&:#&(+\
+item_uldaman_reliefs_page1:59,113 #*(**&)%':)(%)-&,@&+)-$+)$;*%$+,B(++@&+%$//%%*.&($%\
+item_umbrics_notes_andilien_estate_page1:40,80,97,153,193,230,270 %$($$%%'$%))$+$,D$$(-*'&&('$$,D-,E$$++&(*$(%@$&%)%,D$$(+%$&--$($,C@$(&)%&'%,B%'$*+&-$.,G&$&%'\
+item_umbrics_notes_dawnstar_spire_page1:74,119,161,190,242 #-)%*&&%($-%$*>'.$$'$$(,E&))%-($*$%'+$,D%()&*'$%/&%,H$&%'&'(,J+-&)''+*&<,I*'&%$)&)%$(/&$\
+item_umbrics_notes_sanctum_of_the_moon_page1:29,81,130,165,203 &%(/$+,B$$($%$%(%#@).:,F%'-&.%&)&+$%*%,C()&%.)&%%,DB$'%+%(%,E$(&$*$$-*%&.%\
+item_unattended_books_page1:163,222,261,326,339,351,368,403 $+=$'%(?%-#&*+&%'%?*%='$$*%&&)%+($$'$&@&/%*('(%,Q&+'%+'%<';&*-',@$'-$&$)%%.%&,C'$%**%%$);*)$%*$/$%),B&,D%,A%%%,F$*-&%(%($%,E/(\
+item_undelivered_mail_page1:49,120,172,217,250,262 #/-$*%*&%/$'%,G'$)&'=&$*$*$$-$$&:%&,Q%$)%)--%'&&&&($+,C*&B+*&%%%,F$&($&))($%,D$&(&%,(%':\
+item_unfinished_sheet_music_page1:0 $-/.$%/'//.&+\
+item_unity_at_a_price_page1:83,160 '&%%'$;$)()*&.$*%;/$&'+,H)%&)%%E$*(%;&/&/&&+,B%(&)%&-(%)&\
+item_unity_at_a_price_page2:80,107 !%'-'%')%)$.&$&*$$<''+&),L&+)$)(,A'*&&*$%-&&.-$%(('+'$*;(($;'%$*''('\
+item_unity_at_a_price_page3:73,109 #(*+$/.#*:;*$>%*%,B$$))$+$$'',J$()+'+#*)$:$'-$$\
+item_unknown_crusaders_diary_page1:45,104,166,181 $-)$'+-%/$$,F%.)(+&'-&%/*'',G&%*#**(*$*%>%'%&'*,B&*&+,'&$*.$@$((+)$$(%%\
+item_unknown_crusaders_diary_page2:38,118 $.=.'(&,B&(%'$+'$;%*%')(>&&$-%%',K&%'$('-$*(&-$&+&%&$$)&%)\
+item_unknown_crusaders_diary_page3:76,102,122,180 $(=%*&=)&*.$%'%*)%$*%,D$*&*,K&%',I%-'(A$-&)%&($%*,D'%++'%).(%/);\
+item_unknown_crusaders_diary_page4:47 #*'%(($$.%$B,F$)%%('$)%$%)%/*$>%+%<\
+item_unmarked_journal_page1:53 #%/)-&&%%+*/'%,C%)-%*%<.%+%\
+item_unmarked_journal_page2:0 !&&#&+\
+item_unmarked_journal_page3:28,88 %%++*%,C'%$.&+'$:>&%)$*,E&)%%:-%.%*%($)%$\
+item_unmarked_journal_page4:37,86,148,198 !)$&%(.$$)(%,B#'+&%/&&)%)$)+(,;'&)&*E$&+*$$<%),A&&'':D(%)(,F('%((\
+item_unmarked_journal_page5:37,73,89 &#&&$:%+%&*,?&&(+)%*)&,C'%,C#'*%(:\
+item_unmarked_journal_page6:0 #($$++$-($%)\
+item_unmarked_journal_page7:35,54,71,103,148,176,198,224,249,268,281 !''&)(%(%(,E%'/%',/#%(,E$%%&*%&)%,G''*$%.+%.*&%,@&%$/),I%$%'*,C$$&*),J&$&'*,H%/,D$+*,))%:%%\
+item_untranslated_obsidian_tome_page1:69,141 #(.+$&&:%+'-B/,I$*/)&'.$:+*K&'/'&,$%'&&;$&.)-?&)$%')$&*$$\
+item_urgent_message_page1:84,123 %*-$:@#*.)&(;%+$%%*,O&*#$-%*$&&&,H'&$+?*%%C&%'&&%\
+item_urgent_stormwind_summons_page1:58 %?%#%((%-$*+$/&%,C*%%(++$&&\
+item_urs_treatise_on_shadow_magic_page1:0 $$+*%.%&%*$&;%:)\
+item_uther_the_lightbringer_page1:86,137,187,238 $'*(%/)*.)$%'$$)(*(%/%*%*$,E&$&+%%'-<$)%%**,=$+$(((&$%*)&($*,E&)$$'$&.+%&'$$'%=#&(,(.\
+item_valea_twinblades_page1:0 #-:+$%-.-%C**($%*\
+item_valley_of_the_emperors_page1:32,62,109,145,225 $%)&%($#+%,E)%$'%*%+,@'%(%$=$*$)#))$%,A%$(-&#)%(+$,A'($($;%);$$(:%;+&:&')%,=:#&&\
+item_velindes_journal_page1:20,75,147,191,245,291 $(%*%,>%'$&(.%&$%<%#&)&)'%($,-%%&+<#=.%+%(%%'(''%,N%'+%+$)$%*+%,D$%'-;&$&/'$%$-.,@'+$%$'%.%)$+$,K.'\
+item_velindes_journal_page2:34,77,166,199,237,272,288,309 #%%<$+$*&,CB%A*$=,=%-*C%''./$)(&D%-#'+,I%%%%%+&(+$%,?&.$($)&%.%$,B$&'/%&%.*,@#&*,?$&&-,C&+<&&/\
+item_velindes_journal_page3:19,98,142,213,231,259 &%-,B(*.-'%:%:-;&#&&$(-'%,D$*&)#&&%)$(*,M&(&&:%%'++$&:%)'$/$,N(%*%,<&;&$,L)*-&(:(&(%\
+item_velindes_journal_page4:18,54,122,147,182,248 &(),@$%*-(%*%($&,=&&&$)/%$(/+%/&+%*%#,J$&:*$%,?$($%'-%+*$,A%)&(*$%)&:%%-(%-%%.,D)*.%(:(&(%\
+item_velindes_journal_page5:23,100,136,209,227,272 &%(&,J$%%)&)&%;%>)$-G)&&&,C$($)&%(%$&+-,<&%(-=%(+'$;$&)-'-$&,D&$+,C+$'(+.*$%(,J(*-&'&)%)$\
+item_velindes_journal_page6:61,118,136,214,277,316 $'$&**/?(-:%,K%%$(&+&).';%%-,K((,F$%-')%%*%$'?'(&$-$'-%,U?$&($/$?%-%$)&+$,D)')$/''*%%,A$%'\
+item_velindes_journal_page7:38,82,138,184,244 $<$$($%*)+,@%&$&:$&-%$(**,@$&.&'E%$&<&%%,J%<'B&$(%(%,D$$=#&)$%)$%/&':%%',H)*.%(:(&(%\
+item_venomous_tome_page1:13,62,74,124,134,187,196,243,254 (,A%&('$.%#/(%<%),>,E%#*('%%&/&)'(%%'(,=,@=;;*')),P,?.'&($+:*%*,H,C)/(+&+/\
+item_venture_co_documents_page1:76,154,242 %:C('*#'$$+%$@.&+,I$&%%$.$&-%&$%)+*=%(%<*,I%)$*/#%*&)<%?%$')*+(%:%,G$-&/$-%\
+item_venture_co_documents_page2:85,131,165 %#)(/')$$*>$%&($&(#(:%&+)'$',?$%(%&&)%*#%*(*%,D($'$'&)&-,D$)%;&&%.(%&&(#%%%=.$%'%+&(%%)*/%&>%+\
+item_venture_co_documents_page3:0 &\
+item_verdant_note_page1:31,79,161,237,251,265 $%-'%$$&)',A&(&#(:$%$&%&-&&,F$&'%''%%('G)<%/&?%'&(,A&$&'%+%'>%#&&&&%%&)%+%&%'%%+,C&*),)$'%,?*;+\
+item_verdant_sigil_page1:45,95,135,188,218,239 $&'(%%$&/$'%*,L%$;-((<$(%),G%*''#%(+%%.,E$)%$&>-%(&)%%),G'%&$'%.%$%,@$%$&($%#%$%,.:*<)\
+item_vereesas_journal_page1:112 !%*)#'+%A&C$$$%(&%*)%E%;C&,PK''g+%&)(E#&&%@#&&&(:$&'%+'G&-(%)&H%%%&'$<&$%&'%H&'$'(&%F$&('&M$(D(-b\
+item_vernas_westfall_stew_recipe_page1:94 %/*'(*+*+:A).'(('<$'%#,B&)%%(%*)\
+item_verners_note_page1:45,88,111,175 $>$$.%$$%%%)+%&,?#')&&$=$%*%)&,?$&%&'&,G#%%''#*A%$)('%*&$%%&+&,>%%%/\
+item_void_armor_page1:41,96,128,189,231,278,328,356,388,433,468,506,527,570 !'+:**$$(,J-&.(&(&++$:,L&%-/%+,E/(*+&+/+:-',F&)%=.*%,N$)+(+$*''&(&,F&$...%B*,J&(/$&&%,C%*<'%+,C%+*''&'%-'+,D'$:+-$.,?+$;<$&,K-&$,H)%*).'*((%,C)>%.)(&*$*\
+item_wanted_hemet_nesingwary_enemy_of_nature_page1:53,119 #=/B'/.,I+/$%>$&*B%*;$%,E*./D:/((%$))?$+$?%<=&(::>%=&*+*$$=%\
+item_war_of_the_spider_page1:77,143 !'*&:%-$C..%($&)(%,O#)-&.'&-<%)%%)-$$,H)$%)(-&.&$B&--()%\
+item_war_of_the_spider_page2:137 !&+?+'H&%&*&$(%+/?('(A%+:&&$)))'%,H(%%C;($'(:&*''$$<%&&;<%\
+item_war_of_the_spider_page3:80,163,213 #$:>-*.%&$..&)((%*$,L(=:$$))E-%*$(&)+',O:;))$<&)&,I&&'$$.<%>*B$));F%*%>.+('$+)\
+item_war_of_the_spider_page4:102 #&%;')%&/<*<.*%%)%C/$(%$%,J%#.%'/%F<+%::;+%&':&\
+item_war_of_the_spider_page5:62 #(%)%+;%((*-&&(*$$,B+&'$**&%*F$()*%'&)(%&\
+item_war_of_the_three_hammers_page1:48,104 !%-&/-($*$((,H;&.(')($.$'-,I&%*(+.B+(&.&.%A(--%*)$+\
+item_war_of_the_three_hammers_page10:89,150,235 %$-)%:%&-(+=-%-:%%*+'%',A&%&')&:+-%#)%<,O*%)#<*%'*&@-*'&*+-)%,G%&?&/&+$*&+%'-)'.%%%\
+item_war_of_the_three_hammers_page11:69,124 #/$;+)%%*>%&+%$-%%'%,?.)&;;..&*',A<;/(/*$+=%.$+/$%*$$\
+item_war_of_the_three_hammers_page12:76,170 %$;(%/+'+&%**%%*$%)*%$,H'.&*%%+%(?&/+&.;&:%&,U&)(%*$;$'\
+item_war_of_the_three_hammers_page13:0 !.$+<$$++($)C&:%'>*)*&.)(+&A+$(&*)$\
+item_war_of_the_three_hammers_page14:51,87 !$=+';%+'-,I$@(+'%',D+$($$+&)&*.$$*@$$<('\
+item_war_of_the_three_hammers_page15:36,115,154 !%%)$'+&$'$&+,?';'$;#'%')$*&D%$;<,F/&%*()$)$,G+)$)+$$?$>-$)'(<&$;'+%=&'*&%*-$'\
+item_war_of_the_three_hammers_page16:125,164 $*$-;%(&&@$+%;:'-=%-@$($-*(-%,H+&+*$'-,M'$+$/$B'*+/');$($&\
+item_war_of_the_three_hammers_page17:91 !%&.&))%%*&%C&%*;$$($B:,J&-%(#+(%%&*$-A(%$.$&*%+*($'\
+item_war_of_the_three_hammers_page18:81,154 #%&.*(*%'B%%:&(+%$*&-$(,?%(%()-$$+%(=(%+$*+($,I&<.)$(-++:'%'*$\
+item_war_of_the_three_hammers_page2:104 #$;/(&(.?()*$%':$)$%--&/,U$//(&)>A.$.%*($($$<$'$(&+)$\
+item_war_of_the_three_hammers_page3:56 !$):%*&;&(&%>,I$+)')$)-&$-%**'%>&%/\
+item_war_of_the_three_hammers_page4:81,129,169 !%#)$(-(#+=&/-'''/)'&(,H$()+&%*%+%.,J$*)-.&&'%(,C/$=&%$-.*+$+)$<&&$\
+item_war_of_the_three_hammers_page5:91,137,175,230 #:$%/-+)&$**$(B%%)&&*)%*(%(,/A%;.%*'+%,=<%&+)&&)$,B=%.&&:&(++,K*%*(%%:;*$/&%)'A)$--\
+item_war_of_the_three_hammers_page6:61,137 !<$$+$+&)'&%+(-)&,E;%&/)A*$:+**/$(,E%+)&.%*&$)-%(\
+item_war_of_the_three_hammers_page7:59,125 #$+')-)&*;$'(&(,H*-<.'&($$.+&::,@:%%.(&%$)$'<-$%+;$(?(/(&(%))/%&/\
+item_war_of_the_three_hammers_page8:71,165,218 %$&/%)?;'&+%-*&',M.*$&A%)*+%&%*%&/&*%<$(%,Q:/('$-$)+%$-,G%<'F:.-)$*=%+%.\
+item_war_of_the_three_hammers_page9:52,125 '%')+$-)))$*#$,J%**('(D&%&&(&?%%'%'(,?*)(/%-+(+'*\
+item_warchiefs_orders_page1:21,41,83,117,141 #;*&,=&+,G'=%.('&,N*($?%),F-(%(,D=/$$\
+item_waroshs_scroll_page1:16,95,131,141,173,231,276 %$%%,B&#*((%$;+%.)B$&)'*%*,F)$&)$*$;$'*,/(,<**%)'&,I$%&'.'))$$:%&%%)'#(,D(+%%%($&(/-/,;*-$$'\
+item_waroshs_scroll_page2:58,111,193 $.-*$D%$(')*,K*+*&$*$&*))(%.,?%(&')(?%(%+$%-$#@$#(%*(*,C'$&%&'%)\
+item_waroshs_scroll_page3:39,96,130,160 %)#:*'$:,G&()&%&'+&&*%$=),I%%%%.(%'%.,>(&$(&'$%,I'%&%'%&'\
+item_waroshs_scroll_page4:59,100,137,199,240,270 #'$%($*($:<(%:,N$'*%)$*%+-$,E%$)'%()$)'+,>%$'%$-*%'%A&)%%'&+*,=+.%%*(-&$,H+*%-&,G%&+/$'*\
+item_waroshs_scroll_page5:10,124,202 #)%,*%'$$'%''$&***A$..((&;%$%*&;&)(-'%),@)')&*/+%)&*')&/)')(*,B-\
+item_warp_slicer_page1:92,161,217,275,355,379 $*D$(-%.%%&$-$%)%():%$<+,G%./<.($-*>.#-,D(+%.(&&$/$$;&&,I&-&**%(%)%)(&'($,K&'+;&/*'=&('%+$$<(,L$&(',L)%'$%-&'%\
+item_water_soaked_letter_page1:40,59,83,105,133,168,192 #*$+$%'(($'-,A*$&&,A$&*%'$&&,>&&$''',@%&'(%.,E*%)%'+''&,C&&+'%-,:+#&(&%*\
+item_waxdrenched_sign_page1:20,48,63,104,125,160,172,191,230,241,254 #%')$*,:&*(-&,F&-),-)$$(.(=&+.,)&)'&,C*...%),?*%&,+*$&$,C*''($/%),K',?',B$%&'+&\
+item_weathered_parchment_page1:36 #$'$)%)&<,H&'+/'$+%(%\
+item_wellpreserved_tome_page1:41,72,94 #$.:$($&&&,N%)(&+%'(,@'*''$,@*%&('&%$\
+item_what_does_the_end_of_all_things_mean_for_me_page1:65,120,154,170,241 $&%''$;&(*&&%'-%&%$&%(%,E#'%(($))&;%%**&,I&&&%#&*(&*,C%&%%,@%%&%+%$%&%;)/+/$(%;$,E)$\
+item_wileys_note_page1:59,98,106,140,186,225 $<$'+)$)-%-%/,K&&(')%&%&%%),G&&%,'%+.%)%%,I'*&:&+-%'&,J/%+%'-%&&),>&&/-).%($$.=%*$$?$$*\
+item_wileys_note_page2:33,54,84,130,158,203,248,262,271 #&%%.:-,A'%%),F&)('%/,D&&$$(-$%%$*$$&%%&%,E%$*$$)$(,F('#)&'<(&%%',F%'&&&(++$?'&,?%*%,;&(%,'\
+item_williams_shipment_page1:67,140 %(>)$+$>&/%$'%'$&&%,E$)$*(&&$%%#+%)(:$+%%%-&$'$%,A'%&(%-$'\
+item_word_of_the_conclave_page1:0 $'$$.%+&?.$$\
+item_word_of_the_conclave_page10:49,74,91,123,170 $)%'$+/-*.&,G%('(*,C$%&$$,B%&&$($($/,C$:)%**&*+%(,E$$&%'$(=%)%-)'$-&(%\
+item_word_of_the_conclave_page11:69,108,178,228 %(/(=$$(+&)*))$*.,C;$)'$$'$$)',F$))%$(#&(A$))&$))($+%,H)#+%&$$@**-(,@%(%+$)%$:%'%+(&%$(%$\
+item_word_of_the_conclave_page12:68,109,137,165,207 %&:$(+'%*&$>$$:+%&(,A''+*$.%%%($,H%%)((+,B/++*,?%*((&=%/$,D&&-%)*)$)&%'+%*\
+item_word_of_the_conclave_page13:56,114,179,222,244,293,329 %(;()%>-'%)$%,F&-$'%*&(;($(%()*%,@%/'&()&$(C%*%&.&(,B#'%')$$*%@$&',A+(+,A$*<$%=('%()%,C%%+($':&&$,A&&&&:)$<.:%''*&()(%\
+item_word_of_the_conclave_page14:72,90,121,150,199,239,282,344 %*-)&%%'%'=*%$((%B),A&'$,H#(+')($,F%%:'.$$,?>'%%(%'((%**%,C)&#*(%)(**,C$)'*#%-(%'+%(,@$)$(*+&$<)$)+&.+,@&(&$'\
+item_word_of_the_conclave_page15:31,88,149,196,218 #%+((*%&,C$%($'$*$$+'%*%=)%%,F+%-.%$&--*&-'+,E$$&%'&)%(%$&%((%'$$,D&'%(%),=+$$)\
+item_word_of_the_conclave_page16:80,107,182,218,256 %).))&*+%(%C(+(%&'$&),D%)*'&'%$,@:*%.'%(%'%)$*$?%'&)%&',B$($.(-'$%,F((.:%%(%,E%'%'-$-/.%*%)\
+item_word_of_the_conclave_page17:53,111,175,210 %$()(*%$($'%&&(;$$,B%(%*))%>#(%**+&$,A(*%%)&$($();%'&+'$&*,B#&$$$(.%&&+,C*%(\
+item_word_of_the_conclave_page18:94,128,189 %(/))%%&&'/.$$))$A($:$*%*$%,E$(()%$+$$+,@%%*%/$%)$*%<*-$&&(,A$':$-%%/(*(%B$(%)\
+item_word_of_the_conclave_page19:50,89,140,172 %%)$+):'($-+%,A%-&(:$$&%&(,D(%$$%%;%$&$%&$&''&),C)%#-*%%.,A-$$(\
+item_word_of_the_conclave_page2:67,80,111,154,206 %))($'$(=(*.$*.'%-,>&,A%%/(%$*%#,D(.%&($+&+/,A$')%*&#+-%&%)%.$,B%$'%-;'*'')$$)&\
+item_word_of_the_conclave_page20:97,153,216,238,272,296,322,361,396 '(+(<$/)%$)(@(C$*&(+&*&,B&-()&-$>&<)%,E$($(%(%'%)$$-;(%/%),E#%%'%&$,D*&'%-$;,B$&&&$)&'$,<%*&*%%,D$%(@%$%%%*%,C)*%)((%*,C$%)%.(%+$)$%*\
+item_word_of_the_conclave_page21:66,118,174,215 %>-#%+.%%#%-)/$$($,I$*)&'&&.&(*'*%,E%%+'%(&-?%.'*%,B%+***$%$%(%%,D$%%%%%&'&%-%$>)&*)*$(&&%)%\
+item_word_of_the_conclave_page22:63,93,160,207,275,345,389 #:)$%.*&%>'(*'$.,@-%%-$$(%,B&'<)(%/()=$$-&$)%,E&*(-&%()$$((,K%*-(;$$(%#-:'%?&,H%/+/%)>*-%&''%)$(&,A%+*&.$*$.(,F%).&?)&$)%+.%$\
+item_word_of_the_conclave_page23:116,167,227,277,334,381 #>)$$A((&$:'(.+$'%D)&=%'=%'%,G&(+%$?))&$(*%,D&*$+*?$%()#%:%%)#,B%))%*%+*%%-'-&,?%)'$*&)%$&A&*+%,F$$-%'.-%$*&$*,D(($/%*+(*%*$)%*%$(\
+item_word_of_the_conclave_page24:94,154,194,234,276,302,377,402,446 %;(#%/)<%*%%+-*&*<$%*)&(,G%('%&(+%.)&.%%)*),A()/$+))*,C$+&%-<&+,E'(.$/%&%(&*,A%+&*$,G%)'&.$>'#%)+;&.%'+%',B&)%&+%,B$)'$<%('%(&)%,B+('&-<%-%#%*\
+item_word_of_the_conclave_page25:147,173,216,234 $>)$$@(=$-%$-$%:$%($$C%%:>&.'&)$(&?)'&&%,B)%%+&$,E$%)/&+$$-+&&,@$*%&,?+*%).%'\
+item_word_of_the_conclave_page26:42,83,133,212,226,271,302 #+(%A$)&+(,>$$'&)$*(%)()%,A%*+)'$>%)%.,G-%%?*+/$%%%%A$%%)%-(&,C$&&,?%%'<%+(-%,M%$#(%*%-',C%$&%>*$-%&(&%\
+item_word_of_the_conclave_page27:85,141,174,189,216,279,341,376 %/*$%@'*)#.+'$?$=((%,D$**$C-%($.%+,G%&+&)&*$$,E$&&,A$($-*&,C%)-(%<'(%-%&(/(&,E%/)&/%'%+$%(%%-$*$$,E#*'-(')%%,D$:$&%%(%)=$$%)$$%**&/&&\
+item_word_of_the_conclave_page28:80,141,186,210,261,319,356,391,405,425 #=($$-)*-%(%**%;$%'$'%($,E%'$<$%*$?$%/%%)%&$*,?&%$&)&+*%#+%-,D=&'$%,?%+$'))'.&)-')&,>-'%&)(*$=%+%:,G$$'&(&-*#)#%,B%-$+)$+%%,B$&,C$&+%&,@%=%%&&)\
+item_word_of_the_conclave_page29:115,184,250,291,369,435 %-*#%;(*$;*((+$'%#(=%%()%'.($)(&'$%,G($*&*-%.%)'%:%/&%-&,@%*--&-%;%'@%%$&*$,B+(%%--%'%%$%,B&((&%$&=%**'($)*(+&(%%/,D$%'%%)%*%:%$%&($%'$&.+),@$(&)&++#%'%.$').%\
+item_word_of_the_conclave_page3:82,124,190,225,285,324,379,432 %).)&(:%.+:'%%)$+%=),B$)%&-&%-.$+,B%-*&)%%+=%$'/$%(%*$$,A$+/'%%$)&$,B%'&&((:&%/@%($$+,?%&%/'#+)*%,E'*'$%&'$$+)&$$$('(%'%,B&+'%$*'<%'%)%%+,A(%.$*(%%((%)$*'&)\
+item_word_of_the_conclave_page30:139,165,186,200,262,306,323,338,351,391,454 %=)$%;(&%$;((<%)'$C$*(&'%'%%%@*$$/$%:$'&$$,A%*$%'#(%,A$($*(,?%&,C(+-'%))*(>:&&,G$*++*(&$*%$,F$&$%',?&$(,A$',>%)))%$%/*',E$)%'+)*+%**%+$%&-,G$%(%&$$?*'*%;'%(&$))%\
+item_word_of_the_conclave_page31:110,159,194,234,279 %.*$$>)(%$*))$/%E-)-%)($%)$%'&',D$(%)%)$'<%$%&)$(,@%%'$-$%%$'%'&,B.$)&;.%)%,@%&*%%%%&$$/%'$*,D%''$+$''.%%($$$%*-$?$<\
+item_word_of_the_conclave_page32:78,93,139,183,230 %*$+*&%?&#+)%==%$-'&,B%$),@&)#:)$%'$<-%,@&*&%'*$($*&-(,?($>$;'$%)%)$$,C($+$-(+\
+item_word_of_the_conclave_page33:76,143,212,255,295,335 #<)$$?(*'$($@-&'$*),C%)%*.-(;%$.%*)%$.,D)-+&+#%)(@%-).&$&&,?$*$<%$--(),C%%$$$')%-$/),B%&*.%%**$),D&'%*%+&'%#:$%-)\
+item_word_of_the_conclave_page34:42,96,133 %$&*(.*(*%%,C&#)$(<$/%+'#)-$,C&'(+.)$%),@'&%(;($%(*%\
+item_word_of_the_conclave_page35:96,154,218,252,278 %/)$%?')(.?)+&%/&'%-+)%,D%)%A$%'$.&*-+%%',?-''-$+:%%((?&%#+,C%%'$$:$%*(,A-&')%&,A%&%&%$--#%>%*%-'&\
+item_word_of_the_conclave_page36:46,93,123,139 $&'?++*$'$$,F&*%)+$($.%*$%),A>+)%&,A&*,A#-)%-%%-';$&)+%)<*&$*&#)\
+item_word_of_the_conclave_page37:73,125,148,169,192 %;($$(*%)%++*'(A($$&,B%&(%'$#-(%'&().(,C.%$'$&,?*&+,B%%(%)%,C'%$&%:%(*&$(($$:$&&\
+item_word_of_the_conclave_page38:129,158,236,330,372,408 %A)$$'/)&:%%(.%%&()$*$$?&&%$/&*$&';+%)%,A&$'*+$),C%'.)&$&%%/$$-&+%%-&%($%'($$',B'*(&/$$($>(%&%)-:$+'$.'&%*,K$:$'--)'$(%,>/-%%**#%&,B%$'(%$(&)''*$%'>'%%%'('*&'-%\
+item_word_of_the_conclave_page39:78,118,151,170,236,282,319,388 $@($#(>''(+($%A-+$',A&+$&*$&+%+(%,@*+&<%#$%%,>-''$,=$(*$%:*&((%)*%)'($+$%,@$#%:*$'#?%$*',B%+'))%$)/,@%*&($&$*%)$A%*'%)))$,H$%$('$:%('.+%($'#\
+item_word_of_the_conclave_page4:69,122,154,221 %).(&)#%*.)++$.%*),B%*%+#)%&.$(+%)&%$,B%$'+(&$)$%,A$.'/&/$.$*%-$%;-,E$%((#$)%():%'%'#*&+&>%)%(&$\
+item_word_of_the_conclave_page40:115,168,217 %A($#(?))*%:</$$+%)'<(%$+*%.,D)*%*&(&-&/%*)$,B%(%+'(?$''$*%,D&%%*&&+%$)(=%'%#.*$&&)(\
+item_word_of_the_conclave_page41:39,79,150,222,251 #;(-$''*%$,B%%(+%$:$')%%,D$-&$%/%$;$&'&&'&)$/%*$,I$$+/.)&;*&.>$$**$,B*%$*%'',C*&'($)%''**)'%\
+item_word_of_the_conclave_page42:72,147,200,290,370 %@)#$(+)('*@$'$(%)',D$-**'&'*%%/%)#.$+)<(,B($)$%*+*&%%+:',D*#%)*%.)/&%*%)%>%%.%&)$*%(&,B&$)&+*+$)&;-&($*#%(/'%%$%,C()&**&$'/%%(('%\
+item_word_of_the_conclave_page43:137,205,238 &=)#$'.);%)'%/?.$&%((-.C+-$*'*%+*,C$$(&>B$%(&$$)((+-,H%$%&'.%%*%,B*''*%+$(%)%$&(&&%-$$*%\
+item_word_of_the_conclave_page44:45,70,112,138,189,204,235 %%$'+.&#*&+&),A-%.(',;&)%.&&*%)%),E$(%%$(*$$,?&$)--'%$*%$($(%'$',>&$&',=%$%&+&*%%,B$%%$$&**&(\
+item_word_of_the_conclave_page45:175,201,223,278,344,395,435 %>)#$(>)*&*/$.?+%(($*'+$$-(%'A(-**&-;$$)(-)&$-,B)-&&),@(*'$&,@%.+%&*=%.*%&'',>&%-(%(*:%+%=&(%-,F&($/)'$:$%%()&%,D.).)'-+$,@&*%$)*($?)&$.'*+$\
+item_word_of_the_conclave_page46:178,247 %=)$#(.'*&):%/?-%**$$)'.$'@%'&%;).)$+-;$)$+;)$),@.(&%+%%:+$$(<&'%#(%$',C<%'$-$)'%$\
+item_word_of_the_conclave_page47:49,111,125,146,180,246 %$.)%))%C%$'&,A&-(%%)@'%%)'+'$(%,D$%%,A$%'$*,C'$&&=$)%+,=&&('$%;.+*=$+*%$,G$$'&%$-'*%-&+&&'(;\
+item_word_of_the_conclave_page48:93,146,216,277,363 %=*#%'.('.'+)C%'%)%%#**&*,B$%&&$')$%)(+-%*,K&$*)+%$)$<./&%%(%*)&,A&-*&;$%*)(%%*&%+%,D&$?%($$:*%&&&)'$%)/.%')&$*,D*&&#+)%;*)%'$.$-%$%'$$\
+item_word_of_the_conclave_page49:108,134,144,175,196,211,241,270,282,356,386,432,454 %?*#$(/)(%%)$$:%*@%'$'$-$'%*$%?,F#&'%$&%*$,A%,?$&%($*%%%,G'$%&%,F'&,B.)$%%*%$,C$'$%%%&%&+',=%%),-#%%%'(&&>%%()%))(%'$$'''&)&,>%&($*('%,E$&(*&%:%'#.%)%,@%+%%,G&(&%*$$\
+item_word_of_the_conclave_page5:57,109,132,169,216,249,295 $--$+<$$-'*#&*,F$*%)*(&%(.-($(,C&)(%',D$)%-%(%+$$%,C'(;.($%**%-,@)$&&<%%&,E(%*$<$)(%+*%',<$&)$%*$%($$($\
+item_word_of_the_conclave_page50:92,145,203,256,315,336,384,424 %>)#$(/(*%$($$)@+*%'%$*))&,E%$&%-'%&-$%;%(&(%,B*$%+*&(%;)(()%(,F/--$+?+.$,C+%(?%)&%&+%$+$$+#%,C%&%+,E%$:#&-''+'*)%,A'*&''/-%',D'-'$*'&>&(&;%')%\
+item_word_of_the_conclave_page51:80,156 $$%-*&($%*=&'-)&/./&&,C%+'&+%)%)%&(C')&+%%'($%',=$$&%.$<-?$&'-$\
+item_word_of_the_conclave_page52:104,145,212,271,317,367,405,439 $=($$(.(?%+%)'+$/&(*=+*%%),F'%;&&%%*%*&,C-'&$+$.(%?+&'*%(%$&,A%('&&*$.)&%%&&$--'$,B')&;%%&($*$*$&,A$$'%*&&&$%+$(-$%(%$,A$-('$@%%((,<&).%&&%(',B$%&)%/(+'/$&-%\
+item_word_of_the_conclave_page53:29,86,139 %'%%'***,=&%.$%($';&&($&$'&/%$,<%/'()$&>%#%+$*$*-,&;;'.$$\
+item_word_of_the_conclave_page6:113,163,196,233,263,321,373,442 $*;(-$(&(;;%'*>$$+C$)%':%$*%,G%$($(;((%-%+,L$)(&)*&'$,@%.+%)+*',@$%$%$/%%&),B$*+(*'$*&%)(/)&,E%%)&(*'%:%'$%*$%,H$%)(%%+/%%&@)$)%&-(,E'%$*%)'-$-'*\
+item_word_of_the_conclave_page7:94,116,153,173,225 %).((%%'&(:*%$)($A-).%))#%,E%)$$),D'(.+%%:#%,@(+$%,A%&#%:%*/*$*($($$,C'&()%+$(A(%%+%%(%\
+item_word_of_the_conclave_page8:52,113,143,169,194 $&'%%&(($+'$+(+$%,D&%&$)*#&('%$.@)%$(%,D$*$'%($%'%,C%'(-(',<#%%'-$&,C*$$)\
+item_word_of_the_conclave_page9:79,124,179,248,300,331 $(:((%&$*.&')=.+%%)(%,D%-$/:'-&&(,C#%)>*%$*)'(--,C%(%+%(;..%$-&.$%)(%,C$&*.$%=%&$'%-$),B%$((&+.&,>$(($&&\
+item_words_of_shadow_volume_iv_page1:46,119 $%()&&'&-(+,L%%#'-=%'.-'-&--+,M&+=')'+;'+A%&&'(%./%&*\
+item_words_of_the_high_chief_page1:22,40,53,57,75,89 #.'&,D%'$$+,;;',+,*'+,C'*,:'*;'%\
+item_words_of_the_high_chief_page2:16,28,37,50 %:,='+,-&&,.&,C%&\
+item_words_of_the_high_chief_page3:8,14,25,51,69,88,101 !,<(,*',<:(/,C-&,C.&',@.%,.'(\
+item_words_of_the_high_chief_page4:11,18 #,B&&,(@(\
+item_words_of_wind_and_earth_page1:0 !($(%(%+'-$&)\
+item_words_of_wind_and_earth_page10:153,204,237,290 $%*$?)<&-&$)$$)*&%/C+.($.+=#*/)$*%:'*($,E&*').$:%&+$)%,G%-;&*,G%)()'(&'%-&/*,G&'-$@&//&+%-&%\
+item_words_of_wind_and_earth_page11:48,86,171,230 !''&(+%*)$&+%+,B(*-(&((+&,?$'+-.$%%)$%$/+)A%(..$$-,>%&$&++;$($:$$:,O*'(%$)%$+%&$)()$%(()\
+item_words_of_wind_and_earth_page12:106,139,193,215,249,272,324,387,439 $%*%?)*(&&E(*&(+&-%$(%B%$/,H&:%&'?,?+<()'*$.&*&'$,D%&.,F&((<*%,G%+&',F%+$$()%+&(($%)($,H''%('%'D./+&$'*%/,&B'+B&)&&(,E%&%+$'*%(%(*\
+item_words_of_wind_and_earth_page13:102,221,296 $%*%>)()<'$($/$$:>&$+C>,C$)*)'&*%;B%%*)%/'%*')%D'%%)*,W--')%$&(&@%&.+%:&,M%:-&$%&'#'&&$*$%>)%('%'*%;$&&/&%+-\
+item_words_of_wind_and_earth_page14:73,122,150 !'(&-%$($@$'$+((%$*&+',H%//'$&.&($/,H&)&'-,E%+'&)\
+item_words_of_wind_and_earth_page15:79,133,195,276,322 #$(%/)+'&I('$)%$($.$$;,A&&%'.%)%+)($%*,L(-+'%*.-%:-$%+,C'*')&$;%%(*%.(&-&(%%(&(%,I%;*&%)*%/%,H*+()%&%&&(-B$+:$<$$)\
+item_words_of_wind_and_earth_page16:56,79,94,116,175,239,297,396,483 %%(%?(+%=)%'),C%.-,C-,B%),N$)(%$;'%)$$-(-'&%,H%'-*&+%E*')%'*,I&$>&'%+)%=+&$,J-$*'$'%$-=$'$::'%E+%:%&($*,B(;%''))B%'.$$/;*$&*$&,I='%%(%C&%%.*&$*$/%)&)%*&\
+item_words_of_wind_and_earth_page17:83,169,214,284,336 !%*$@(+&%&>*(;-&-$$($,H*$%&A*%$.%&/)&%))$$*$%'&$',L$+)%'%/&.$(,G$)*&$$')@*%/*..%$,H*-*%$>.$%*$%,F%+&(&=%+$$(:%%%&\
+item_words_of_wind_and_earth_page18:n32,59,120,190 #'*%&'$&%&,G$&%+#&,J&%-'&%':%</&.-%&,;%*)$&&$(%))#*:%&&%)$+%$+$'*,&$$\
+item_words_of_wind_and_earth_page19:129,190,210 #:-%/-)(':%C$/$:&%&-.$.%/$''(<&,G&$$';)%+&-$=>+,@%&$-%,?$'*%.)%-():&\
+item_words_of_wind_and_earth_page2:88,142,220,275,319 #$($:$$:>%-/*''*)%%-('&,K%&%(%=$*-&%/($,F&(&$/<$/-%$;+$/+'$,K(&%:-(<'&)%),I*(/)(&*$$-&,@%%.'&\
+item_words_of_wind_and_earth_page20:98,193,276,352,408,466 #=+.%:-$'*%%)/)%*%B%&%(',L$$(&;)%$+%+'(%(.%&;+)%>%+(,C&#*+(&$'-%#/*A-<=,M*&($-$&>%.+$#'$<$%?,I)%-$&$$.&))%%(%*,K'-)-((<%*$$/%,H%''.'$+&$(/%&(*&*&+\
+item_words_of_wind_and_earth_page21:79,132,186,214,300 #;()%%+%(A'C&))%'%),E.)$.%$*&$=)%)$,B**&$*-<+$'+)%,>:*'&&,D+/%&%*E&%-))&-$(&.%(&,G>$&$)()($*'+*$(&\
+item_words_of_wind_and_earth_page22:131 (E(/%$$=.<&$F&*$$/)(%$$((<%()$'',L'$&)&$)&&%%'$$.<&'):$$(&)('$%($\
+item_words_of_wind_and_earth_page23:84,157,219,248,343,392,433,487 %E))&E%:&*')')*&$*,F%)&;+&$+*:&$*%%)('$%',E:%+%+$-;&*'-$*,E%)-%*(,B%+$$-)&'@*%(%+%*$=)($'%/$&,K'%((%.?%.%&,F&&&/'-%%(&,I/'$-%*-$((&%:),>&%)&>-+$)'-%%*&'&\
+item_words_of_wind_and_earth_page24:122,201 $@)-)$)(+'%;>.*)%$($%<-$($:)&.',@%$('&$:+&$.%'&-A&($*$-$$,?/%>+&$)($)+$A*%%)#.*%&\
+item_words_of_wind_and_earth_page25:147,248 #C)-%%+%*B.%)**;&)+H%(&&)*&(+%$(&)%&,J$--(+./?&&-)&#*+$((**''.,F-'').'%-/'\
+item_words_of_wind_and_earth_page26:34,64,232,299 $%'A+),B/%)%*%,E-;-)+;&'*%%*(&%)+%=%)'=/%**+'$*(%A/)&%)%%+,L%&**%&)>(-'$+)$)&,I(%)%-:'++.'&$\
+item_words_of_wind_and_earth_page27:66,135,177,230,289,394 #<)=$%.$%)-*/'',F$%&*%-&+(&)/@$%)$*,E%%('/$'(*',L(+($*-*&-$$.,G'*.&%$($$($$C%)-,E))(&<+*%&(=+&/$&%);*%.%%((,J&$%$$>)&'+%&.@%&*+'\
+item_words_of_wind_and_earth_page28:71,106,142,164,175,208,284,342 #<*/$*$$'%*/&-<%',H)((+*%,M$++).&%,G(&$.,B%)*,%'*&&#&*%,J&-('$&$&+-%%&&%+-&#%&&.%&',C%*&&>$%*$/=*%,F%%(()%(&\
+item_words_of_wind_and_earth_page29:94,131,201,231,285 !<)+&$++/-((%)$?$)'(%$'.$'$,@*'*&%%&&*%%,C$**(+/$+)&&'&%/$%&'%%,D+-$.,J$&%''%%)$/*(%&'.,G&%((&:*'*$)$%B&&')&;&'-%\
+item_words_of_wind_and_earth_page3:74,102,187,273 #$*%=-(%%'%%.<.%(%,P&$'(%(,L*&&./)%//-$*%.&%(*&%(%,G(-*).=$&$)(%-%&)%&*%%$&(,N%%.&)&-:+$++%-%*%(&-*%\
+item_words_of_wind_and_earth_page30:86,155,205 #=)*&(E$+$$.&;(%<'%',E$$+%:$;)&'%%&$$)%(&/,L%(-.))&)%+%,L'<($*%$)$(''\
+item_words_of_wind_and_earth_page31:129,177,248,291,363,409 $<'+(++**$-%@%/&($*&''%*$&;&*$$)#')$&,K'%--+$;&)&,J=+&:$$+.-D*',L'.+&.$$.$,I$+*%)%&-&/&-&-&&'%/,F--.$%.'&(($(,>&'*'%*'%.'-&*$$*%+\
+item_words_of_wind_and_earth_page32:89,153,205 %A-$A&))D%&'$($$*-$&,O(;+&*$*%$>%(:(,G'&%*<*)%%)*'%'%,@&&&$*%B&%'.*$%-%(%$*$*%\
+item_words_of_wind_and_earth_page33:97,139,154,186,240,308,369,418,458 #C+%.+=&+('+&%$$-)A&'+$)%,.&&G')(*'&,<%'&,@%%#*%*$)$,G&)&?$&)&+%*',O$$-')%B)&+&.<),J%+(%*$(-&$*:(';,D'-&&+&/+'%%$&,E$&&'%&)%(&+%&,C%$%&&%&)(%?+(%(%\
+item_words_of_wind_and_earth_page34:101,195,273,336,406 %C+$>)(%-&$:$)B%*%:.),I'-%.:/++%:&)%@$%'%&.&%%&,G$)()(:.$(&#+A)&.-,K%+:&&'#%($=$&'&<$(,C.'%*=%$++$$($%+'+,P%($%)%%)%&?&$(($%-/%\
+item_words_of_wind_and_earth_page35:104,162,220,278,314,354 #?*$;(=$$(%*@'#+)$<-'%'$,S%.&('*((%+*$&**,G(/*$&C&&&).,N%+-&)$($:-%)%*$,G+'%&')$'*&,A%&$$%*+)%%&,L%%)%/&$*=&.#)%&(.(%/\
+item_words_of_wind_and_earth_page36:70,191,261,327,376,424,457 #=*$:(+)./=-%(,B-$%($:+D$)+&$)%$<++%&=$%(-&*(-,L%-$$'?'+%/@>+$,F$$%()-&%<('%)%+&.,M$%)+%%*'$).%',K$/(../(%'(,C$:-$&+,G$*(&%%$($\
+item_words_of_wind_and_earth_page37:124,190,231,297 #C+%/).&.&+$$)(%B$%+&*(%&=*'%&)%,J%-/$?;(%**%%$*$,J&'$)$$*%$+$&*$&,A)*%%-+%)(&$+<+&.,A&$&$%-%).&&(*&)B-\
+item_words_of_wind_and_earth_page38:64,148,191,264 #.$&+:'?%%%%:(%,M(%(%+%N++%-)%(/%+,M%'(#.(+*%$$%,J'&&+%&%+)&($@(%$+$$*,N.)(%$)*$&-+%?%*%-.%&\
+item_words_of_wind_and_earth_page39:131,187,233,307,386 #>*$>)I%%+'-+(%@/)'$&)%%<$$'$;,M%-&%*'(<$;&;,F.+$)$(($A,G%$&'%-%'$'.:&-%(%:',R'+</)---($.>$*$,M&+%--*$$($:$$*$\
+item_words_of_wind_and_earth_page4:86,154,196,237,329,363,443 %&)%=(':'&B-%A%$$/,M(+(:-&-%$.%.-&%',I%%)&-.$&-&),?&(%$*')$'*,L'$+%/$$'=%).-&&;%*%%.*(&&,G(/(*(&,G$--%$+.$$>+'&%)@$.%%,G&$)&)&)(.'.&..-'%\
+item_words_of_wind_and_earth_page40:147,193,274,315,359,410,482,535,552 #?*%>(-%-&%($'.%%:>::&.%+'&)'$+$%-<,P%++#)%''@,L&&=(%<%':%&?&*'.(,O$&$-<)%(+,F:%$.*%-'),H.'%)(&.'#-%%.,B('=%)$)&:A%+%.,P('<%+:/+',J'(&,@%-')(%*--%;*-%\
+item_words_of_wind_and_earth_page41:63,121,197,241,330 #@+%;))%'$&/($,L</%)%;&'%$:%$&%,E&.**%(-/.$.;&*$*,K+*'*-&&+,K&+$*%%+%/&<%$*&&(+$&+%)*)&,I'$%/%)%:%$>$&+$&\
+item_words_of_wind_and_earth_page42:83,157,184,232 %%&**&%($*)&%-($C:*>,G%)$+*(-$$?*&&(*&$/,M%$&&$.,H%+*(*%*=%&,J'%(%*%('\
+item_words_of_wind_and_earth_page43:135,190,200,258,262,337,359 #A-%=)*'#;*($'%C*C&+&%:&/%&.-,N$+)%&:$'$)*=$&&,C%,<:$%.()-%%%)*;%(,@$,(')(*:$'%))=$'&(%?&%',A$+&'),>.)*(&+%-\
+item_words_of_wind_and_earth_page44:60,88,127,154,168,197,222 $%&*)%'%'?)/*$$,L&/*'$,G'.*)($)%&,F%-*+,D+,A$)$;*&&,<+-)$,C&-/&%*%&;&%%=&'&&%\
+item_words_of_wind_and_earth_page45:98,161,207,290,341,407 #F-&/)/';'+%%<%-#(&'%%'$%,H$*%%+=+#<@$$)$&,E%/%+&-&-%&,I%&'((:-%.%%:%-?$&:%(,I%%)*+/+%='%,E&(*%?%&)$%()$$(%%.',I(*..;%#+%*$-<&+%&+\
+item_words_of_wind_and_earth_page46:91,173,251,336 #>*%;(<$%&((%)'+(%+;&/,G%#)$$+&).$+.&$@%+%*.',L%#*G&-.+&$/'%+&-%$,K&%&+%'+D/&*)%%%+%.(*(,H&(-'/@&($%'$**$&&&<%(\
+item_words_of_wind_and_earth_page47:29,43,110 !$)%)/%%%',/*(,;%&)$''&(&/'%(&-&)#&+),C%)$)&%)<$%&'&%('%*$+\
+item_words_of_wind_and_earth_page48:62,101,165 $)%%($*-$.$$-+$'+',H&&$$-&%*%'-,B&*'*+%&=&#&-%-%+.,>*\
+item_words_of_wind_and_earth_page5:147,208,234,260,306,341,403,454 !%)%<)+&%*++.$)'&(%%+)+$D+)%%-*$.%$-'*$+$(#%,C%$=++$%)<%&)%%(&,G)$()&,F.$'*$,G%$&&).%)-%*(,D%%&)%(&*$,J+(%&)(.'/*%($.,M&)-;*)+'*&$,E%+*<&&$)&)&/+))%/\
+item_words_of_wind_and_earth_page6:140,188,228,276 !$)%;)+%+%%+$&-=%$;B%-++$%&*+:%%C%-(,C%*&A%%)-%),I%-#&-)&(',K$%>-(%&-.$%(,@%*//)-%-%;\
+item_words_of_wind_and_earth_page7:77,151,218,281 !%'.$B.<%(#*:%%$($&.,D%:(?:$(@>.+%,K&')-+%+*&.+%*%$&,N)%(.#/%/:(&%$'$&-,C&+%&-$$(-'(&'(*%\
+item_words_of_wind_and_earth_page8:109,142,208,259 !%(%;).'&&*&D*$'/-')%F%.$/,C(&%%*>,D'&?'+%$))$$-$*&(,U:$&(/-*'-,M.&.%)$%(#'A&.-%\
+item_words_of_wind_and_earth_page9:62,128,158,252 #%#*()%%*/.$.+%&%/,?$+'%$/*%(*&>%%.)%&,A%-/%$+,D$-$'*(>&*%.;%-%&)$%+&(*$,R>$-.%:\
+item_worn_pamphlet_page1:58,81,113,164 #&*B'&%(&'<).%,@&$%)$%,F'&<%%$(#,F(*#$%(&))%'$$*)&*,@'&&%(+$$&'$)+$;\
+item_worn_sinstone_page1:66,106,186,250 #$-+$$().:A=($,F%+)%%<$$:,D'-&+&';&&'+-%*=%#*,S')%'+)*#+:'(&+%&,K$&:%:%&:%'))($:%$=*';\
+item_worn_tablet_page1:28 $')%&)%%,C'$$(%@$*$('.%'&\
+item_wornedged_page_page1:67,135,160,242,290,361 %%(')$%(*$$=&%%+$+.%-,=&(&.&/$%.:<%(-%)',>((&;$,@.&(*$$:%&)'$%B((%*$))%,K%%($+A%*#)%+%,B$**)&-%$'//%%+$:%'/,@$)(*&--H.\
+item_wornedged_page_page2:77,120,185,215 $+&%)&(%%=%+<C$%*/,E$%%*(;$%$&'%+-%,)*%:')+&(:'%+$%(%,M(?*%&&,=&;(-&%$-\
+item_wrath_of_soulflayer_page1:60,99,164 #$):+$(-$$)%.'%$),J*&*&:($*,E%::*&/<*'(-.,C'($$)=)$++$$)/%-@$=''%)$%:\
+item_wrath_of_soulflayer_page2:70,182 #*&?$*<<($*-$-'&,C/'&-%)%$D%(&.&@))%>*$-*$%),O&$'&(:+)(%(%&\
+item_wrath_of_soulflayer_page3:42,102,164 !$<(-*%:%%,C$)%*+$$*+'%&.%)$&),E%)%:.&&%)&%+&)%(+,C%-+)%).%&)*&&\
+item_wrath_of_soulflayer_page4:74,132 #%+(&-)*.$$($%;:%-&'%,D$)+%*%%)+)%(($&),I)$$))'=$-:$.*:%/&&$\
+item_wrath_of_soulflayer_page5:89 &'&-+%/)%%-$C$)%-$&.:$%,H)'-+&'#)*%&*(/<%&%&+%%'-\
+item_wrath_of_soulflayer_page6:75,161 &%'$%/+)&++($()'&''+%,M$A=%;+'&$('&<*$*-$,Q'$:*&*&$*?()%$-&-'%'&.'$).%$''$%&+&\
+item_wrath_page1:12,62,123,149,212,266 %,B%$')%'+)'/:*%,@&(')&$/$%(%&>%($(%&,C%(&%$/%,A&&/'.&&+:'*$&*$)%,A&*&&*$*&:%($%*%'(,>&%+&.%&$&)%%(&$*-\
+item_writ_of_repossession_page1:75,196,246 #*=%.-$&*-+&*$%(&+(,H%'%;(('':+-;.>&*/%'&#'.%$.).',J)%''&-$%/$'),N'%&%/.(<&/)>\
+item_wrynns_decree_page1:12,30\
+item_xin_wo_yin_the_broken_hearted_page1:24,93 $)$$<,@%;):$-+<&#.(%.$,I%$''&')((%+$(-%%--$(/)()&(&\
+item_yana_bloodspear_page1:0 $):%)(+$$+.<$-*$%:\
+item_yaungol_tactics_page1:94,203,272,392,436 #*%-$$)-#%/='$'$$*;>%+%+&+,C$(%:$%:<<)+&*%.->='$=*-,?($(&;'(%/%'%)**%(:$%,A$>%+)$((%@))&%-%*%*&)':?+%*)$%(,I)/&-)-('*,?.%'$-$)$'/+)&;&&)*'+%)\
+item_yellow_punch_card_page1:16,23\
+item_yellowed_treasure_map_page1:40,71,91,119 !$'&'&*/'%'#,G'$&))$/,C(#*&#*,/('&)%),G(>-$%.\
+item_yrgrims_challenge_page1:30,92,124,185,226,257,308 $$%($+*'$,B%*$%+%$'$;+%'%=%*$,E$%%$(%+%&%'%,?($:%@*)?&%%&*%,A)&%*&;&%+),A)%+&$*$%&,B$*$'$%((*&$%(($&+%,B#%%$)$'%<%%$+\
+item_yrgrims_challenge_page2:94,138,186 %;%&E)'$)&/&+*$$&%.)%$(%%&-&,?$()&((&'&&$'-,C&')$*%(%-&$&$''%,D%%$&-+(\
+item_yrgrims_journey_page1:76,150,190 '&$($.+$;(%*$F*&.#%&,C'''$%)&'%)%(%($<)$(((&($&,E/$':&(/$%,B&$$*'%&$'\
+item_yrgrims_rest_page1:32,88 #)-+.%,D)*%$*#%(;%.$+$%*&,?(%&+\
+item_yurivs_tombstone_page1:72,90,149 #$(<%-:&$.(/%:/*,E..,;&&+'+%$'%&;$%'(,S%&((*%&&&-&/\
+item_zamahs_note_page1:55,101,115,171 $.>$%&((%.%%+%&,D$'&*$(:%$*%*&,D#&%,B#**#%:?&&&$*(*$,C$.)*%*%-+$'?-%*\
+item_zamahs_note_page2:69,118,148,178,230 %$&($.'*-&+&&)%)-%--,=%$**$)+$$<.#*,@-$.$'&&,D:%%$()$,F$%+&%$)&$(#/&$-%,J-+'\
+item_zandalari_logbook_page1:20,40,85,127,164,194,215,273,292 #%%+%-,.%%*%,D$+(*$+*+%),G)&->%)'$)%,B%($-&%$/&$',A&)'&((,H%+&$(%*,*&*%)$=/$%'%('&+,G('(,C$'+-&?')('&+\
+item_zandalari_logbook_page2:28,47,67,116,169,204,224,259,293 !$-$+-,C*$($,A(%((,A&*%+)+$($=%(,D&'''&%%+'-%)%)%,L$*%'-%)&$+,=%+.,=$&&*$$*.$%,E$&$%'%)%''*,B+$)$&))\
+item_zandalari_logbook_page3:0 !'&''\
+king_varian_wrynn_in_tribute_to_king_varian_wrynn_page1:109,155 $$)$'+('$'%-$)*%-+&''%)%:&+#((%+%*(%,D$&(*&&+*'%-$%/%%,).++\
+kurdran_wildhammer_kurdran_wildhammer_renowned_dragon_fighter_gryphon_page1:31,57,118,147,176,210,237,256 #-/+*,D-+$'(,@+$$*)-*%$+;%*''%.$,--,^%%&;*&$,A%%(&)+(%,J(-&$/,?$)%&/),%>')>\
+kurdran_wildhammer_kurdran_wildhammerbbrenowned_dragon_fighter_gryphon_master_page1:27,51,127,143,176,210,235,255 #//**,/+*#'(,@+$$))>*%%->&*&'&.$,L+,C%&'<-&$,C%%(&)+($,I))&%.,?%*%&/*,%-'*/\
+letter_from_ms_graham_of_all_of_gais_cures_for_page1:0 $%&$*)%*$':%\
+letter_from_ms_graham_the_key_factor_in_successful_wasp_page1:0 #$&-$:(:$$-&\
+letter_of_introduction_to_wyrmrest_temple_my_queen_it_has_been_discovered_page1:75,217,275,329,415,489,565 #'@#%&-%%');$-:&/%$&,E'/'%+*%/%C&*%)%)'%%?'.$)%.%..))%+&$:$'(,A+%<'&'*=*&*'$&%,>'*$%<%;'&*$$)$&-,;*'*?%/&))*(<%+)$(*%$),E$&/.%%$-(%>$($'$%;%$+-,=$+'%&MF$?&&&($&,J(&<+.$($&\
+memorial_plaque_here_lie_the_truecallers_bbbrave_aelynn_page1:21,64,106,119 %''$,H)*$):($/%),@&&$&)+%)(*%&,C),A%\
+memorial_plaque_here_lie_the_windstrikersbbmarksmen_without_peer_page1:20,75,148,159 %(&%,E-*<&'%$)%$:%/&,?&+*#/%-=*;'(&+&)%&,A',?%\
+memorial_plaque_here_lies_dorendil_wildcallerbbnature_and_society_page1:25,88,125,133 #(*.,D.%<(%%C%$%%$%($)%$,I'.+%%&+-&,<*,*&\
+memorial_plaque_here_lies_latara_feathersongbba_huntress_of_page1:25,68,92,106 $)*-,D#*$%B%%$-$',F&*$/',>(,C$\
+memorial_plaque_here_lies_lilyiana_meadowbladebbher_blade_was_page1:25,89,97 #)-.,C%'%)%;$)(&-'$)%..$%,?(,.%\
+message_in_a_bottle_page1:12,46,68,90 $,C&-<+&&,C$%%$+&$,A'*$$%$%)%,*()\
+message_in_a_bottle_page2:11,21,43,61,90,105,132 $%((,',A%'%$%'$$,A&&&,C$&&/&$.,@%$&%&,<%&$($)%)%#%%$),$.)\
+message_in_a_bottle_page3:24,59,105,136,162,196,216,234 $'(&(,G((%-%.&,F$&&&$%=%$+$$'(&&,A&$%'%($;,E#&'%*#:,=)%''+&%&$,G($&%$,E$&&((&&,'#*\
+message_in_a_bottle_page4:26,39,51 $))'(&#,A'&,>()$#,+.)\
+mists_of_dawn_before_the_age_of_memory_the_page1:54,114 !(&%%+%*-*'$-+%,E&%(*($?%&*+%*)%,J&&%+$&+-%(-%+%\
+mists_of_dawn_before_the_age_of_memory_the_page2:47,98,161,225 !%;((('$*%&*&,E%-/.$=(+%($%,B%-&-%-(*&+%$-+$%,I)%%)%%*%%..&.%&')%$,J(&)+)('(%$**$$\
+mists_of_dawn_before_the_age_of_memory_the_page3:81,140,190 #&%+&*(($*>%/*-+&)%*,J*%*$((?%**+&$(,H%/$/)%&-%*%&),D*$&**%-$+$&(*-%%=$*$)%*(%..%$\
+monument_to_grom_hellscream_here_lies_grommash_hellscream_chieftain_of_page1:86,125,197,227,249 #(*.<-$$.*%'=%)%$*/()&,B&(':+%&+,G&'(($=$%()(%).-%'&*&%,D=/',H&$/(,A;-$%\
+npc1073_gossip1:0 %'(+&;**-)&%)&H%*.=))(\
+npc1103_gossip1:0 $$%&%&/%%+'%\
+npc1103_gossip2:56,87 $%$*'%($&'(<%$''.%$%,?$%&$%'&%$($-,;%+%=$%)\
+npc1103_gossip4:50\
+npc1139_gossip1:15 #-,?.&F%&&('(&)%)\
+npc1154_gossip1:53,79,98 #*$&>-(-*-*(,>)'*(,F)')(,:(($&'S\
+npc1154_gossip3:35,62,113,150,173 #($)&'(&(&%%)%,+.$'*%*&,/C$%&&&):%%$(%%-,;&('&$'&%)-(,?&*&$$,G)$;%(*&&%+($&<\
+npc1154_gossip4:33,111 #'*)&:,H('&&*(=)*-='((*-%(,C)+)'\
+npc1156_gossip1:31,65,75 !&&'%''$&)$,B%%$(++$*+,>&,>$'&$%$($%(%%&$%\
+npc1156_gossip2:0 #:%&?C\
+npc1156_gossip3:26 #())',F($%(.$'('*%'%\
+npc1212_gossip1:38,73 #%&'&:/+',@&*%&('&)%$.,:%&%'%*(:C%&*&-&%%&)%$\
+npc1215_gossip1:20,70 !)-,C'('<'$'=&$%*%,C(%&%\
+npc1215_gossip2:0 '(&$&=&&+&%*)&-\
+npc1218_gossip1:32 '%(.*&,H\
+npc1226_gossip1:0 #%)..\
+npc1226_gossip2:32 '%(%)%&&,K$'*$%&%&\
+npc1226_gossip3:0 #&&(&($%'=%%&&&'&*%'\
+npc1228_gossip1:15 $,I'%-?&/%\
+npc1228_gossip2:17 %)(,@&+%&%<%&+$<'*%+(%(*&\
+npc1228_gossip3:15 #,I'')%;@\
+npc1228_gossip4:0 %*=&#?'-$*'%(.:&+$:$')<*&%+<&<$%:'&\
+npc1229_gossip1:0 $%'+''*&/%%'%%(%+\
+npc1229_gossip2:21,59,84 #<%,D'$(&($'&&+,J%)%(($,C\
+npc1231_gossip1:0 %*;$'.\
+npc1231_gossip2:25 '%*'&&,B&''('.\
+npc1232_gossip1:37 #&-*(@,F)(&*\
+npc1232_gossip2:0 $)&'*$+$%('$(%%+@&)(.'&*\
+npc1234_gossip1:0 #'*'$()$%/\
+npc1234_gossip2:26 #)).,G&+-\
+npc1241_gossip1:21 #((%',A(%&%\
+npc1241_gossip2:18 !'':,:+-'+@($&&-)(%'%\
+npc1243_gossip1:0 #/B&)\
+npc1246_gossip1:41,96,126,159 !+(*);).,B:%=&@&*+((,B())&(&+,>($(&&/&,J>%**\
+npc1246_gossip2:31,67 !(')*$,O)*$Q%,>((+'%(;'&'\
+npc1247_gossip1:33 $+':%(%%,D*:&-&+'\
+npc1247_gossip2:26,69,133,173 $'&%(%%,F)%&*$%-'**,I-$*&%.;/('+%&*$$,G%%%(<&(*&,I'())'&/$'#G&&.'$;$'&+/%(\
+npc1247_gossip3:44 $;&:'*%)%(&,@)'&'(='%&.&@%(*&\
+npc1247_gossip4:59,114,168 &%(*&;&?&(*'),I)$'(&/(?&)$*$,G&>%(*#(;%%)<*,:*'&*&G+.:\
+npc1247_gossip5:60,97 $)/%+-%.&&''**&(,?()&+%%$(%,M.$&&++&<*$%:'&&$)%\
+npc1247_gossip6:55,125,161 $%&'(+&?(++*$,E'%((&%)(:&)&&*:%)$(-,A+*)?&(&,>-&'.*EC'\
+npc1257_gossip1:42 $)($%$.%:()&,?+&%$&%\
+npc1257_gossip2:0 !'*&<%$(-=#%&&)\
+npc1261_gossip1:72,127 !(&&#-(&(%*%$.)*+*A',?B))%-():(',F)'&:+\
+npc1261_gossip2:23,106 #))+,B+&%*&%*%#*;*%*)&$+;$%*',I(&'<&/(H(-'%':$+%&&\
+npc1275_gossip1:0 #(-&C%$&*/$%&%(\
+npc1275_gossip4:41 #()&%$.%.'(&,@-%&$&&\
+npc1285_gossip2:0 #++%=%$&*=$&&&)\
+npc1285_gossip3:42 #')&%%-&/()&,><&&$'%\
+npc1286_gossip1:0 #).&<%$'+?$&&&)\
+npc1286_gossip5:44 #*)'&%-'-(*&,>-&&$&&\
+npc1287_gossip1:32 #()$%%-%)&(&,)>%&$&%\
+npc1287_gossip2:0 #(+%;%#&).$$&%(\
+npc1289_gossip1:42 #()(%%-&*'*&,@+%&$&%\
+npc1289_gossip2:0 #*.&*%$'*;$%'&)\
+npc1292_gossip1:65 !'$''$&&+'>&-)+(+(&,>'%'&@%('\
+npc1294_gossip1:0 #)-&+%$&*:$%&'(\
+npc1295_gossip1:0 #)*&A%$&)/$%'%)\
+npc1295_gossip3:31 #'($%$-&)''&,):%&$&%\
+npc1297_gossip1:0 #)+&?$$&+/$%'%(\
+npc1297_gossip3:40 #(('%%-%)'(%,B-&&$&%\
+npc1298_gossip1:0 #(/&*$$&+@%%'&)\
+npc1298_gossip2:43 #(*%%%-&-()(,@-&(%'%\
+npc1299_gossip1:0 #(-&;%$&+:$%&&)\
+npc1299_gossip3:36 #(($&$+&(')%,?/&%%%%\
+npc1300_gossip1:0 $-/&&/E\
+npc1300_gossip2:52,106 $D&+&'%*&$*)(,@($(&;'%.<)%%)%%,>(''-$\
+npc1301_gossip1:0 #(+%B&$'*:$%&%)\
+npc1301_gossip2:45 #(-%%$/'.((&,B&%&$&&\
+npc1302_gossip1:55 ;(%((:$*-*'%,G&--:-(\
+npc1303_gossip1:51 +'%&'.$*.)%%,K&-/-*)\
+npc1304_gossip1:0 '&('&.-/(%%-$+.$%)%\
+npc1304_gossip2:82 $-'*%>%$<%H.$')%'*'),>'-<('&&'/%&)%.+'+'*(/\
+npc1305_gossip1:0 #(&>(()%$\
+npc1307_gossip1:0 %$)&&.+:'%%.%)'#%'%\
+npc1307_gossip2:65 #(%(%.%$/$C+$&&%&'$',C%*/%'%&'.&%('**%)')'.\
+npc1308_gossip2:0 %$('&/-;'%%.$*'#%'$\
+npc1308_gossip3:70 #'%&$.%$;&D*#'($')%',F&*.$&$&&-%%(%*/%)&)'+\
+npc1309_gossip1:0 $%(''.+:'%%;&.)$%)$\
+npc1310_gossip1:0 %$*(&.-:'%%/%:'$$(%\
+npc1310_gossip3:69 #)%($;$$;%D-%&'%&)%&,?&*/&&%%&-$&'%+)&)))'.\
+npc1311_gossip1:62,83 %-%%-@%(/<)&)&,@').%,<'(%'%(\
+npc1312_gossip1:0 %%)'&/.<(&%;&<:%%*&\
+npc1312_gossip3:69 #(&($=%$:%D+$&)%'(%',<&+>&&&%';&&(%+-%.(.(-\
+npc1313_gossip1:0 '&.(&:/F(%%.$+'$$)%\
+npc1314_gossip1:0 '%)&&<.=(&$:$<'$%)$\
+npc1314_gossip4:65 #*$'$/$$<%D+#'&%&'&(,;&*-%%&%'-%&'%*(%)&)(.\
+npc1315_gossip1:0 (-*('<-='%%:%=(#%)%\
+npc1315_gossip2:62 #'%($=$$.%C($&($&'$&,<&*=%&$%';$%'$))$(&(&*\
+npc1317_gossip1:0 %#%&%%H#&%*%'%$\
+npc1317_gossip2:58,96 %$'/&%B%%&*%($')*,=$&$$%#($'.$$)$,F&$A$%&\
+npc1317_gossip3:15,55 %&%',<)%(;(+&$+&,=*$%%$%+$*\
+npc1318_gossip1:0 %$*(&.-;'%$.%+'$%'$\
+npc1318_gossip3:62 %($($.%$:$D(%%'$''%',;&).$&%'';%&(%))%)')&-\
+npc1319_gossip1:44 (&+(&*:=&,?$&-%;&$%($:)(+%\
+npc1320_gossip1:40 &%)'%*::&,@%%.%:&$%'$:'')$\
+npc1321_gossip1:30 &$'&$(++%,=$$+%+&#%$$.&%(#\
+npc1323_gossip1:33 '%)'%(*-%,<%$.%-&#%'$:&()$\
+npc1324_gossip1:32 $%'&%(;+%,<%$+$:&#$&$)&''$\
+npc1325_gossip1:78 &=D&'*?&-*$**'&'*,=>'%$&'&\
+npc1326_gossip1:62 %)A%')<&)'$')&'%),=;&%$%)'\
+npc1327_gossip1:25 $-%&)%,A($('+%(%$.%+'\
+npc1333_gossip1:33 %$*'%)+.%,;%$+$*%$$&$)&')$\
+npc1339_gossip1:43 )&.)%):;&,=%%-$.%$%'$/''($\
+npc1340_gossip1:23 !A,F/&D%)':(*%+%+\
+npc1341_gossip1:38 %&+(&-+/&,<%%.&.($%'$/-)*$\
+npc1346_gossip1:36,58 #:&&(&&%'),C)%&'&,B#'$%.&\
+npc1346_gossip2:56,87 #(*&*$(+%%'($&%$+&,I)%&$%%'%/,?&$%*$(\
+npc1346_gossip3:0 #''&-(#%'%)&>%\
+npc1347_gossip1:0 #$)'%**/&$%+$)%$$'$\
+npc1347_gossip11:58 #($($+$%-$D)$&($&'$&,;%)?%&$%&<%&&$)(%'&(&*\
+npc1348_gossip1:30 #&%''%(%%%$&,@#%&&.<$%&'&\
+npc1349_gossip1:33 #&%'(%)&&%$%,C$%&&/=#&%'&\
+npc1350_gossip1:42 $'%)(&.)')$',A$&'&:=$&'('\
+npc1351_gossip1:29 #%%''&)$&%$%,=$$'&/;#&%&'\
+npc1355_gossip1:0 #/&%*)C(&=(+'-\
+npc1355_gossip2:37 %+&>&;,D(()'%?\
+npc1355_gossip3:60 #-:%F&$:$'>,F%)<%&&%('\
+npc1355_gossip5:0 *%*):('\
+npc1382_gossip1:0 #/&%**@%&*'+&-\
+npc1382_gossip2:58 %--%F%%.$&=,F&(-%&''((\
+npc1382_gossip3:48 #:%/+'(&$>,E$'()$%%&(\
+npc1382_gossip4:0 (&()(')\
+npc1383_gossip1:25 $)'(-%,>)=\
+npc1383_gossip2:59 #&$(-%-$&&')&$&&''$$&,I(%'('%\
+npc1383_gossip3:84 #*%'+'*:-&#('')%$<()'$-&*,<+()).>*%*+%'\
+npc1383_gossip4:36,51,84,140 $*''&%')&*(,=$),@&%''&$++*',;/-%%.('')'-&.&,=(')--'\
+npc1385_gossip1:59,83 $%&'$).#'-&;$&+('&%,>((&&;,:(&(**%%'\
+npc1385_gossip2:32,90 %'(&%%)$'&'&,;%&.'&$%-'$%:*$)(),A*&'(\
+npc1386_gossip1:52,84,114 ]+)-&%%&&,;#&)&;%(',@$'%&%$'-(,A'')'$&')$%'\
+npc1386_gossip2:53,96,112 $<;$&&&&%$()$),K((*$%'+*$&),F%&$(&,:;\
+npc1387_gossip1:0 $&&%%$\
+npc1404_gossip1:0 #)*'\
+npc1411_gossip1:27 %#&%%%#()$&,>'%$($))$&'\
+npc1411_gossip2:34 !%&%%($&'&(),A)$%&%\
+npc1416_gossip1:72 %$&&)%$-=$(%''-$%;%('%&(,>:?%)\
+npc197_gossip1:13,28 #*,>%&%#*,.%)$(#''$-%$'$'\
+npc197_gossip2:n33,41,57,84,93,130,171 !&%/A$%*,;'$,+&$&'',/&%$%**$%%,>,@*;)$*(%',A&<$%%'%#&%(#&)$,B($*-/\
+npc198_gossip1:16 !/,A&%)&%*@'$(%\
+npc198_gossip2:15 !'',@'+$'%=$&)$<%*%)&*&'&\
+npc223_gossip1:61 #&%)&&%$%?%('*'+%'*,A?'*%&&A:%$<$&'-\
+npc233_gossip1:42 %-BA,K&((&***E''();(-\
+npc233_gossip2:40,109,133,195,248,389 #'%E+*-,@%'.$/':&&/.')&C,?)=&*,;'%%(%+*A&+%&'$+'*&,:%&*?'$%+.<%,G'-<'-(-&C-;+%&;/GB<J,T++'+B.\
+npc233_gossip2_pf:31,97,121,215,302,439 #'%;&'+,A$&-$(':&':-')&?,E*/$-,>*():&;-B(?')*(=*+',>'*/>(%'<>T),V')-'-'+%Q--'$&:->>%<,z*)&*@*\
+npc234_gossip1:55 %&'$@''+%%&$@,H*&&:%$-?(&-''\
+npc235_gossip1:13 #*,>&''$+&\
+npc240_gossip1:62 )())(+'(.+&('-+,?%'&((*\
+npc253_gossip1:8,28,52 $,:&'&'*,</&($%#,A%%%:&$).%$&&'*$%&&\
+npc277_gossip1:0 #*+%.*$'*.$&&%(\
+npc277_gossip4:36 !&(%$$-%/''%,>=&%$%&\
+npc278_gossip1:19,44 !/+,>'$+%$($&,=)(%%&(%%-.'+%\
+npc295_gossip2:14,40,84,114 !%%%$%$,:%%$'$$%%'&,@'$'$$((:&%(%%&$$,A$%$&/%&&%,C%%('%%-$%#>$%)$$-$'$(*$&\
+npc295_gossip3:37 $:%;%&$($'%,=%&%%&=%$&.%.$%&%\
+npc295_gossip4:40,83,126 #$$%%-%=%((&&,?'$&&%+'?%(#)$,=&<$&($&-%$%*),>'&$(%;&))\
+npc295_gossip5:51,82 #'+%(+$<$%&&)*%',='(&)&%#'%,D+#%&()&:$$$&'$%$'$\
+npc295_gossip6:42,96,118 !%$&&)$=&*)($,@&$'&%$'%:'&%$).$'$%),<((&-%'%,*&%%'&:+%\
+npc295_gossip7:24 !*$&.),=&%$%%\
+npc328_gossip1:12 !-,;'$)$&)+&$'%\
+npc328_gossip2:14 $'',<&*%%%:$&)%.&+$*(*')&\
+npc331_gossip1:18 #/,D)$-&(/;&&*'\
+npc331_gossip2:20 %+),B)-$(&?%(-%?'-&+'%)='\
+npc332_gossip1:0 #+-=F\
+npc347_gossip1:0 %%&+>&%&$%)=+%&;%.\
+npc347_gossip2:34 %&>+'&,G;*;-\
+npc352_gossip1:0 #((*&*%%'($-&&%':$(%%*&$$(\
+npc352_gossip2:37 D'%$%&%%%,F*'#(*%-&&%(-)(%:\
+npc375_gossip1:29 $%($'$%-,F$&'%$%$'$\
+npc375_gossip2:0 #&/'&.$%;@$&$&&<'+&'\
+npc375_gossip3:0 #%)'%($$;A%&%&&(&)%&\
+npc375_gossip4:0 #&)'&($$;E%%$'%'&)&&\
+npc376_gossip1:27 $&(&(%%&,C$'+'$&%'%\
+npc376_gossip2:0 #(*)&)$%)>%'%''('*&'\
+npc377_gossip1:33 %&*$(%&*,I$')%$&$'%\
+npc377_gossip2:0 #&('%)$%)A%'%)'&')&&\
+npc379_gossip1:9 #,?%%&'%<&&*-$\
+npc384_gossip1:62,96,125 #-&+*.&*%.(%%-$)%',<='&($%*&%%,<$)%#;%%),@('+()&%)&\
+npc384_gossip2:86,143 %?&$$'-%'+&(?%%(-$%$*/%%*$,?&)$%)'):$&)('%#$($%,F'(&$)$/(%$(%<$'%&&\
+npc392_gossip1:18,63,89,111 #%&%/,;$%'')%&(%%-'($',@$%*&''%&,?&(')$&,?(%%&&\
+npc459_gossip1:30,66\
+npc459_gossip2:29,61 #&.''-&,@(&+$*-%',=%\
+npc460_gossip1:36 $)=(+(%%,A(%$';$%&($*\
+npc460_gossip2:65 %'*'-='.'&$$**%&&,H)+\
+npc461_gossip2:28,54 #&-(&-&,=(&.%')%&,.%\
+npc464_gossip1:0 '-')&$%?\
+npc483_gossip1:0 #'+%=%#')/#&&$(\
+npc483_gossip3:36 #(($%%-%*&(%,=/%%$&%\
+npc491_gossip1:0 ''*%(.)@&=)*'%'+&\
+npc514_gossip1:0 %'>&#&*&/)/%)=$\
+npc523_gossip1:15 $&$%,?'$%'$$'<&''\
+npc543_gossip1:0 #(('A&(&)''%'\
+npc543_gossip2:0 $&B%'):$&\
+npc658_gossip1:0 '''*'=''(\
+npc68_gossip1:0 #&$&*<\
+npc68_gossip10:32 $&)%&$&(#%%$',?'$%--$\
+npc68_gossip10_f:35 %&*$&%''$%&%),>'$%/*%\
+npc68_gossip11:40,75 #&-&*$%.$%(%),=$%%$%.%'$)&$$',='$*'%.$'\
+npc68_gossip11_f:32,69 #&(&'$$)%$%$),=$%%$$-&&%)&$%),?&$*'%.%'\
+npc68_gossip12:18,47 $)=,/(&('&$($$',<&'%$\
+npc68_gossip12_f:20,55 %+A,+.&)'%$'$%(,C'&%$\
+npc68_gossip13:49 #-+'%-%%'.$$'*#,@%$%&($)%.$'$(%$)'&#\
+npc68_gossip13_f:50 %;('$)$$''$%'*$,J$&%&)%(%/%&%(%%)'&$\
+npc68_gossip14:19,34,62 #&&&$(&,/&$'%(,.'&$$$)*)$,=)$$&$&'&$()$(&#'$$\
+npc68_gossip14_f:26,46,82 %('&%*&,?&$(%(,@(($#%+))$,J.%&'%&*'&(*%)&%*%%\
+npc68_gossip15:71,129,150 &)%+=&%(')%(=&*''&'%',:;('$&(&=%&($$$'($$',A'(:(,/\
+npc68_gossip15_f:80,143,167 &&%.>&&())&)>'*'(%(%(,D>)&$&'';%'($$%((#%),D()/),?\
+npc68_gossip16:28,63 &((%*&),?%'&%$--&($(,=%&'&'$$;$$(\
+npc68_gossip16_f:31,73 $-&&)(+,B%&&$(/-&($*,C%''&%#&/$&)\
+npc68_gossip17:14,28,55 !&&#)%,-%&$',/'%(($$*(,>'$%'*&$%%%%$'%\
+npc68_gossip17_f:19,36,64 #(&$*%,;&&%%,A&&(*#%*),<&%$)+'$%&%%%)$\
+npc68_gossip18:46 #$&%&%&/'/&&)*%,=&$'/)'$.&$$.&')-&/%--%%%(\
+npc68_gossip18_f:62 '%&&'')()>(&++$,K'%%(*&%/&%%(&')*%+$.)&%&)\
+npc68_gossip19:0 #$%&$'&*&&);%%&'%*<'#$*\
+npc68_gossip19_f:0 #%&'$'&($&+;%%&(%.;&$$-\
+npc68_gossip1_f:0 $&%''B\
+npc68_gossip2:0 #'+>$%)\
+npc68_gossip20:34,59 #)&(%**&)&%,:%$-)%$',?%'$&&$)&#$*()$%*$*%)$$&&\
+npc68_gossip20_f:40,75 #+'('*+()'%,>%%;*%%(,J%($&&$)&$$++)%&*$*%+$%&'\
+npc68_gossip21:26,68,115 #+-($$$'%,/%($$+/#'&$$$+%$&,=$%#-%$&%*)%%&+%)'),.+\
+npc68_gossip21_f:26,77,143 $()*$$$+%,-'(%$.-$'($$%.&$&,G#&$+%''%/-%&(('/*-,D*\
+npc68_gossip22:21,38,76 #$#&$%'%,A&&%+,<&'*;$$(),I$''&%(%+\
+npc68_gossip22_f:32,54,95 #%$'$&(%,T&&$;,@'(*;$$*-,I$(&'$('-\
+npc68_gossip23:57,110,134,161 $';&$($?$.%($+,J&'((E%&()$*$$,G'&%.,E(*)%#$)*,/%&(/%%')\
+npc68_gossip23_f:55,109,133,169 $)/&%)'.$.%&%+,G')**=$&)(%.%$,I&&%<,B(/(%$%*+,E'&('%'(:\
+npc68_gossip24:0 #%->''%$'&$*$&)(%*A?&$-)$'&-$$&%(\
+npc68_gossip24_f:0 #&/-')&%&%&&#'''$/B?&$-(&(&;$&'%+\
+npc68_gossip25:37 #$+$&%&$)$%$(%),?+#/'(%)%%>$%)$$\
+npc68_gossip25_f:43 #%)$&&&$'$%$*%-,F+$-&*$(%$-$%)$$\
+npc68_gossip26:13,74 #$(%,;<%$%&%*%.G/$%+,?>$%%&%&:'&$'#&'+$&D'&$$-';&+*$$\
+npc68_gossip26_f:18,94 $%-',<?(+'(&-)<?(%%<,J/%(()&)(&'&)$();%(<)(&&=(-&:/%%\
+npc68_gossip27:37 &-)%*-=%,:%(<'(*.$$(\
+npc68_gossip27_f:32 %*($'*/%,>%(/&'**$$(\
+npc68_gossip28:28 #-$%'/$,A%%('$$*%+%.\
+npc68_gossip28_f:32 #/$%'-$,J%&(%$$-$)$.\
+npc68_gossip29:53 !@(%'(&'%&'$F,A#'#&((/$-/&$%=%&%$\
+npc68_gossip29_f:58 #/)&(-&)&+)&>,E$)$'-.<%<+%()@(<%(\
+npc68_gossip2_f:0 #'..%%*\
+npc68_gossip3:50 #(:%$($&$(%$$$*.($%&,:$&'%$$'$$)\
+npc68_gossip30:12 #A,&&%''$&+$&&)&&()$#''%*'$$(\
+npc68_gossip30_f:17 %@,:.$('$&.$&'+&(()%$)'%-)$%(\
+npc68_gossip31:33,90 #+/'C,>$%(&B&*%B%%<:,*#&$%%%A&$%(%))&'$C+$%;%))%&\
+npc68_gossip31_f:29,75 $+'(C,:$&(%'**&/%&);,:$&%'%&*'%$+%'*%'%<%$%'$)*%&\
+npc68_gossip32:43 !('$$&;&$$()+*,<''%'&&%*)$&$&$(>%$&($&'*'$&%'\
+npc68_gossip32_f:48 #''$%):&%$'(**,E''$(&&$-)$%%'$);%#&'$&&&&$&%*\
+npc68_gossip33:35,75 #%&%(($*$$)*&,;-%&$'%(/$%&$&,B)*$$(:&$'&$$+\
+npc68_gossip33_f:38,84 !&&&*($($$-*&,=/&(%)%*-$%&#',F-'$$++&%()#%.\
+npc68_gossip34:38,89 !($'(&)#%&$()$&,=%'&%#'%%)$&)%%/$&%'&&#,<&%$*$&'&$.(%(%\
+npc68_gossip34_f:47,112 $)&.'&($%'%**%&,@&)&&$(&&)$'+'%<%&&)*&$,=(%&<%&)&%<(&*&\
+npc68_gossip35:23 &'%($),@$'#($%*$$':$%%%$\
+npc68_gossip35_f:29 &*&(%),F&'#'$&*$%)*%&&$%\
+npc68_gossip36:42,82 #/%*.#&#&%'(,F($$*%*('$*&,F.$&&E&&%&$$);'&*:($\
+npc68_gossip36_f:48,96 '(&-:%&$&&)(,H)$%('=)($-(,H$%%&C'(%'$$-<')+=($\
+npc68_gossip37:61 $%()$)*&*&%.%$*<#$.%,:%&/''$$(@%$-)$$./&%&'&**$$\
+npc68_gossip37_f:62 %&)(%(*%'&%/%%):$$.$,=%''&&$%)>$%.)$$.;%%%&&+*$%\
+npc68_gossip38:66,95 #&'C%$:%&&$$(*$'?&(%,=%&%&%&$%%$'%(,.%$'%=%%&&)%\
+npc68_gossip38_f:62,99 $)*@%&)%&&$$()%(*&)&,;%'&('%$)&%(&),;%&(&=(()((.\
+npc68_gossip39:52,98 #')(&+&<$$*)%%''',:$&'%)$)$=$&'-%'&,-*'$%(.)%)\
+npc68_gossip39_f:54,102 #**(&+&=%#'-&%&'',/%%&%)$-%;$&'+&&(,/+(#%())&*\
+npc68_gossip3_f:61 #+<%$)%%$'$$$%+/)$%',E%&'$$$%$$*\
+npc68_gossip4:12,45 !/,:&')$%<&%&',:$%((/$%.$%'\
+npc68_gossip40:17,54 #&(-,;(&$&)$*;&$&,=%'$''&$.\
+npc68_gossip40_f:23,56 !'):,B($%&&%(*&%&,@%($'''$/\
+npc68_gossip41:47,77,117 #&#%#+%%$(+'>%%$%%,=&'$$$'#'$&'$&,?/&(=(*&$$&&,-&&%?%%/.$%+\
+npc68_gossip41_f:80,131,194 )*%&%C&)%/<+>&(%&',F(-%$%'$/')*&*,G?(+;+.'$&)<,G))&?$&;'%%:\
+npc68_gossip42:36,86,100 #$-$&&&'+%)%#,=$%'(%-$%);%$%(($($,='/,/-#&$$)'(&%&(/#$-)%%\
+npc68_gossip42_f:41,99,115 $%-$&&(&*&*%#,C$%'*%.$'*/%$''*%(',B);,.<$%&%+()'''**$%/)(&\
+npc68_gossip43:13,68,92 $$*%,.*$%'%&&.&-&(%+(-,?''*$)%&),)$%'$&&-%&&&*$$(/$%'\
+npc68_gossip43_f:16,71,101 $%-&,:/$%&&''(&+''&('-,B(&)%)''),>%&'&)&/&&(%&$&**$%(\
+npc68_gossip44:28 #%$<$$'*,?$%(+'%$)$\
+npc68_gossip44_f:34 #%%/$%)-,H%$*/%&&*%\
+npc68_gossip45:57 #$'%:%/$$(;':%$',D*%$&%$%\
+npc68_gossip45_f:52 #%'$:%-$$)-(/$$(,@/%%'%$%\
+npc68_gossip46:26,81,115 #$&&$)$$)-,.&)$*$$$>%%%&&'$$/'$,B'%*($;&-,<A.$$&$$)\
+npc68_gossip46_f:34,85,123 #%&%%*%$**,E''&-%%$/%%&&&&$%-&$,<'&-)%<%.,??/$%)$%-\
+npc68_gossip47:60,91 !&$(=&$%'#)$@')%%%%'%,>&'$%*+$%',B%&$($#*&=$$)$\
+npc68_gossip47_f:68,100 #'')>%%%%$)&C%+%&%&'&,@&&%%*)%$),E%%%(%#(%;%$)%\
+npc68_gossip48:0 #$&'$)<$$+<+$($\
+npc68_gossip48_f:0 #'&'$*+#%-.-%*%\
+npc68_gossip49:0 #$&.)>$$-)-$%'\
+npc68_gossip49_f:0 #&&)(+$%:-*$$*\
+npc68_gossip4_f:16,50 $>,:(((%$+&''),<&%'*.#%+$$'\
+npc68_gossip5:28,67 $*%($)<,:;'%*$$$;$$(,@&;%(%\
+npc68_gossip50:0 !&$#<-:&($*;$$)()$$'\
+npc68_gossip50_f:0 #&%%:.<'($..$$*-%$$(\
+npc68_gossip51:44 #*;&$$*>$&$'(,;%(%)-%&&*%%\
+npc68_gossip51_f:44 #.;&$$++$%$&),?%(%+(&%'*&%\
+npc68_gossip52:28,86 #&'<%*,B(&*%(-%*%=$')$$*(,>$''%(')%'%%'\
+npc68_gossip52_f:32,101 #().$*,J)%+&)+&-')&)-$%+*,J$'&'+'(%(%%'\
+npc68_gossip53:41,75,181 #&#$='#+$$C%,;.$)&$)$&$$.',+(*%&A$%'&';)'$G%&'&%%)%)%@*,J'(\
+npc68_gossip53_f:47,96,203 %&$$*(#@$&;&,F=%*'%*%'$&<),A))&&=%&*&)()''@%&(&&&*&-(;*,M*.\
+npc68_gossip54:0 $(@%&/\
+npc68_gossip54_f:0 $)=%(:\
+npc68_gossip55:0 #'(=$&(\
+npc68_gossip55_f:0 #(*+%&)\
+npc68_gossip56:0 #&-<$%(\
+npc68_gossip56_f:0 #(;.%&*\
+npc68_gossip57:34 #)%$*=%$'$(,:$&(&$$-$%.$+\
+npc68_gossip57_f:40 #+%%-/%%'%*,@%&'%#&*$%(%;\
+npc68_gossip58:33 #$$().%%&$(,@%%(&$(%**%%'%.$$($<($\
+npc68_gossip58_f:41 #%$-+;%'($*,@%%*%$(&-<&$)'+%$&%/($\
+npc68_gossip59:38 $>-)%$($&,E(%:#%*-$+\
+npc68_gossip59_f:42 %A.)$%'$&,G('+$%**%;\
+npc68_gossip5_f:30,69 %($&$*/,D+'%(%$%*$$(,J(-&)'\
+npc68_gossip6:43 #.@+.%&%$)%,:($(.%$+$%'&$'*&$($\
+npc68_gossip60:45 #-%&):%;%$.$$,;''$$+)$@'%$(=&'$$-\
+npc68_gossip60_f:51 #;&&)-%-&%-%$,G'&%$+*%@(%$*=')$$:\
+npc68_gossip61:57 !+;'%&&$&(?$'%%:$,?$$'()%)+%$$+@$''&$&($$.($$\
+npc68_gossip61_f:60 #+/&%(%$%)/$&%&:&,J$%')+%**%$$+=%''%#%($%:)$$\
+npc68_gossip62:37,55 #$*:$$)/#%',?(#(&&,;(%*'&)\
+npc68_gossip62_f:40,58 #%+.$$*+#%),D($(%&,='%*&&)\
+npc68_gossip63:65 $$%$)$+$*?&%&);&(+,D%%$)$$.%*$-\
+npc68_gossip63_f:68 #$%$($'%)=&&'(+.+.,K&$%)$$:&)%/\
+npc68_gossip64:45 !%-$+$-.$(%$+%,@&$&)'+\
+npc68_gossip64_f:52 $$.&($.-%($%*%,K)%%*)-\
+npc68_gossip65:19,52 #$%%&&),<&()$$*%&(%,A&$&&%%\
+npc68_gossip65_f:27,66 #&'%'&+,D(*)$%(&&%&,K'%&'&&\
+npc68_gossip66:9,36,44,101 #,=$(*%&++$,/,=%%&&-$-C'%%+*$$',?$)%%(\
+npc68_gossip66_f:8,42,54,112 $,<$%&$&++%,L,F%%&(-%./&&%-($%*,C%+%'(\
+npc68_gossip67:52 $*''%+($%'%(.%$+$&,>&$.%(%+$('\
+npc68_gossip67_f:60 $+')%('$%(%*/$%-$&,I'%-%*&/$)*\
+npc68_gossip68:49,61 #$%')%=&$)&(%-$&%,<*,>$&'$$$).'%(&$\
+npc68_gossip68_f:52,66 #$%'*&;&$+%)%:$&$,?+,A$&($$%)*(&('%\
+npc68_gossip69:29,58 #).$$)$&%',;$$&*/)$%(,/%&(%$$)$$*\
+npc68_gossip69_f:38,75 #-;%$*%&%(,D$$&+:*$'(,C%&($$%'$$.\
+npc68_gossip6_f:41 #-:+-$%%$)',?&&**$$)$&''$'(%%)%\
+npc68_gossip7:21 $#*%/&,:%%&'&;%$/$$\
+npc68_gossip70:63,89,127 #$%$(%(#(:+&%$&$((%%.%&%(,<%&'&$&%#'$'&&,&)+&%%;$&%&+,=')$()%&*\
+npc68_gossip70_f:69,99,145 #$&$'$(#)/+'$%&$)*%&'%'%),G&'&%$&$$'$''',:<-&&%*%&$&-,E((%&*%'-\
+npc68_gossip71:36 #(-&#(*$$)%$,A#%'$&$'%()''$\
+npc68_gossip71_f:44 $*-&$+'$$*$%,L$&'$&$&%)%)%%\
+npc68_gossip72:55 $/+*+%$:)%$'%*,D%%$*$$&$$*\
+npc68_gossip72_f:68 #</-/$%=)%%(&.,K%&%)$%($&.\
+npc68_gossip73:45 #$-$+$%.&&$).$,A&$&')*$&%'&\
+npc68_gossip73_f:53 #$/$(%%*(&&*:%,L)%&'*)%&'((\
+npc68_gossip74:35,57,103 $*(*$(($*',>(+$$'%(,/$&)'&&$$*#%(=&(%&,-.%'+&$%*&'%(=$$+\
+npc68_gossip74_f:41,65,115 $)(+#''%+(,J*+$%&&(,/%')'%%$$)$$+-'*%&,A+%%)%$$*$&&'+$#*\
+npc68_gossip75:0 #$&(?*-;+$$(\
+npc68_gossip75_f:0 #&&'-+.)($$)\
+npc68_gossip76:20,42 #&$(?,*)'&$'%',:%%$(&&-$$.\
+npc68_gossip76_f:26,51 #($*C,:*(&$&%),=$%%)(&)$%/\
+npc68_gossip77:28,72 #*;&$$%%(,:$'$&#*&#$*<%$'),?$%(&\
+npc68_gossip77_f:34,82 #*:%$'%&(,D$%%&$(&$$+*%%'/,J#&(&\
+npc68_gossip78:0 #$$%&#'(''.%)%%-/$$%(%'\
+npc68_gossip78_f:0 $%$'&$&&'(*&*%%./$%%)$)\
+npc68_gossip79:16,68,90 $$<&,--#%&%&&+&-&'%*'+,>'&)$(%%),)$$'$'&+%&'(($$):$%(\
+npc68_gossip7_f:27 $%*&<%,A%&(('<&%/$$\
+npc68_gossip8:29,65 #(&$&%($:,>%&('&$$(.$%(,?'%&()%&')%*%\
+npc68_gossip80:40,66,98,120\
+npc68_gossip80_f:64,86,129 $$*%-;&&%'%@'$+($-,>%(.',@&%%(:%*=%'(,<&(&%&%+&(\
+npc68_gossip8_f:30,67 #'%%%$&&-,F%(*&$$$+*$$),?=&'(+&'')&*)\
+npc68_gossip9:0 #$&:)$$/$-%.\
+npc68_gossip9_f:0 %#&-($$.%+%/\
+npc715_gossip1:41 $'*%%'+:$'%),?()/()$%'\
+npc727_gossip1:0 !%*%=%%/**+%*\
+npc727_gossip10:21,39,48,101 !)+&,B*%&(%,:,?%(*&$-%$+%$:&(*$',=(&#'\
+npc727_gossip10_f:15,33,40,78 #(($,<&&&'$,=,;$&(&#)%#)%$.%&'$%,+%%#&\
+npc727_gossip11:54,121 #(+%-%)*F&),E%('&'-&'(&(%*%;/&&,J)))'<'\
+npc727_gossip11_f:30,79 #''$*$(')%',/#&&&&*%%'%&%(%-+$&,>%''&&$\
+npc727_gossip12:67 #(+<&)$+'%?%'('++,?<%(*&?')('(&'<\
+npc727_gossip12_f:51 #'+-&'%(&%/%%'&'*,/;$&'%)&''%&%&-\
+npc727_gossip13:63 '%)*$*&'=(&%-'?&,?&'('$\
+npc727_gossip13_f:51 #%&(%(%%:'%%*&<&,?$&&&$\
+npc727_gossip14:55 #*&-(-*)$'+&)%,H@$&)*%*&$)(A&(&&(&#&$%\
+npc727_gossip14_f:41 $&%*'+)'#&(%'#,@($%''%(%$&&<&&&%&%#%$$\
+npc727_gossip15:73 #:+*($)%'&@&%)'&-;(,=)('&$%==&)&((\
+npc727_gossip15_f:59 #-)(&$'%%&=%%'&&*-(,<''%$$$--%&%&'\
+npc727_gossip16:52 #(''#'&;%'&(+(%,I%*&($+''%*-)+#'%\
+npc727_gossip16_f:42 #''&$&&.$%%&('$,C%&$&$'&%$))&&$%$\
+npc727_gossip17:60,102 #(%$*%($&@%'(&#&%&&($%&,?%&''&&#'''-$-,A='''&$;($/\
+npc727_gossip17_f:54,92 #&&$*&($&>$&'&#&$%&'$&',.%%''&&$''&.$*,<'&&(&#*&%/\
+npc727_gossip18:66,91 !-&.:'&(%((&%'$(&&$/,C&)&)&(,?'**&&(&('&$'$(\
+npc727_gossip18_f:47,65 #'&)*&&&%'&&$$$&$&#+,;%'&'$(,:&''%$($&%%$&#&\
+npc727_gossip19:41,84 &)$(-$('*(*,>.))&%.$'%'(&,@))&)'(-)&'&%''\
+npc727_gossip19_f:28,64 #(#&)#%&)&),.+''&%+#&%'&&,<&&$&&&)'%%%#&&\
+npc727_gossip1_f:0 #%(&.$$.((($'\
+npc727_gossip2:66 #&?-:%:&'='%(+,D+('((=$&'%*'\
+npc727_gossip20:41 #?/%&'&:&,?%''%('&/\
+npc727_gossip20_f:33 $<)$%'%-&,;$&&%(&%+\
+npc727_gossip21:46 &>$($'')(',O&/.+$)&%)*&')(\
+npc727_gossip21_f:34 %.%'$%&('$,E%+*($($%()$&'%\
+npc727_gossip22:13,53 $%,A)''''$I),>*&%'*:&%(&'(&+&(%=\
+npc727_gossip22_f:12,48 %%,?;&&%'#A',=($$&(-$$%%&&%)%&%-\
+npc727_gossip23:57 !(=-*&(++<&.,<*(&')%'$&'+'&*\
+npc727_gossip23_f:40 #%-)'%&((-%(,<&&%&'$&#%%(%%(\
+npc727_gossip24:48,88 #-(((*''-$.&,C<$(&$($'/-,<((&''#*\
+npc727_gossip24_f:36,68 #(&'&('&*$+&,;.$&%$(#&-),:&'$''$(\
+npc727_gossip25:0 #((*(A\
+npc727_gossip25_f:0 $'%'&:\
+npc727_gossip26:0 $&:))/%&-(=\
+npc727_gossip26_f:0 #%+)(*$%)&E\
+npc727_gossip27:53 #()*$*-).)'/,C('%&%&(;$&&&'$+\
+npc727_gossip27_f:39 #&''$)*&*(&),>%&$%#%&+$$%$&#)\
+npc727_gossip28:39 '')-*.',H+%-%)&(:..'*:\
+npc727_gossip28_f:30 %&&+)+%,B'%(%(%%-+)%&-\
+npc727_gossip29:50 !&='$+&%<'-(,A+''$/%#(%\
+npc727_gossip29_f:38 #%;&$(&$-&(&,=)$%$)$#%$\
+npc727_gossip2_f:48 #%.)*%-%&.%$(),?&%%%&+$$&$(&\
+npc727_gossip3:0 %%'($')-&'*:B)'%(&(;%)'F:\
+npc727_gossip30:78 #*>((*-C+.%;:$,G)&((%')&'\
+npc727_gossip30_f:59 #&/$&(+=()$-.$,F'&'&$&(%&\
+npc727_gossip31:0 $(+-)(&-\
+npc727_gossip31_f:0 #'))&%%)\
+npc727_gossip32:0 $)=?()&-\
+npc727_gossip32_f:0 #(.*%'$*\
+npc727_gossip33:73 #-+'-**$&%()>%('&+,J))':*.%.%\
+npc727_gossip33_f:52 #((&+((#%$%)/$%%%(,A''$+'*$)%\
+npc727_gossip34:73 $.%-$&<F&''&&(&'),J%+')%+\
+npc727_gossip34_f:51 #)$*$%.:%&&&$'%%&,D$(%&&)\
+npc727_gossip35:20,50 %;#,C)A+%,B+;%'':&$+*$$/>%\
+npc727_gossip35_f:19,44 %;$,@&?&%,B)/$'&)%$*($$--$\
+npc727_gossip36:26 );$.&,:+>':%($%*)$($%.@%%'#&%\
+npc727_gossip36_f:19 %*$*&,:''$-$&%$)'$'$$-.#&&#%$\
+npc727_gossip37:46 #(@%*'(+'-,B*$+%'-(+%;(&)&%;;''&-'+'&)\
+npc727_gossip37_f:33 #(.$''')%),<(#)$%/')$(&$(%$--%&%*$''&&\
+npc727_gossip38:15,36,83,123 #,K$()%',?(':)'&)+%/,E(''.()(*%,BC\
+npc727_gossip38_f:10,25,61,86 #,?$&(%%,:%&-'&%'*$-,?'%&)&'&($,-.\
+npc727_gossip39:10,29,76 %,>'',J%'*/&(&$'%((-,?+($%//%/$%\
+npc727_gossip39_f:5,19,62 %,(&&,C$&*-'&'#($'(*,?)'$$-.$.#%\
+npc727_gossip3_f:0 #%'&%&%)%&(->&%%&$&.$'&-*\
+npc727_gossip4:27,65 #H'(',.*'(*'%;,F*$';&')$'%'$(('\
+npc727_gossip40:38 #;):%)$(,C*)'#'':'=)%.%*\
+npc727_gossip40_f:31 #;':&'$&,:&(&$&%.%:&%)%)\
+npc727_gossip41:13,45,99 &,C*.%.+,C:*(+'%D((-,A'('()('%'&%(/\
+npc727_gossip41_f:9,29,62 %,;')$)(,<*(&'&$)%(&,<%&%&'%%$%%$%-\
+npc727_gossip42:62 %%B(%$'%<-'&%++,D(-(&&&&'.%%(%&$\
+npc727_gossip42_f:44 $#/&%#&%-*'%%'',?%(&%%%$&*#%%$$#\
+npc727_gossip43:46 !))'<%(%(+'%*,=)(%'%+=$&(%)&<\
+npc727_gossip43_f:35 #&'&.&&$'(&$',/&'$%%(-$%%$'$-\
+npc727_gossip44:39 $*)*'%;*&,@&)'-&''A*+*%$-(&)\
+npc727_gossip44_f:27 #&&(&$+)%,:&&&*$%%:'((%$)&%'\
+npc727_gossip45:58 #.'&')$'$*?''-$$,E%.'&(&-%%;D$*'&\
+npc727_gossip45_f:46 #*&%&($&#):%'*%#,@$+%&'%)$$--$($%\
+npc727_gossip46:79 #))-$&(*?'(((&$&-&;&'(,@(')(-&&.\
+npc727_gossip46_f:62 #)))%$'*;%')&$%$($.&&%,;&%(%*%&)\
+npc727_gossip47:80 &;%'):.$%)%(A&)))&;&,<)&%&(<%&'+$'\
+npc727_gossip47_f:68 %/$'(--$%)$(>%%((&.&,;&$$&'-$%&)$&\
+npc727_gossip48:69 %$')%(%/%F*(''-',K%))$))'%(+&&%)$\
+npc727_gossip48_f:52 $$%($'$+%A&'%%)',D%%($''%$((%%%&$\
+npc727_gossip49:56 #-()(&&)$)*$-+*(,;)(*&*(%;:)-%\
+npc727_gossip49_f:46 %*$'&%%(#')$)(:&,/'&(%(&$-+')$\
+npc727_gossip4_f:18,46 #=%&&,*'&&)'$-,?($&-&%&$%$&$&&&\
+npc727_gossip5:54 #/=.$((&*&$-,G)'&-'&&:H%()(%)*$\
+npc727_gossip50:0 $')+&;'%)'*I'-%&*&;$')$&\
+npc727_gossip50_f:0 #%((&+&$(&(?&)$%'%-$%'$$\
+npc727_gossip5_f:46 #+:*$'(%'%%(,H%%%)&%%->$%'&$''$\
+npc727_gossip6:65,112 &%*(C&(+-$(&()%(,D?/'(%*+('',?'&'+%+%\
+npc727_gossip6_f:40,78 $$'''$''(#'%''%%,?;*''$))&&&,=&$%)$)%\
+npc727_gossip7:33,70 #')'&'$($&#,DB('*%%,K$(*&%(&+)A')(&-A$'<\
+npc727_gossip7_f:28,54 #((&'&$'$%#,=:'((#%,?$%(%$'$)&/%''%(:$%-\
+npc727_gossip8:20,74 $''(,C-+=&*%%)%)/#'$,?''&((&%$;\
+npc727_gossip8_f:14,59 #&&&,;:(:%($%($(.#($,.&'$'&%$%.\
+npc727_gossip9:57 #/-*+*+($)$%;,E*)''&/$+%(%(('.\
+npc727_gossip9_f:47 #'(&)(('$%$$*,R%&$&%)$($%#&&$)\
+npc737_gossip1:0 $**(%-)':''\
+npc737_gossip2:0 !.)\
+npc737_gossip3:0 %@\
+npc738_gossip1:35 %/%%=/,A(.+\
+npc773_gossip1:15 &(&,>*&%&$$)'&$#/%\
+npc812_gossip1:22 $$&+%$,C\
+npc836_gossip1:0 (&*&.>&*;(*$&\
+npc837_gossip1:0 %%./<\
+npc837_gossip2:37 '%)&*%&<,G$(*$'(%'\
+npc857_gossip1:0 (%'--&&'$%(/)#&(%(;;\
+npc895_gossip1:0 #(<&*=\
+npc895_gossip2:30 '&-)'(,E)())$.\
+npc906_gossip1:26 !%*&*&%%,?'$$&;$$&&$)\
+npc906_gossip2:26,58 !%-&&-',='&-%))&&,A'\
+npc907_gossip1:0 %%&*-=&&$%(/+#&(&'.-\
+npc911_gossip1:0 $>%%)$%)/:')%/%%&%%.\
+npc911_gossip2:42 $$%&'%%%'=%(&,F&&%'&+>('&\
+npc911_gossip3:45 #$&''&%;'+&(',E&&%&'-:'&$\
+npc912_gossip1:0 $%)-(()';&&+'%)':\
+npc912_gossip2:14,54,82 #(',=)&(&*%)''*,D%+%(+$,D\
+npc913_gossip2:0 %=%&*$%)<:(+&/%('$%-\
+npc913_gossip3:48 %$&))&%''/&)&,J$'%&'-@'&$\
+npc914_gossip1:0 $C%$)$$)C/()%?$''%$.\
+npc914_gossip2:40 $$&&'%%-'.&&&,@''%'%+?'&$\
+npc915_gossip1:31 #%%&$'$&'%(',?)#%&$\
+npc915_gossip2:30 %$%%%$$')$&,D&$$'#*($&&\
+npc916_gossip1:31 %)):,M'..\
+npc917_gossip1:0 #*=''$'*:&&'$)'\
+npc917_gossip2:48 $;&/+'=&&',A%%-%+\
+npc917_gossip3:0 &@&'(*\
+npc918_gossip1:36 !%'&%($'(')),@)$&&&\
+npc918_gossip2:28 $#&%%%#)*$&,?(%$'#*(%''\
+npc918_gossip3:30 $%'-'.,F*\
+npc918_gossip6:42 %:'/+')%%(,>%%-&(\
+npc925_gossip1:0 $&%)+&'\
+npc926_gossip1:35 %(/*(;,A++(*\
+npc926_gossip2:0 $'('+$+$%)($)$'-B&().*&)\
+npc927_gossip1:0 #&$(+&'\
+npc928_gossip1:0 #&%'+%'\
+npc931_gossip1:0 $&&&&'\
+npc944_gossip1:13 !,G&$*+=%($\
+npc944_gossip2:15,32,47 #(*,;&'',A-$,@%%$($'&%<.\
+npc957_gossip1:0 #&$&'$&$)%<\
+npc957_gossip2:0 #'';/%&&%$'(%''\
+npc963_gossip1:100 %%)+%:&H-%)&')C(%))&(&),J(-*'<%-<$$&(&?*&/=/)\
+npc985_gossip1:20 %$&&&,D%$&('%)$.\
+npc985_gossip2:27 (-''&(,?'&&:)&)\
+npc986_gossip1:33 #(;).(',>)*%(&\
+npc986_gossip2:0 %-';*'\
+npc987_gossip1:0 #**(\
+npc988_gossip1:0 '$&'%%@&&'&&$'*%%\
+npc988_gossip2:0 #C(%()(%<&<(=\
+old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page1:56,128,171 %')%?%(+'*$$+*&,B$+$$(+&%%-$<$C$%((%($,F%%)$/*$;$.%,?%'%)&(B$%%.)+%(#&=*%$*)(%+%\
+old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page2:67 %*%&'$%.$?%%*$&-%$'$%+,C(&%*>(+*?&'(($+'<\
+old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page3:102 %'%%*)&.%()&$.;&&$$'@.%.$:(&,G'%%)/$$(*$$.<*%%)')%$')&($&&\
+old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page4:49,98,157 %$*++'):)%(,G%&((%+<%'%(('%,C)%*$%).'%-%$'%'(&+%,?&$-%.%.'$-('$;$+--&&'$\
+old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page5:57,139 #%'(&'%*&*$&*$$*-'%,D%(:&$)%()):*<%(.+)%+$,B((%(+;(.%*&&).#&\
+old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page6:43 $--($+(%%-$$,B$#+)$$)-+*&$*($%<$$$+%*;('(&&$*$$\
+old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page7:126 #$(*))$&$+?)$%)(&*%)%-<$&&%*$*$-*$%+$%(%-,D&'B*'%*%)*)&*\
+old_hatreds_the_colonization_of_kalimdor_though_victory_was_theirs_the_mortal_page8:78 $>).($**(&-%(%(&'%%):,C&%-&'(*-$*(*$\
+ominous_letter_vazruden_since_the_dark_portal_has_page1:79,147,166,196,232,279,302 #?'$()%?()$/$&-.=',D#%&*-$%$($)&$?$&%&-$'&$),A*&,G%&-$-$$(,C%)'&*)%$&%%,E*$+$$:%)&-*,E'+$%%&%$$&%#,')\
+ominous_letter_vazrudenbbsince_the_dark_portal_has_reopened_page1:80,160,175,209,251,303,332 !>&%(+&A'($:%&.:<',A$&(-:%%%*$*'$B$'&'-%'%%),D'%,D%'/%/%#),A&-)(-)%$'%%,F-%/$%<%)'-+,G)+%%&'&%%&%$,(&\
+orman_of_stromgarde_orman_of_stromgarde_the_first_captain_page1:0 &(%?%(++$%-/-%;.$$(&+\
+orman_of_stromgarde_orman_of_stromgardebthe_first_captain_general_page1:0 %(%<$)+*$%+:-$;+$%'&+\
+placard_beware_the_soulflayers_touch_may_yet_page1:41,72 !:'%<*''+,A#%)/(&',D(%(+&+%)%<\
+placard_bring_your_offering_display_your_strength_page1:10,33,50 !'&,-@&,E($,G&&(%\
+placard_here_lie_king_rahuai_and_his_page1:54,70 %:'%'>$&*>'&,B*%%,@-&%\
+placard_here_lie_king_timalji_and_queen_page1:35 #.('&/%',D'&'*)'#'%\
+placard_here_lies_akaali_the_conqueror_the_page1:51,74,118 #()+.%A$<,I%.&%+,=%%&?$%'(+$(%,D$;'%()<%#+*\
+placard_here_lies_dazar_the_first_king_page1:33,67,93 #**(:%*,@&&-%*%*$,G'&-%+,A&%(%\
+placard_here_lies_king_aakul_by_blood_page1:20,41 !))%/,.'*',D')&\
+placard_here_lies_kula_the_butcher_cruel_page1:70 %+)))$<('%&%;&(&$'&),E(<%-%)%%/&%$(&\
+placard_here_lies_queen_patlaa_friend_of_page1:25,43,62 #+))),@*%,F-$',B-&%\
+placard_here_lies_zanazal_the_wise_born_page1:83 %+)'/$/'%/)&:$-&%)$((&'(,?%$''%'%&>$/'%*%*%*\
+placard_the_approach_of_the_worthy_you_page1:27,43 !$)$%*%'%,B%%%,D%+')%\
+profaned_plaque_page1:0 #%()(*%*$)-%%>)%)&.$'<&')&-/%.'/-)$-%&+%%B%*&+=%-(%.\
+profaned_plaque_page2:0 !''+*'F').'$''&.%<-(%-*/%\
+pteradon_skeleton_this_intact_pteradon_skeleton_was_recovered_page1:47,102 %&++-%+&$+.,B($$->$$'&&-*%%&&,E&-$%%.'''%.($+'\
+ranger_captain_alleria_windrunner_ranger_captain_alleria_windrunner_renowned_troll_page1:54,124,141,179,197,215 $*::=;)*%,E(+&<)$%.<'*''&/%,G.,D'*'+%')'$*,@%&$-%(,)%%$(-&&,(*;/&+*$\
+ranger_captain_alleria_windrunner_ranger_captain_alleria_windrunnerbbrenowned_troll_hunter_page1:53,120,133,170,192,209 %*:/:.)*$,J'+%<(%%+:&*''&/$,I+,?&))*%'('%(,@%$&-&&,?$%$'-%&,')</++*%\
+report_from_the_frontlines_dragonblight_dragonblight_prince_valanar_is_looking_for_page1:123,167,201 #;*(.$'%%:((%)&D/.);%&$(*$-$$*)$',G'+$(?%($$*(,C$(%%%)(($%(%,?$&'%%&)#\
+report_from_the_frontlines_dragonblight_dragonblight_prince_valanar_is_looking_for_page2:0 %;&=&+%+'.)$>%&')$%((%$/&$%)%%(%&$%)(\
+report_from_the_frontlines_western_northrend_western_northrend_reports_from_the_aerial_page1:115,237 #::*-&'+/.'..'%=%$>@%'+-(,?:&().%A;'-.$$<:--.;$:(:,L%=(%'=.%)E&-*\
+rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page1:57,116 $&'):/&$)+%.%$*,B&/*/%&&'&*+$+$-%,@(&;$&(/*&($(/$&\
+rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page2:77 &&);;$$:<)(&+).%)&,B&)'%('>%+.&%);#%-;)*$+%&&$<%\
+rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page3:58,125 #/'%&&)&)-%$(#%*$%*,C%/$%%)+).$A$(*$/&,C-(%)*;$+&&).**&%(-\
+rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page4:76 #&%);&$(*(//%+(&)%*$%),B-&/?%-.+&:%%;\
+rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page5:64 $.$%($&'A&&($)&)&&%'),=)%%(&;+*$*+&%+:\
+rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page6:107,177 %;(%$-.&;&*/&(%+C/'$%(-%(&&&,A;%>$:/$+'<%*$%/,A&+;%(&%%).(%)\
+rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page7:60,108,150 &%$($#';%(:*':)%,G&$+*$/)%)&.(,B(&<.)$$)*$,@/$&%)'(%:%'&+*(*:$%:-&-\
+rise_of_the_horde_the_orcs_became_increasingly_aggressive_under_page8:33,67 #/($&(&+,D&'%(%*-*,A$))(%)%%(@%/*%%'$%*&*\
+saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page1:77,156 $+$')&+.*#%(%@%)%.-&,H'))#%'?+$)%/+.'%(#&()%,E&/%'-$$/.+*/$$(*&*%(\
+saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page2:72,120,211 $($(*%**++<%*&/(&)&,B%)(/*(+$%'),H$:&&$++&/;+$/)(+-+%--,B%&(:.$%%%(&%%($&*<'/:%\
+saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page3:68,145 $#$($$(*+(-;-%*%.*,E-$$%*:'%%*$$;%&'+'%++'&*,>+%)(-$'$%*<%&%%%'(*+*-&-+(%&%'%**%\
+saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page4:116 %$($$&*%%)%+&#%(.'$$/:.*$%)(%<%$+%+'-,F&-=(%%('%+&$%*\
+saga_of_the_sindorei_thousands_of_years_ago_the_exiled_page5:87 &D$)'+%.+--$'(+%%*.$$,K($+''%;'.%%(%%&'=%$%+%:%(%*-%*\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page1:118,222 $'*..&&&'$+-%%+;%$/-%+.D''%&))$,G%+-$-:=)%%*&-@-&%/'++$&(,G&'>:/(-+='$'$)$+)$/&$-\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page10:79,160 $%&=;+%-$%:$%=%(%.+,H'*-+(%*.*<&(%(&%*-'',E'$)$%-.:(&/%+%.&$\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page11:59,165,199 #;))%%.%//'%-,H$:+$&-**%?%%(*%/++$&;%-&''%,M()$/%;%,A<+;%$*<$*$(<+('&$)+$%\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page12:62,165,202 #<*)%%-%<=&&-,F$<*%&.)*&C$%'*%/--%&-%/$''%,C*)$;%=$,B<*:%%->%($(>*)'%%(+$&\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page13:100,135 %&;)%'''+%($)&'@&*&--'$;$%),K&*$&*($%*,G%&*%$(+&%*&/%+$)-*-)&\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page14:94,127 $':'&'(&+$($(&'E%*&+-&$/$$),E$*%&*($%*,B%(+%%*-&&-&;%.$)-*:(%\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page2:112,175 #)>)-.((($%-+%')$'>$%+*&$+/&>,A:%-(A$(-(%)&$*,G+%*-<'&-$-<&+$($)$%+\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page3:100,165 $'?*-+&&&*%)$)?%%*+%%+:&=,B:%+(E$(.(%)&$-,D-&*?='&-$$/&+%($)$%+\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page4:92 !&&/%+</&($+'('+$:$//&,O'*)$/.)'$B+$($:-&-'@$*%%$\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page5:102 $%+%:.=A%)'/''%&+&($$-)$%*,L/%'%)%$-')*&@$&/$B%%(:)$*-\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page6:102,161 #%(/'%*&$'<%*&*E%%;&'/-%<,E.%&)A;'&$'&&($&,C)$.&/$&B%-&(&/('('))%\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page7:100,160 #%).'$-%$'/%)&*B%%=''/+%;,G+&&)?<(%%'&%)$%,H($-&.$%A%.&(%.''&''(&\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page8:100 !%%);.%/$):$&-<%*&%+/&:%:,B/$*%)&**&>%-$*%<*%&($/-\
+sargeras_and_the_betrayal_over_time_demonic_entities_made_their_page9:67,147,250 $$':;+$*';%'%/-,I()-*)%).-=$(%)&$--(',A*$&%)$/(+/=:;$;/&-&/($&,I%)&/<('/%-&.'$\
+sealed_research_report_greetings_n_i_thought_you_might_page1:14,49,108,169,243,277,339 #-,?#'$&%.$$*$&,E%$+.()%+%.*%%'$',J&$'+*$%'-:.$$''($),B$&'-<+/$%/'+&%*'$%,P&+&-($%%(,A%%.'')'+-$C%--%,>%('*&;$&%$($($'\
+sealed_research_report_hello_n_as_it_turns_out_page1:10,51,75,112,234,318,344 #),:$$*/%+#%$/&&,?%)#&'(%,@=$%*#%$)/%,?&(''%)+$.%(/$()/@$%'$$$-*)A*%-*$%),D&'%$*$%%%<$(&)%(@%)%($%*+),G$&(%#&&&%$&,<%)&$+$&$%(/$)\
+sealed_research_report_ive_finally_unearthed_some_information_on_page1:39,113,165,190,252 $$)*&/$%)*&,A$'%)%;$&.*'%&*F%%&$(*$,=%$):($'(+(%)-,D%&%&'%&#&,B%%%')%*%%)(&%;&//'$,=$&%#\
+sealed_research_report_n_i_hope_this_letter_finds_page1:29,84,156,214,265,340,370 !.$&&(&&,D'&-%.&;$(&'((&,H*-)$:%;%&$/%*+$$($',I''&-.%$&(%%&)+$%*$,G-/%-&&;*,Q&%#/*%'&&%E%*%)$$)$%)$,M'&%%(+&*,?&&'&)%-%+\
+sealed_research_report_salutations_ive_at_last_found_the_page1:10,53,106,175,232 #,@&$)&%'$''&*%)%$,C'#'(<$-$%.#)-%',B.<'--';($*:)%$),@&*%(&&%%?%#&&*+)%&)#,+:%'*%-%)$''&\
+sealed_research_report_the_keeper_passed_on_the_letter_page1:59,135,159,194 %$))$$(%?>%$&%&.$,D$(.))#%*;&%(%$*$?*%.,E$($%&%),B$&'%&'%'-$%,F$%%.$&%'\
+seismic_contusion_berrunds_hold_on_fearbreaker_seems_tenuous_page1:0 $)(%/(>$$))$%+$(&=&*&&(\
+seismic_contusion_energy_still_crackles_from_where_fearbreaker_page1:37 $)(/%'/'&,>%*'$$-%\
+seismic_contusion_fearbreaker_impacted_the_ground_with_some_page1:35 $:+$)&)),@&;&&(\
+singed_page_but_she_knew_that_already_she_page1:23,85,113,178,194 !%&&-,E&%+-%(%#<'-&)(%'%,H.%')&$'%,?&'%$)%+&:%&$/(*%-&&,D&&(&,:$&($\
+singed_page_i_did_this_i_dont_remember_page1:15,46,71,96,107,120,139,159,178,193,197,209,243 %%%,A$&*)*%#(%,C#$)($$',D$&'#(%$'+,;$&$,;$&,A')%%&,<$*'*$,<$%%)%,C#&$,C,*)$,<$&$(-%$*&*),:$&&\
+singed_page_no_recognizable_words_remain_on_this_page1:0 %&<**$&*)\
+singed_page_though_nearly_defeatedbhis_courage_stayed_strongbtook_page1:0 !')+&-+@(+'/%&-$)+('+(&':')+&*(=%)$%+\
+singed_page_we_are_all_driven_by_something_page1:16,22,33,42,53,77,134,207,258,313,343,396,439,485 !%%%(&,/,:,C,@,C*%%,M>%/*$&>*&')%,G$/''%'/$D'++;/,H%.#(*&$/+(*,N*&+(;%%-$*$/'%,A)%'$&&),J*>-$-);+,J%--'-(&.,G&*$>%&&&;%,K#&&*(%<&:'&\
+singed_page_we_are_all_driven_by_something_page2:79,138,186,218,261,314 $&:%*.&-$=$%<**&%'%,P$.'$''$B&).$$'),F&?;;)$%'%$,F&''%.>%,<(;.-%.,L&(*-)%%&%#)))$(,I&:'%(%$=*&%$)%((%&\
+tablet_for_my_mother_she_answered_the_page1:13,57 #%%,@''$'%)$%($?$'%,A%%-%\
+tablet_the_mausoleum_of_ashes_ahead_lies_page1:62 #%/%+)()%'%*;%;*&,;&&.;'$&*'\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page1:83,125 %+$%+(%*=%-)&-$$%+-*%'*,DB.%$+*%)&,=<$%($(*%+%%+>*($'*);-&\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page10:0 %>$&+%($$;)%$=$&:%$*?$$'(//%\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page2:77 #/&$+*-%='(/-)$%+*,G&.*%$)%)%+$(&;%**-%%''&%'&-%(=$&.'&$*&\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page3:82,148,182 #%)*%)$)%$*-*/%($'(%'+*$+#%,B&&'&&$(%)(%%')>&-%&)%,B#%%$&.&=$%,A&/.&%)%\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page4:82,120 #*-*-$A-&&%()%($.%++,I&;*.)$$+,@+)&('#++($<*-%%(*$$*\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page5:60,123 %*'$)=-&&/:',M.%%)+@.($+(%=,B#&=%&(%-%)=$$')&\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page6:61,103 %-((*$/*%)/&$*+,D$(;%()%-$-,A$)%*%&$/+*&'&\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page7:51,119 $%$'%*/*%)$&$%-$(,@.%%'$)$)$+*:%&(%*<,G%'%)%$)+&*$&<$&*&$)%;''\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page8:0 #/+&%+-%)($-.%%;$%&(%%/%*$)*'%\
+the_birth_of_the_lich_king_nerzhul_and_his_followers_entered_the_page9:74,165 $&+&/&-)%&%>-*-$&-,E($'(-%(&%)=*$'*$%'=$$)'%#&&$&$-%$,<%'.+(&$().$/A$)=%(%$.$)\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page1:84 '%;+%)&&-&?-/%)%&)),O(;$*)$:(*%$;&(%)%*$&*\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page10:82,172 $%%+&.%$*+(%A-;(%'&)%),B'.&*$;)%&/%.@>'&-$&+%,E-&))-&$('$).%&=%%%*%))%<%&.%%\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page11:90 !+$(&/..-?%@%$($$)'@,I/%/.%/$-;&&-$%%(#%\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page12:74 !&)/+.$$'<>+$*$:%%,E$$:%-.)%/'(($)&$*%*+%'(%\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page13:60 #*+%&;%).%-$.%,K%$*+(>+B%$$.':*%'$//%%**$='')%\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page14:65,145,240 #&&;;+&.$)&&)$/,K%*=/;*;%&@*((+(,G*%:%%&%;*(&(&$)<-E%*%$,Q(-''%'+%(%++')(&\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page15:122 #.'<>*(&$'%(&+A&-*%($.$%*&);+<,C&&.B%/*+)*%:\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page16:84 #()&/>$($$;%$*<%&+($$<,F/'(&A&%$$*.-@%=\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page17:80,131,194 #.%%.-&&?($*$'$*%'(<,M+&*&+%(&-+%.,D&*-.%+$D%*$.)%',>*&/+%&>*#+(%*&:%&\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page2:85 #')(&.&)>%(:$%+;&%)&,V'*((&%>&;)-'@&&($*%&$\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page3:79 $$$)=:)$+()(>$%)%'%(&,J'.:)$/%%%)$(*$$(%-*'$-.&)=+*($+)\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page4:81 #-+%/'&%.%+%?%&'%.*%)%,E+%$(&(&D@(&-%\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page5:74,147,208 $'$)+-$$.%$):($..($%*,F&-)%.+/$E$$%(('((((,<:;(.'$-%*$*&%&,J%++-$*-%$(%-'+$%\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page6:76,152 #)-%.-&+%C;+&($/',@$(*(%+%+%-$&)>$%(+/&$',A;)%))'$+;&('+:$&.*'$(+$'&\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page7:62,148 &'&-;+'$=&$)'+,I)(*'%#($<)$(@$)&.*(%&&$$*%,C$&()%+'%+%&@&''--%$(.$\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page8:71 !&&<+)+%&'&.$<$-$(*,D(%-&('$*+*$&(@$&(*$&($)%&%%+\
+the_dark_portal_and_the_fall_of_stormwind_as_kiljaeden_prepared_the_horde_for_page9:101 $'#'*$/$%*)&)(@%/(&$)%$.+):&,J%))&()(%=*$\
+the_death_knights_of_acherus_the_death_knights_of_acherus_name_page1:0 %$()$+;(;);\
+the_death_knights_of_acherus_the_death_knights_of_acherus_name_page2:0 %A-:->)%&(\
+the_death_knights_of_acherus_the_death_knights_of_acherus_name_page3:44,55 %<'A*=,A,D&&\
+the_death_knights_of_acherus_the_death_knights_of_acherus_name_page4:43,59 #:+/+:'%$,@&&,E*($$-$\
+the_death_knights_of_acherus_the_death_knights_of_acherus_name_page5:77 %/*.-?%'#'('%($/$)-,F(($$(\
+the_death_knights_of_acherus_the_death_knights_of_acherus_name_page6:48 $='<+<(&$,B+%$-\
+the_death_knights_of_acherus_the_death_knights_of_acherus_name_page7:0 %=*=(:-\
+the_death_knights_of_acherus_the_death_knights_of_acherus_name_page8:0 &>;:*>')$%&\
+the_death_knights_of_acherus_the_death_knights_of_acherus_name_page9:71 %.+:*@+/$%+%)%+,C)&\
+the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page1:59,80 %$')%+=';+:+%,@%'$(),A/&-\
+the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page2:0 &<*.*>)%%)\
+the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page3:49 %-):)<-$+,C&+%&\
+the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page4:100 %;+;+?$/:&%()&*#'(-&*$&(%,G%$'($%('\
+the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page5:83,103,158 %=*>-?$'#''.%($/%)+,E('%$(,?$&'-&'(+&'&/$'$$),B$'''%((\
+the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page6:52,74,103,145 $>'?*@((#,B*&$+,C:%*$$*,D?(%)($$)*$,B%%)$.\
+the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page7:43,82,121 %<)<.;,B%'))$.*&%$,H$:%)$.)&+,A'($&*%\
+the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page8:0 $:.>+B%''%%&&+\
+the_death_knights_of_acherus_the_death_knights_of_acherusbbname_jaydebstatus_page9:119,154 &;+B)/**-%)%+$%+%$'.$%+%':$&(%/&,C$%%/)&-),C+$(&$&(\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page1:66,137 #$))&%A(.*-%+$-$%,F%**$($%(%''=$%++%(-'%,E/$%'%(?%'%(%>'%+$:'/(&%'#&-%%\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page10:86,155 #$/%/&*$%**'B%%/--#.%-,@.%($%)(&;%/(%)%)#&()%,B-$&+<$((+-%%%+$$A$-'&+>%)'*$&\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page11:60,100,155 $%('*+%*((.'%-*#&,CB$-*%&&(,C%*%*#%(#%<%(%%(#%/$,B=$))(+%%$+>%&()-$%*+%\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page2:50,103,137,209 '%(*)$$*$%)(&'',G*-%)(*$-'%+/,F'#'-&$%)$',D$%.%+))(&-'$$>%$)%()$%,D%&(($&/%(/)(('&'\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page3:60,148 %$$((*$)-)$=&)*',E'%%+'&&%/*$%&$C'#'''%%*=%(&,F$'=):%%%%%%&)/$*$&\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page4:54,107,154 #&())%:$&))$=+,B)&-%-(**&$&'($,F%((*%**&*)&(,F<$-(%>&$/&+)*$\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page5:86,162 #(:.%/**%)+)?$&)$%$?(,B%****(%)@$%*'($(-.%&,C&(+#(+%$(<%'&%()$&\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page6:57,146,219 &&'&;%()*&$)%&.$,G''%)*#%>%(%)%<&($)$)+%%*&#&-,D@%''&.%*'%*)/%%*''$$,D):$*'%(&)-%\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page7:90,151 %$))*%%$&&?-$-&$%)&$&%?%&$++$,A&:?$%&$)%*/%-((',>(/($$/(?'$'&$*'-'%.#%**\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page8:70,141 #=%*%*'*'$.-%&&'&%(&,G&-$*%/:$+():&($-$%(,B$.&'+&(*(==%'$*($<).%\
+the_founding_of_quelthalas_the_high_elves_led_by_dathremar_page9:60,150 $%')*-($*.%$'()%+,D%++%-$$(;*%%)($C%%%/%$*:$%,?-%($*)%%'%(%\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page1:84 !%&*&-$$=')%:('**;&-,P%:(%**'%:$\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page10:83,180 #'#'+&;-)%-&(/=%+*-',E*%;)%(($*$/%$::+%*%.%$;&&',G$A*$%*'@$&+&((-:($&'(&)'/&/=(\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page11:88,174 $()$:)$+.$A&(*.'+-%$),K&*/*%*+%?%'-.$&-/%&,O%=')&&&$'-($%<%+-')#).&&%*-%)%+%\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page12:82,164 !$*%;')'&)$?*'$**%$:)%,K&(($:'$*%)>%$$+>$*&(+$,H&*$-&&&$(';%%&$*&:&$.+$%\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page13:100,191 #%<+%*%.#**/%'-&=%&%($<+()%,C$&-%$-$/'(''$;$%)$%:%'%%&-%*$,I&**$%;%+$*>&&*&%-#%=%'%)%($-$%\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page14:82,126,198 #%.(%*.$$+;B&$*'%**$,O)&(%+-%-%,L$+:%%+$$/&*%/-$(*%),G'&&)&'&-%$@%)(-+%&&?(($-/+%&($$\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page15:84 !$+)%'''&%*%<&)%*/A$$($,N*#*'))%.$%*()@%*($&;%&-A.*$-+'&)\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page16:97,144 $%$<-.-$+$A&$.)$$)+*$)%-$,L-)$-'&&%+*)&,C+$/)+.%*%.\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page2:121 %$*.%+($<(:+%'*&*+%%=A/%*%%)$%:,D&'**$)%;*-.'&*?'%?).(;'&*%+(%*$\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page3:110 !%-*?$%*$$(%*&')/&-$*%+/$>%&*,Q'<-)%&*+%(?&(-&*&)%I+&)&+%*'#(A&'&/$$)$<%%:&\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page4:0 #(*/(%-*%./('%%&?*&\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page5:68,173 #%&**%/'&<$':)*&&$,I-&.:%:-&-&$)+$$?$'$+&&<$%:$$,F*%');$:-&';':%%(%\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page6:53,144 #$+:/$-&+%$+($,C(/+(%/.$*<$+%;&%'&'&&*&*,C';&'.%($%/-$/%+$$*$&\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page7:89 !%/$::$:/%($$-<&$.$';,L)&($&;-*:%+%/*/*%-&\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page8:116 #$.*$%*-%%&.%$'%/?&*(&%-&$-?$$:%,P&(/(.&&*$>&'(;=&.)$*$\
+the_guardians_of_tirisfal_with_the_absence_of_trolls_in_page9:83 #($&-.'/.$%(;&'&'%'())&$,G%(+.%'$+%-C$&('-:;%%*+$%)\
+the_invasion_of_draenor_as_the_fires_of_the_second_page1:68,132 %$%*%$*()<$+&.+$*&*,B$)%*/-&%($-:%;%),B/&'$?%%++$%@$+)$$$(\
+the_invasion_of_draenor_as_the_fires_of_the_second_page10:111 $:%&*:+)(%+$%(-B%-./)%(./,H%**+&%+$*<$%+)%+/$$==\
+the_invasion_of_draenor_as_the_fires_of_the_second_page2:0 #&$.'&*&)%%+'=$*)<)$%&=$E'%+%.#+.%\
+the_invasion_of_draenor_as_the_fires_of_the_second_page3:75,144 #/$$**$A$*.()&-#&=,GA%)-$>*%/&-''*,F)&$:/%'-(%(#(%.$.%&&%)&::\
+the_invasion_of_draenor_as_the_fires_of_the_second_page4:57 !%*&':&*$($:/',K%+*..$)=%'&./+(\
+the_invasion_of_draenor_as_the_fires_of_the_second_page5:120 !%&.'&+/(&);%-/$$*(>.$++-&.'$,S(:.:')**$&.%&-$)($%*$\
+the_invasion_of_draenor_as_the_fires_of_the_second_page6:90,188 #(/%=.&'(&-$&.$B.'(+,L'(*?$&/B%'%:'$)/%&%&%%*;'$(,<?%:.-'@$;-&/-'%*/\
+the_invasion_of_draenor_as_the_fires_of_the_second_page7:0 #&&&&$%)).A$+:=%$++*D:&)%+:((&+&&\
+the_invasion_of_draenor_as_the_fires_of_the_second_page8:67,121,197 #:+(&-&&:%%&'-%+*$&,@%-/-(&*%'+$.,E&./(/%)'%A$)$+)%)%',G*;%-?:';'-'(&/@*%/*%-'%%-*%\
+the_invasion_of_draenor_as_the_fires_of_the_second_page9:79,151,234 '%-:$=*%&%+<&/%)+&',C'$&(&+%$)#';&'&#%'(%%./,F'%;$*'&''$)*%#-(%C%)*:),>'+$$.)%-&%%')\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page1:113,222 #(-.)'*%.+$')=$(%-+)&+/.&'/-,C'*.)%?%(%$($--%>&+%A)%*-$$*,H$$(/+&#;($?\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page10:109,192 #)&*&)&/;$+H/$&:(%+&B'*,L;$'$%/(&-+&':&*'+%$);'$,@&/%%/:.%-&.\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page11:53,112,162 $$&*.$.+((;$$,I$-+'*):+%**&)),=$.-++<(.,H%)$/&%):%*%.(&&%-:\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page12:127 ##*.-(-A%%('$&)*$)>(%/&$.*&.%/%&-,K'%&%+((%%$:%)%&''*&(%+\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page2:66,189 !$.&&($($'%?%%''$$*+%+,A+&+&&+)))$>%*)%$-/*'+-&($<%-*%%&-,C&+$-+$/@.&&&$&)%$>/\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page3:75,152,216 !$*-<)%$++?)(+'%-,G&;%)+)-$+;(%/+$.,N$)-$'D&*+%$-$&+,I$-&*=%:(.&-)%(\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page4:113,203 #$C&*($&%)$;-$(:-%*%&)($*-+)$-,L&')'-%+*%(&%:F+&)&.+%,I$'/<%()/$+%=%.&+\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page5:46,124 !%'-%(&.%&+%-,A&$(;-&)?%'(%.%'+&-,O%()-%$+'-%$$.$%@$%)$'-%'(\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page6:118,204 #%<%))<'%%($.$(%-B%&($'&?$*;%$;,I$<:'*$%:);%($'&$)*&'%-,K%-:-#++$$*-%A%*%$:-%\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page7:74,132 #*%%/+*>%('>.'<$,D&/<%).*)%)%$(,IA%('-$+='%.-+$%*:&*'+:)&/\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page8:106,175 #(/&&(%@&A+%((>$)-$%)&$($&:,K'(.&(*&&#&;%-&..%%),A*%.=*$'%B;(&//%'%?%*&(-$$\
+the_kaldorei_and_the_well_of_eternity_ten_thousand_years_before_the_orcs_page9:46,99,181 !%:(-$'(%*%(,G%*&*$-$;$.$)-,D%&-<>%:'%&(%&.)&(+%+$',@%-:&.(+>%%&-%)/%&\
+the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page1:0 %$)$\
+the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page2:27,73,87,151,178 %$(?'%,>%$'-$'%$%%((*$&%,G$,E(%$$)%*%'<%*$%($%*%%'&,F'%$%+%,J\
+the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page3:n15,82,104,139,184 !#$$#',@'$=$(+:&($&&;%$(($%,F$&$+%,E$&$&'/%$&),E%':/%''$(($%&,B$&&$$\
+the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page4:29,103,137,158,187,215,254,301 %&:$%,N$$'?$&''$.$$'$$)(/&)&'+&,A$$%-+%($%(%,B%%%'$(,?$&$*(%%%',E(#&'+%&$$,?%&)$(&.&+(,C'(*&(%:%(&$+%,C(&\
+the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page5:28,48,83,133,149,215,253,273,308,349,397 $%+$$(%',F%%%%',B*($.)',N$'$$%<%($(%%'%')%,D%&$$&,@%%+$-%&%)$)+$$(+$%%(($,I$&%'*%=$*+,<%&%'(,@*($$%--&%,E$)%&&'($/#%%%$&,B&%$$-$%%.'(+$'$%,E#''%$('%\
+the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page6:n23,164,217 !#$$$*$&,F%&'&/)%%($$)<%.%*%/+'%$((&$(*%&%($%+-=%%.':&',?%*#%-*%.#%($%+%)$(%,<%(&'$'$--%$')(%\
+the_path_of_redemption_html_body_br_h1_aligncenterthe_path_page7:54,81,119,149,168 %$$&:&$('&/%)-%$),A%'%$+'%,E$%(%#((+/$',@%'(''(&,G#&%%%$%,A$**$(\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page1:0 #$.$(*\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page10:56,102,124,178,225 #%&*%?%$/)&))%+#,@(-/-.*$(%$),=')&&%,B%(&(&&'(;''%(-$'',</'*%)'%)$'$%,M&'(('(*\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page11:33,61,74,120,151,195 !'&&(&&$%+&,A%'&&$&'#'$,C$/%,+-&&%&<$'$<%$%,@(/$+#+%%,>&%%(&'.%*%'),I$)'((#&''%'$.$%'.%-$/$'\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page12:41,139,199,222,263,294 $.((&%&+$),H$):&%)&'$%(&$=A%%$&''%+)%%&.&*%,D$%'<&%*''>$.$%),H%(*$,G%%(&#('*:%&,H$))'((',F#&&%&#&\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page13:55,106,142,174,251,301 #*&-&+-&+-&*%,F&$+*#*)'&&*()&,G&'&'$%(*$&%,G$'*''%)&$,D'+($%-%?$'%(&&+)@%'%',D$&(($;&$%)%&-%(,E%)*&%)\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page14:12,48,102,134,154,169,227,271,293 $%%'%#,(&%'%$%&%*+$&(,>%'%)$()$'+)$%%+'$$,G$'$&%-$&%&%',>$($),E%'&%(,*>(.''($)%%((,S$&''&/-&('(+,=$(($%,F%)(%'.%$((\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page15:n27,70,119,256,280 !#$$$)%&*,F-%+&/(%$$)(,D$%-%$'?%(#(%&$$(%,>'(&).&+/%%&'$'=+.B$@%+%%)&&++&$/*)%,L&#($'*,B**'$(%-$\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page16:43,90 %$('*$$'$):%%,F%'%+%=)%.&$',D%&\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page17:8,89,133,163,189,217,251,310 #,=A$.'$;%-$.%&-%%(.&)(,E+%$-)-$((%&*,?($%%%)$&,K&$&)$+,E%%&%-,N&$-(/%),D%*$$/-&.$$)#%*%($)%,E$'&($($(+%$))\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page18:43,64,113,145,234,259,279,296 $%')$)(%:&.,C%'&(%,C&+($%')$'$/%'-,D''%:(&,I$$'$/+%()-&$+&*)/%%%(&+%($&,L$&%'%'(,B&(%)),;&%'-,:)%%%+&&\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page19:43,82,120 $*+:)%$&.,G&&)')'')&',G$'(&*$($&&$%,H%)%&%''/$'*?$%&.&&%'+$$\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page2:23,65,85,154,187 #$).($,=&%'.%'&$'$))+%%%,+$,S'%$&*%+%'+$-$%)$&-&%($,N)'#%-%,P\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page20:33,143,178 #%)&*'%(%&$,@%*%%%&&-$*&.%&%(%.&%)(%'?&)$'.%;%-,D%)%()%(%,M%-$$(&%%&$*$.%#)+%$))%(&+'\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page21:66,135,185,209,233 #$(%)$%+-&)-.'+/&*,?.$))-#&+%%*%&;&%+$%,M&$$(&-%$/%%'')*,F&++,F$)',N%+)%-$-%)\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page22:13,64,81,98,115,133,197,219 #(((,)$(&&)%/%%)&-('&,B&&(,B'$,G%'%&%(&,)$((&,>%)+&+%'%$?%%%'&)%+%,G#&+&,F$%\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page23:23,58,88,112,137,168 $(($'&,B''(-$$/%&,A$*$*-&$$,C.&$+,C&'('',G%%+(&)&%',?%')+%%)&&*+%%&%'$(\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page24:67,124,156,218 #%'+&#+($<&+*$$)'$/$&,C#%'($$)%-&-)$/%#(*,D%-)%$&(&,D&&'(-)%$)&&*'$)&$%&%,K$''&)$%&&%+$&\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page25:29,85,128,180,213,258 #$(($;$,F).&($'%&)%-$.)%$,F$(&'/)&$%)-%',=%().%%:+@',F$&#&/*%&,I#%'(.&&)%*%+,G%&$&%$'%)&\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page3:n16,86,108,145,190 !#$$',D&%@$*/.&'&:%$)*$&,H%&%+&,C%&$''+&$'*,H&&=(%()%)*$%',=$'%#$\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page4:19,92,128,150,187,219,268,319 !'($%,B$%'*%'&&$)$$'$$*(=&*((/',@%$$+.$(%%)%,D&%''$),=$'$+*&%&(,M($&'/%)$$,A&&*&*%:&-),N'(+&(&:&)'%*&,E(&\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page5:27,50,87,144,161,190,265,304 !$+$$)%(,D%%&&&,H*)$.(',Q$($$-%$:%)%*%$(%))%,D$'%%&,=&&/$-$,E*$''%)$*%)?$$'+%&%**$,P$&%(-&/&*+,=&&&')\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page6:65,129,154,259 $#&&($$.'$..<$%-$%,O$*&%%&)%%A(&:%&'$')$&&,/(+),I%%.%&''%)#&<-%%'(%*&$)$%+@%*%:%&*,B%$)(%.++%@($(\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page7:61,102,149 !%%'-($('#('%(%&++$$-,D)(%'#'&*)$$+,B$%&&(%;&$&'$($%%&,D%'&#&(*((((\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page8:n34,67,85,101,225,254,334 !#$$&&)(%$''&,C$')&$(&#($,I#'',E&&&&',:%%(%./&$)<&)%$%%-.&)&)$'-++-&($($'+%$,N*$&%:',D%((/&'%($&$&'%:<$'(%**$',G$&%'%('$\
+the_path_of_redemption_html_body_h1_aligncenterthe_diary_of_page9:40,109,141,181,248 #'$''%(%&)$$%,M$$'$*$-<*$%*(.&'($+$,G#')%(*(%,F+%/&*%',P%%.&%)$&-&$(&=%('&&(#(,B$(&%-/%/&(*$%\
+the_skull_of_tyrannistrasz_the_remains_of_the_gargantuan_red_page1:55 #$*$$/&+%($$.*&$($(,?;&($%%%'-$$>\
+the_twin_empires_about_16000_years_ago_long_before_page1:100 $(='*(($((-'&%'$$*>+*&'$>&$*,D%%))-#%:*#%/+($$+*$$(\
+the_twin_empires_about_16000_years_ago_long_before_page2:52 $%$+*%((%%-#%(&'%,I&)*$)*'%@&'(%*$/$%)\
+the_twin_empires_about_16000_years_ago_long_before_page3:59,112,156,201 $$/%*-$('&%/&*))&,?$%(%*((&$(*-%:$,F%)%.:%'$*#%',E'(:%*A$<,?&(&)&:&:'%%($\
+the_twin_empires_about_16000_years_ago_long_before_page4:63 #%)($&'+%>%'.$($'+%&,@>'$$*B&*-(%<%$.*&+-$%(*%)*$$\
+the_twin_empires_about_16000_years_ago_long_before_page5:77 %&-/-/A$%)>'?$%),@%$)-$%&&*/)C&-%(\
+the_twin_empires_about_16000_years_ago_long_before_page6:56,115 $%$:(':%()+*$+&,B)&'>(;.'-%%+,E-))'%#)*$+%)%%%*;%)%%-#%($$(\
+the_twin_empires_about_16000_years_ago_long_before_page7:69 %+').*%+'%;'/%&)$*,B&*+%'.*$%('/&&)''&\
+uther_the_lightbringer_archbishop_alonsus_faol_benevolent_patron_of_page1:45,118,210 $..)/+$$($,G'$+%'(%=E-)&#()$$($,F$%)*($(+%($+$+$@%(**%.:),L&:*&($$-$$(=&%$-.'%**+%\
+uther_the_lightbringer_here_lies_uther_the_lightbringer_first_page1:87,137,202,258 #'--%;)-'+$&'$%)*(*$)%*$*%,B'%%+&&'+A%*%&-*,&;.$((+'%$.)%+%*,K&*$$(%%:)$&'$%(&;%'*,);\
+uther_the_lightbringer_here_lies_uther_the_lightbringerbfirst_paladin_page1:93,154,213,274 !'*(%:)-(+$&'$%)*;*%*$*$*%,M&$&.&%'+A%(%&+*,G%-%)(-'$%-*&*&),J'+$%'&%.*$''%&)&@$(),*=\
+valea_twinblades_valea_twinblades_warrior_of_the_scarlet_page1:0 %-;+$$-.+&@.))$%*\
+valea_twinblades_valea_twinbladesbwarrior_of_the_scarlet_crusadebcitizen_page1:0 #*;-%$-.+&<*)($%*\
+wrath_of_soulflayer_the_long_centuries_following_the_great_page1:55,89,146 #$(-*$(*$$.%-&%%),B(%)%/($*,C$;<(%*.)&&*+,C&'$$(-($))$$(-%*=$:'&%'$$.\
+wrath_of_soulflayer_the_long_centuries_following_the_great_page2:68,164 %*%@#:;<&%)-%+&&,>)'%*$)%$A%&&)%<+'%<;&+)#%(,C%$'%(>(*'$(%%\
+wrath_of_soulflayer_the_long_centuries_following_the_great_page3:42,96,149 #$:)-*%:$&,A$($**$$**%$%*$(%&*,F$(%//%&$)%%*%(%(),=$+)(%(+$%)*%&\
+wrath_of_soulflayer_the_long_centuries_following_the_great_page4:70,123 $%*(&-)+/$$'$$..%*$'$,D$))&*%%)+(%'+%%(,C'$$'('<%).$.+:&*&&$\
+wrath_of_soulflayer_the_long_centuries_following_the_great_page5:84 &%&*+%.)&$+$G%($-$$//%%,A('**&'$'+$&*)(/($$%.$%%-\
+wrath_of_soulflayer_the_long_centuries_following_the_great_page6:67,141 %$($$/+&&*:'%')($&&($,G%=;$/;'($'%%)*%)+$,H&#-(&)&$)@'(%#-&+'%&%-&%'.&$&'%$&*%\
+yana_bloodspear_yana_bloodspear_the_second_chief_assassin_page1:0 %*;&((+$%).-%-/$%/\
+yana_bloodspear_yana_bloodspearbthe_second_chief_assassin_of_page1:0 %)<&)(-$$+.-$+/$$/\
+"
+local T = setmetatable({}, { __index = function(_, clip)
+    if type(clip) ~= "string" then return nil end
+    local _, at = D:find("\n" .. clip .. ":", 1, true)
+    return at and D:match("^[^\n]*", at + 1) or nil
+end })
 if SpeakStone_RegisterSentenceTimings then
     SpeakStone_RegisterSentenceTimings(addonName, T, 10)
 else

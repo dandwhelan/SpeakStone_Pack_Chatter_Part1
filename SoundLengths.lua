@@ -1779,6 +1779,7 @@ SpeakStoneSoundLengths_Pack_Chatter_Part1 = {
     ["item_prismatic_punch_card_page1.ogg"] = 6.16,
     ["item_prison_manifest_page1.ogg"] = 29.41,
     ["item_prison_manifest_page2.ogg"] = 19.62,
+    ["item_profane_research_page1.ogg"] = 34.46,
     ["item_profaned_plaque_page1.ogg"] = 23.44,
     ["item_profaned_plaque_page2.ogg"] = 8.40,
     ["item_proof_of_deed_page1.ogg"] = 16.24,

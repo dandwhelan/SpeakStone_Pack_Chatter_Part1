@@ -1347,6 +1347,7 @@ local C = {
 ["item_priestly_preening_be_like_your_betters_page1"]="1386",
 ["item_prison_manifest_page1"]="931,2392",
 ["item_prison_manifest_page2"]="1303",
+["item_profane_research_page1"]="1102,1991",
 ["item_profaned_plaque_page1"]="1278",
 ["item_proof_of_deed_page1"]="1331",
 ["item_prophetic_pamphlet_page1"]="1384",

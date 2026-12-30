@@ -282,6 +282,7 @@ SpeakStoneSoundLengths_Pack_Chatter_Part1 = {
     ["item_a_steamy_romance_novel_the_lusty_draconian_mage_page4.ogg"] = 47.57,
     ["item_a_steamy_romance_novel_the_lusty_draconian_mage_page5.ogg"] = 5.20,
     ["item_a_steamy_romance_novel_the_lusty_draconian_mage_page6.ogg"] = 12.00,
+    ["item_a_steamy_romance_novel_voidlust_page1.ogg"] = 59.52,
     ["item_a_steamy_romance_novel_waves_of_desire_page2.ogg"] = 43.82,
     ["item_a_steamy_romance_novel_waves_of_desire_page3.ogg"] = 33.33,
     ["item_a_steamy_romance_novel_waves_of_desire_page4.ogg"] = 10.52,

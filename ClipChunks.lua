@@ -191,6 +191,7 @@ local C = {
 ["item_a_steamy_romance_novel_the_lusty_draconian_mage_page2"]="1076,2168,2717,3990",
 ["item_a_steamy_romance_novel_the_lusty_draconian_mage_page3"]="1441,1879,3087,3910",
 ["item_a_steamy_romance_novel_the_lusty_draconian_mage_page4"]="830,2130,3203,4495",
+["item_a_steamy_romance_novel_voidlust_page1"]="1070,2017,2923,4271,5731",
 ["item_a_steamy_romance_novel_waves_of_desire_page2"]="1289,2139,3583",
 ["item_a_steamy_romance_novel_waves_of_desire_page3"]="1421,2746",
 ["item_a_torn_journal_page_page1"]="1489,2927",

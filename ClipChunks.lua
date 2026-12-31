@@ -1234,6 +1234,7 @@ local C = {
 ["item_missing_corporal_keeshan_page1"]="955,1917",
 ["item_mists_of_dawn_page2"]="1455",
 ["item_mists_of_dawn_page3"]="1207",
+["item_mistyvale_map_black_market_auction_house_page1"]="1398",
 ["item_monument_of_remembrance_page1"]="1494",
 ["item_monument_to_grom_hellscream_page1"]="1084",
 ["item_moonrest_gardens_plans_page1"]="865",

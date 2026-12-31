@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.0.3 (December 2026)
+
+- This pack has its own icon in the add-on list, so you can tell your voice packs apart.
+- 2 new lines.
+
+Please update SpeakStone and all its voice packs together.
+
+Unofficial; not affiliated with Blizzard Entertainment. The voices are similar to the in-game characters.
+
 ## 7.0.1 (December 2026)
 
 - 143 new lines.

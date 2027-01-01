@@ -741,6 +741,7 @@ local C = {
 ["item_encrypted_scroll_page1"]="1434",
 ["item_encrypted_sigil_page1"]="1341,2566",
 ["item_encrypted_tablet_page1"]="1270",
+["item_envoys_log_page1"]="1159,2516",
 ["item_envy_page1"]="1460",
 ["item_etched_letter_page1"]="1261",
 ["item_etched_parchment_page1"]="1062",
